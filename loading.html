@@ -1,0 +1,387 @@
+
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7ed">
+
+  <title>Fixly – načítání</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" rel="stylesheet">
+
+  <style>
+    
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1ebe0;
+  font-family: Arial, sans-serif;
+}
+
+.logo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 320px;
+  padding: 34px 16px 20px;
+  border-radius: 12px;
+  background: #f1ebe0;
+  text-align: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  font-family: 'Nunito', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: #27282c;
+}
+
+.x {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.62em;
+  height: 1em;
+}
+
+.x-mark {
+  display: inline-block;
+  color: #D64545;
+  line-height: 1;
+  transform-origin: center;
+}
+
+.check-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62em;
+  color: #3F8F5B;
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.x-mark.blink {
+  animation: x-blink 0.65s ease-in-out;
+}
+
+.logo.success .x-mark {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.2);
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s ease;
+}
+
+.logo.success .check-mark {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.logo.success.settled .check-mark {
+  transform: scale(1);
+}
+
+@keyframes x-blink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  35% {
+    opacity: 0;
+    transform: scale(0.2) rotate(90deg);
+  }
+
+  70% {
+    opacity: 0;
+    transform: scale(0.2) rotate(90deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* Spodní načítací sekce */
+.loading {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  padding:
+    12px 28px
+    max(28px, calc(env(safe-area-inset-bottom) + 16px));
+  background: #f1ebe0;
+}
+
+.loading-status {
+  min-height: 17px;
+  margin: 0 auto 14px;
+  color: #27282c;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0.1px;
+  text-align: center;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.loading-status.changing {
+  opacity: 0;
+}
+
+.progress-track {
+  width: 100%;
+  max-width: 320px;
+  height: 3px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dbdcdd;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: #D64545;
+  will-change: width;
+  transition: background-color 0.5s ease;
+}
+
+.loading.ready .progress-fill {
+  background: #3F8F5B;
+}
+
+@media (max-width: 360px) {
+  .logo {
+    font-size: 48px;
+  }
+
+  .logo-card {
+    padding: 28px 12px 18px;
+  }
+
+  .loading {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-status,
+  .check-mark,
+  .x-mark {
+    transition-duration: 0.01ms;
+  }
+
+  .x-mark.blink {
+    animation-duration: 0.01ms;
+  }
+}
+
+  </style>
+</head>
+
+<body>
+
+  <main class="logo-card">
+    
+<div class="logo" id="fixlyLogo" aria-label="Fixly">
+  fi<span class="x"><span class="x-mark" id="xMark">×</span><i class="ti ti-check check-mark" id="checkMark" aria-hidden="true"></i></span>ly
+</div>
+
+  </main>
+
+  <!-- Spodní loading sekce -->
+  <section class="loading" id="loading">
+
+    <p class="loading-status" id="loadingStatus" role="status" aria-live="polite">
+      Připravuji systém pro správu poruch…
+    </p>
+
+    <div
+      class="progress-track"
+      role="progressbar"
+      aria-label="Načítání aplikace"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      id="progressTrack"
+    >
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+  </section>
+
+  
+
+<script>
+  
+const loading = document.getElementById("loading");
+const status = document.getElementById("loadingStatus");
+const progressFill = document.getElementById("progressFill");
+const progressTrack = document.getElementById("progressTrack");
+
+const logo = document.getElementById("fixlyLogo");
+const xMark = document.getElementById("xMark");
+
+const nextPage = "uvodniObrazovka.html";
+const LOADING_DURATION = 6500;
+const SUCCESS_DISPLAY_TIME = 1500;
+const startTime = Date.now();
+
+const stages = [
+  {
+    progress: 0,
+    text: "Připravuji systém pro správu poruch…"
+  },
+  {
+    progress: 25,
+    text: "Kontroluji dostupnost služeb…"
+  },
+  {
+    progress: 50,
+    text: "Připravuji přehled nahlášených poruch…"
+  },
+  {
+    progress: 75,
+    text: "Dokončuji poslední detaily…"
+  },
+  {
+    progress: 100,
+    text: "Fixly je připraveno."
+  }
+];
+
+let currentStage = 0;
+let progress = 0;
+let lastTime = 0;
+let finished = false;
+let blinkCount = 0;
+
+function blinkX() {
+  if (finished || blinkCount >= 3) return;
+
+  blinkCount++;
+
+  xMark.classList.remove("blink");
+
+  // Restart animace křížku.
+  void xMark.offsetWidth;
+
+  xMark.classList.add("blink");
+}
+
+function animate(timestamp) {
+  if (finished) return;
+
+  if (!lastTime) lastTime = timestamp;
+
+  const delta = Math.min(timestamp - lastTime, 50);
+  lastTime = timestamp;
+
+  const elapsed = Date.now() - startTime;
+  const rawProgress = Math.min(
+    100,
+    (elapsed / LOADING_DURATION) * 100
+  );
+
+  // Plynulý pohyb ukazatele.
+  progress +=
+    (rawProgress - progress) *
+    (1 - Math.exp(-delta / 180));
+
+  // Postupně zobraz všechny fáze.
+  while (
+    currentStage < stages.length - 1 &&
+    rawProgress >= stages[currentStage + 1].progress
+  ) {
+    currentStage++;
+
+    status.textContent = stages[currentStage].text;
+
+    // Tři bliknutí během načítání.
+    if (currentStage >= 1 && currentStage <= 3) {
+      blinkX();
+    }
+  }
+
+  progressFill.style.width = progress + "%";
+  progressTrack.setAttribute(
+    "aria-valuenow",
+    Math.round(progress)
+  );
+
+  if (rawProgress >= 100) {
+    finishLoading();
+    return;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function finishLoading() {
+  if (finished) return;
+  finished = true;
+
+  // Dokonči progress bar.
+  progress = 100;
+  progressFill.style.width = "100%";
+  progressTrack.setAttribute("aria-valuenow", "100");
+
+  // Zelená barva progress baru.
+  loading.classList.add("ready");
+
+  // Finální text.
+  status.textContent = "Fixly je připraveno.";
+
+  // Zobraz finální zelenou fajfku.
+  logo.classList.add("success");
+
+  // Po krátkém zvětšení se fajfka ustálí.
+  setTimeout(() => {
+    logo.classList.add("settled");
+  }, 450);
+
+  // Nech uživatele fajfku vidět a pak přejdi dál.
+  setTimeout(() => {
+    window.location.href = nextPage;
+  }, SUCCESS_DISPLAY_TIME);
+}
+
+requestAnimationFrame(animate);
+
+</script>
+
+
+
+</body>
+</html>

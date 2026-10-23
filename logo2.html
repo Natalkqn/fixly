@@ -1,0 +1,113 @@
+<!doctype html>
+
+<html data-saved="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <style>
+    body {
+      padding: 16px;
+      background: #f1ebe0;
+      font-family: sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+.c {
+  background: #f1ebe0;
+  border-radius: 12px;
+  padding: 34px 24px 24px;
+  text-align: center;
+  display: inline-block;
+}
+
+.w {
+font-family: 'Nunito', sans-serif;
+font-weight: 800;
+font-size: 58px;
+color: #27282c;
+line-height: 1;
+letter-spacing: -1px;
+display: inline-flex;
+align-items: center;
+
+}
+
+.b {
+position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: .30em;
+height: .30em;
+flex-shrink: 0;
+border-radius: 50%;
+background: #D64545;
+animation: dot 3s ease-in-out infinite;
+align-self: center;
+
+margin-top: 23px;
+}
+
+.b i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.19em;
+  line-height: 1;
+  color: #fff;
+  opacity: 0;
+  animation: ck 3s ease-in-out infinite;
+  padding-right: 1px;
+}
+
+
+@keyframes dot {
+  0%, 40% {
+    background: #D64545;
+    transform: scale(1);
+  }
+  52% {
+    transform: scale(1.20);
+  }
+  62%, 92% {
+    background: #3F8F5B;
+    transform: scale(1);
+  }
+  100% {
+    background: #D64545;
+  }
+}
+
+@keyframes ck {
+  0%, 55% {
+    opacity: 0;
+    transform: scale(.3);
+  }
+  65%, 92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="c">
+    <div class="w">
+      <span>fixly</span><span class="b"><i class="ti ti-check" aria-hidden="true"></i></span>
+    </div>
+   
+  </div>
+</body>
+</html>
