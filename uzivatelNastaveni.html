@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly - Nastavení</title>
+
+  <script src="indexCore.js"></script>
+  <script src="indexData.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+
+  <style>
+    .header-row { margin-bottom: 22px; }
+
+    .card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(65, 54, 40, 0.075);
+      margin-bottom: 16px;
+      transition: background-color 0.3s ease;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--chat-bg);
+      color: var(--muted);
+      font-size: 30px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-upload-btn {
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 26px; height: 26px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .avatar-upload-btn input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 24px 4px 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .setting-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .setting-info i {
+      font-size: 22px;
+      color: var(--accent-ink);
+    }
+
+    .setting-title { font-size: 15px; font-weight: 600; }
+    .setting-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Formulářové prvky v nastavení */
+    .form-group { margin-bottom: 14px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 109, 122, 0.15);
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+    .btn-save:hover { background: var(--primary-dark); }
+
+    /* Přepínač */
+    .switch {
+      position: relative;
+      width: 50px; height: 30px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 20px;
+      background: var(--line);
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #fffdfa;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: transform 0.25s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
+
+    .switch[aria-checked="true"] { background: var(--primary); }
+    .switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+    .btn-logout {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--red);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      margin-top: 24px;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-logout:hover { background: rgba(214, 69, 69, 0.08); }
+
+    .app-version {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="page">
+
+    <div class="header-row">
+      <h1>Nastavení</h1>
+    </div>
+
+    <!-- Profil -->
+    <section class="card profile-card">
+      <div class="avatar-wrap">
+        <div class="avatar">
+          <img src="profile_pic.jpg" alt="Profilová fotka" id="profileAvatarImg" data-avatar>
+        </div>
+        <label class="avatar-upload-btn" title="Změnit fotografii">
+          <i class="ti ti-camera" aria-hidden="true"></i>
+          <input type="file" id="avatarInput" accept="image/*">
+        </label>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name" id="profileName"></div>
+        <div class="profile-sub">Student / Uživatel</div>
+      </div>
+    </section>
+
+    <!-- Údaje účtu -->
+    <div class="section-label">Osobní údaje</div>
+    <section class="card">
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="nameInput">Celé jméno</label>
+          <input type="text" id="nameInput" class="input-control" required>
+        </div>
+        <div class="form-group">
+          <label for="emailInput">E-mail</label>
+          <input type="email" id="emailInput" class="input-control" placeholder="napriklad@skola.cz">
+        </div>
+        <div class="form-group">
+          <label for="phoneInput">Telefonní číslo</label>
+          <input type="tel" id="phoneInput" class="input-control" placeholder="+420 ...">
+        </div>
+        <button type="submit" class="btn-save">Uložit změny</button>
+      </form>
+    </section>
+
+    <!-- Změna hesla -->
+    <div class="section-label">Zabezpečení</div>
+    <section class="card">
+      <form id="passwordForm">
+        <div class="form-group">
+          <label for="oldPass">Původní heslo</label>
+          <input type="password" id="oldPass" class="input-control" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label for="newPass">Nové heslo</label>
+          <input type="password" id="newPass" class="input-control" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-save">Změnit heslo</button>
+      </form>
+    </section>
+
+    <!-- Vzhled -->
+    <div class="section-label">Vzhled a notifikace</div>
+    <section class="card">
+      <div class="setting-row" style="margin-bottom: 16px;">
+        <div class="setting-info">
+          <i class="ti ti-moon" aria-hidden="true"></i>
+          <div>
+            <div class="setting-title" id="darkLabel">Tmavý režim</div>
+            <div class="setting-sub">Šetří oči a baterii</div>
+          </div>
+        </div>
+        <button type="button" class="switch" id="darkSwitch" role="switch" aria-checked="false" aria-labelledby="darkLabel"></button>
+      </div>
+
+      <div class="setting-row" style="margin-bottom: 16px;">
+        <div class="setting-info">
+          <i class="ti ti-bell-ringing" aria-hidden="true"></i>
+          <div>
+            <div class="setting-title" id="notifStatusLabel">Změny stavu hlášení</div>
+            <div class="setting-sub">Upozornění, když se pohne tvůj požadavek</div>
+          </div>
+        </div>
+        <button type="button" class="switch" id="notifStatusSwitch" role="switch" aria-checked="true" aria-labelledby="notifStatusLabel"></button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <i class="ti ti-message-circle" aria-hidden="true"></i>
+          <div>
+            <div class="setting-title" id="notifCommentLabel">Komentáře školníka</div>
+            <div class="setting-sub">Upozornění na nové zprávy k hlášení</div>
+          </div>
+        </div>
+        <button type="button" class="switch" id="notifCommentSwitch" role="switch" aria-checked="true" aria-labelledby="notifCommentLabel"></button>
+      </div>
+    </section>
+
+    <!-- Účet -->
+    <a href="index.html" class="btn-logout" id="logoutBtn">
+      <i class="ti ti-logout" aria-hidden="true"></i> Odhlásit se
+    </a>
+
+    <p class="app-version">Fixly · verze 1.0</p>
+
+  </main>
+
+  <nav class="nav" id="nav" data-active="settings"></nav>
+
+  <script>
+    (function () {
+      var user = Fixly.data.user;
+
+      document.getElementById("profileName").textContent = user.name;
+      document.getElementById("nameInput").value = user.name;
+      document.getElementById("emailInput").value = user.email || "";
+      document.getElementById("phoneInput").value = user.phone || "";
+
+      if (user.photo) {
+        document.getElementById("profileAvatarImg").src = user.photo;
+      }
+
+      document.getElementById("logoutBtn").setAttribute("href", Fixly.config.loginUrl);
+
+      /* Uložení profilu */
+      document.getElementById("profileForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        Fixly.data.saveUser({
+          name: document.getElementById("nameInput").value.trim(),
+          email: document.getElementById("emailInput").value.trim(),
+          phone: document.getElementById("phoneInput").value.trim()
+        });
+        document.getElementById("profileName").textContent = document.getElementById("nameInput").value.trim();
+        alert("Změny profilu byly uloženy.");
+      });
+
+      /* Změna hesla */
+      document.getElementById("passwordForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var p1 = document.getElementById("oldPass").value;
+        var p2 = document.getElementById("newPass").value;
+        if (!p1 || !p2) {
+          alert("Vyplňte prosím obě kolonkách pro heslo.");
+          return;
+        }
+        alert("Heslo bylo úspěšně změněno.");
+        document.getElementById("oldPass").value = "";
+        document.getElementById("newPass").value = "";
+      });
+
+      /* Nahrání profilovky */
+      document.getElementById("avatarInput").addEventListener("change", function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          var base64 = evt.target.result;
+          Fixly.data.saveUser({ photo: base64 });
+          document.getElementById("profileAvatarImg").src = base64;
+          // Pokud je na stránce v hlavičce obrázek s data-avatar, aktualizuje se taky
+          document.querySelectorAll("img[data-avatar]").forEach(function(img){ img.src = base64; });
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* Tmavý režim přepínač */
+      var darkSw = document.getElementById("darkSwitch");
+      function syncDark() {
+        darkSw.setAttribute("aria-checked", String(Fixly.theme.get() === "dark"));
+      }
+      syncDark();
+      darkSw.addEventListener("click", function () {
+        Fixly.theme.toggle();
+        syncDark();
+      });
+
+      /* Notifikace přepínače */
+      var statusSw = document.getElementById("notifStatusSwitch");
+      var commentSw = document.getElementById("notifCommentSwitch");
+
+      statusSw.setAttribute("aria-checked", String(user.notifyStatus));
+      commentSw.setAttribute("aria-checked", String(user.notifyComments));
+
+      statusSw.addEventListener("click", function () {
+        var val = statusSw.getAttribute("aria-checked") !== "true";
+        statusSw.setAttribute("aria-checked", String(val));
+        Fixly.data.saveUser({ notifyStatus: val });
+      });
+
+      commentSw.addEventListener("click", function () {
+        var val = commentSw.getAttribute("aria-checked") !== "true";
+        commentSw.setAttribute("aria-checked", String(val));
+        Fixly.data.saveUser({ notifyComments: val });
+      });
+    })();
+  </script>
+
+</body>
+</html>

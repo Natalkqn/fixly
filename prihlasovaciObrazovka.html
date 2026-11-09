@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -461,24 +460,6 @@
       </a>
     </p>
 
-
-<!-- 
-  JEŠTĚ DODĚLAT:
-  1. Napojit přihlášení na backend a databázi uživatelů.
-  2. Ověřit, jestli e-mail a heslo patří existujícímu účtu.
-  3. Při nesprávných údajích zobrazit:
-     "Nesprávný e-mail nebo heslo."
-  4. Zelenou fajfku a přesměrování spustit až po
-     skutečně úspěšném přihlášení.
-  5. Nastavit správnou cílovou stránku místo "stranka".
-  6. Otestovat přihlášení na mobilu i počítači.
-
--->
-
-
-
-
-
   </div>
 
   <script>
@@ -513,8 +494,8 @@
       const text = emailMessage.querySelector("span");
 
       if (isValid) {
-  emailBox.classList.remove("valid", "invalid");
-} else {
+        emailBox.classList.remove("valid", "invalid");
+      } else {
         emailBox.classList.add("invalid");
         icon.className = "ti ti-alert-circle";
         text.textContent =
@@ -574,30 +555,26 @@
           "Vyplňte prosím e-mailovou adresu.";
       }
 
-      /* Prázdné heslo */
       /* Kontrola hesla */
-passwordBox.classList.toggle("invalid", !passwordValid);
+      passwordBox.classList.toggle("invalid", !passwordValid);
 
-if (!passwordValid) {
-  document.querySelector("#passwordMessage span").textContent =
-    passwordInput.value.length === 0
-      ? "Zadejte prosím heslo."
-      : "Heslo musí mít alespoň 8 znaků.";
-}
+      if (!passwordValid) {
+        document.querySelector("#passwordMessage span").textContent =
+          passwordInput.value.length === 0
+            ? "Zadejte prosím heslo."
+            : "Heslo musí mít alespoň 8 znaků.";
+      }
 
       /* Nepokračovat, pokud něco chybí nebo je e-mail chybný */
       if (!emailValid || !passwordValid) {
         return;
       }
 
-      /*
-        Zatím jde pouze o kontrolu formuláře.
-        Skutečné přihlášení bude možné po přidání backendu.
-      */
+      /* Úspěšné přihlášení (zatím bez backendu) – rozsvítí fajfku a přesměruje */
       logoDot.classList.add("success");
 
       setTimeout(function () {
-        window.location.href = "stranka";
+        window.location.href = "uzivatelHlavni.html";
       }, 1500);
     });
   </script>

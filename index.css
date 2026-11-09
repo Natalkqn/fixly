@@ -1,0 +1,278 @@
+/* =========================================================
+   Fixly – sdílené styly (barvy, základ, spodní navigace)
+   Načítá se na všech stránkách.
+   ========================================================= */
+
+:root {
+  --bg: #f1ebe0;
+  --ink: #27282c;
+  --muted: #596873;
+  --primary: #4F6D7A;
+  --primary-dark: #405B67;
+  --surface: #fffdfa;
+  --surface-unread: #f7f1e5;
+  --line: #ccc8c4;
+  --red: #D64545;
+  --green: #3F8F5B;
+  --orange: #D97706;
+  --chat-bg: #f4efe6;
+  --chip-ink: #4F6D7A;
+  --accent-ink: #4F6D7A;
+  --focus: #4F6D7A;
+
+  --nav-accent: #FFFDFA;
+  --nav-bg: #FFFDFA;
+  --nav-base: #596873;
+  --nav-hover: #405B67;
+}
+
+/* Tmavý režim */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1d1f23;
+  --ink: #f1ebe0;
+  --muted: #a9b4bc;
+  --surface: #272a30;
+  --surface-unread: #2f343b;
+  --line: #3b4048;
+  --green: #5BBF82;
+  --orange: #F59E0B;
+  --chat-bg: #22252a;
+  --chip-ink: #E8A33D;
+  --accent-ink: #9fc0cf;
+  --focus: #9fc0cf;
+
+  --nav-bg: #272a30;
+  --nav-base: #8f9ba4;
+  --nav-hover: #c9d3da;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.ti {
+  font-family: "tabler-icons" !important;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px))
+     20px
+     calc(160px + env(safe-area-inset-bottom, 0px));
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn-back {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(65, 54, 40, 0.06);
+  transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* Štítky stavů */
+.status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.status-badge.reseni   { background: rgba(217, 119, 6, 0.12);  color: var(--orange); }
+.status-badge.vyreseno { background: rgba(63, 143, 91, 0.12);  color: var(--green); }
+.status-badge.nove     { background: rgba(79, 109, 122, 0.14); color: var(--accent-ink); }
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ================= Spodní navigace ================= */
+.nav {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  width: 100%;
+  height: calc(76px + env(safe-area-inset-bottom, 0px));
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Jemné zacloněné pozadí, aby obsah pod lištou „nesvítil" */
+.nav::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 110px;
+  background: linear-gradient(to top, var(--bg) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Výplň pod lištou u telefonů se spodním pruhem */
+.nav::after {
+  content: "";
+  position: absolute;
+  top: 75px;
+  left: 0;
+  width: 100%;
+  height: env(safe-area-inset-bottom, 0px);
+  background: var(--nav-bg);
+  z-index: 1;
+  transition: background-color 0.3s ease;
+}
+
+.nav-item,
+.nav-bubble {
+  pointer-events: auto;
+}
+
+.nav svg.bg-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 76px;
+  overflow: visible;
+  filter: drop-shadow(0 -6px 20px rgba(39, 40, 44, 0.12));
+  z-index: 1;
+}
+
+.nav path {
+  fill: var(--nav-bg);
+  transition: fill 0.3s ease;
+}
+
+/* Prázdný kroužek, který jezdí k vybrané ikoně */
+.nav-bubble {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  border-radius: 50%;
+  background: #4F6D7A;
+  z-index: 1;
+  will-change: transform;
+}
+
+/* Výšku (--r) a barvu (--g) ikony nastavuje skript podle polohy kroužku */
+.nav-item {
+  --r: 0;
+  --g: 0;
+  --base: var(--nav-base);
+  position: absolute;
+  top: 14px;
+  width: 44px;
+  height: 48px;
+  margin-left: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nav-base);
+  color: color-mix(in srgb, var(--nav-accent) calc(var(--g) * 100%), var(--base));
+  font-size: 26px;
+  text-decoration: none;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 2;
+  transform: translateY(calc(var(--r) * -15px));
+  will-change: transform;
+}
+
+.nav-item:hover {
+  --base: var(--nav-hover);
+}
+
+/* Červená tečka u zvonečku – nepřečtená oznámení */
+.nav-item .badge {
+  display: none;
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid var(--nav-bg);
+}
+
+.nav-item.has-news .badge {
+  display: block;
+}
+
+/* ================= Rychlejší přechody mezi stránkami =================
+   Moderní prohlížeče stránky plynule prolnou a spodní lišta při tom
+   zůstane stát na místě. Starší prohlížeče to prostě ignorují. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.14s;
+}
+
+.nav {
+  view-transition-name: fixly-nav;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -49,49 +48,51 @@
       font-family: 'Nunito', sans-serif;
       color: #27282c;
     }
-/* Červené kolečko před registrací */
-.b {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: .30em;
-  height: .30em;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #D64545;
-  margin-top: 23px;
-  margin-left: 5px;
-  transition: background 0.4s ease, transform 0.4s ease;
-}
 
-/* Fajfka je nejprve skrytá */
-.b i {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.19em;
-  line-height: 1;
-  color: #fff;
-  opacity: 0;
-  transform: scale(0.3);
-  padding-right: 1px;
-  transition: opacity 0.3s ease, transform 0.4s ease;
-}
+    /* Červené kolečko před registrací */
+    .b {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: .30em;
+      height: .30em;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #D64545;
+      margin-top: 23px;
+      margin-left: 5px;
+      transition: background 0.4s ease, transform 0.4s ease;
+    }
 
-/* Zelené kolečko po správném vyplnění formuláře */
-.b.success {
-  background: #3F8F5B;
-  transform: scale(1.15);
-}
+    /* Fajfka je nejprve skrytá */
+    .b i {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.19em;
+      line-height: 1;
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.3);
+      padding-right: 1px;
+      transition: opacity 0.3s ease, transform 0.4s ease;
+    }
 
-/* Zobrazení fajfky */
-.b.success i {
-  opacity: 1;
-  transform: scale(1);
-}
+    /* Zelené kolečko po správném vyplnění formuláře */
+    .b.success {
+      background: #3F8F5B;
+      transform: scale(1.15);
+    }
+
+    /* Zobrazení fajfky */
+    .b.success i {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     .board {
       position: relative;
       z-index: 1;
@@ -232,8 +233,6 @@
     .signup a:hover {
       text-decoration: underline;
     }
-
-
 
     .background-art {
       position: fixed;
@@ -494,6 +493,7 @@
     const password = document.getElementById("password");
     const confirmPassword = document.getElementById("confirmPassword");
     const registerBtn = document.getElementById("registerBtn");
+    const logoDot = document.querySelector(".logo .b");
 
     const emailRegex = /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
@@ -549,15 +549,13 @@
         valid = false;
       }
 
-      
-if (password.value === "") {
-  showError(password, "Zadejte prosím heslo.");
-  valid = false;
-} else if (password.value.length < 8) {
-  showError(password, "Heslo musí mít alespoň 8 znaků.");
-  valid = false;
-}
-
+      if (password.value === "") {
+        showError(password, "Zadejte prosím heslo.");
+        valid = false;
+      } else if (password.value.length < 8) {
+        showError(password, "Heslo musí mít alespoň 8 znaků.");
+        valid = false;
+      }
 
       if (confirmPassword.value.trim() === "") {
         showError(confirmPassword, "Potvrďte prosím heslo.");
@@ -567,25 +565,18 @@ if (password.value === "") {
         valid = false;
       }
 
+      /* Pokud některý údaj není v pořádku, ukončíme funkci */
       if (!valid) {
         return;
-        /* Úspěšná kontrola registračního formuláře */
-document.querySelector(".logo .b").classList.add("success");
       }
 
-      
+      /* Úspěšná registrace – rozsvítí fajfku a přesměruje na hlavní stránku */
+      logoDot.classList.add("success");
+
+      setTimeout(function () {
+        window.location.href = "uzivatelHlavni.html";
+      }, 1500);
     });
-
-    /*
-      TODO – REGISTRACE FIXLY
-
-      - Napojit registraci na backend.
-      - Ukládat účty bezpečně do databáze.
-      - Ověřit, zda e-mail už není registrovaný.
-      - Přidat ověření e-mailové adresy.
-      - Po skutečném vytvoření účtu přesměrovat uživatele.
-      - menici se kolecko na fajfku
-    */
   </script>
 
 </body>

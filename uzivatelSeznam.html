@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly - Přehled hlášení</title>
+
+  <!-- Sdílený skript (téma + navigace) a data -->
+  <script src="indexCore.js"></script>
+  <script src="indexData.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+
+
+  <style>
+    .header-row {
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .icon-btn-filter {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(65, 54, 40, 0.06);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn-filter:hover {
+      transform: translateY(-1px);
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-switch {
+      display: flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(65, 54, 40, 0.06);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fffdfa;
+      box-shadow: 0 3px 10px rgba(79, 109, 122, 0.25);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Seznam hlášení */
+    .report-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .report-item {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      box-shadow: 0 8px 24px rgba(65, 54, 40, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+      border-left: 4px solid var(--line);
+    }
+
+    .report-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(65, 54, 40, 0.1);
+    }
+
+    .report-item.status-reseni   { border-left-color: var(--orange); }
+    .report-item.status-vyreseno { border-left-color: var(--green); }
+    .report-item.status-nove     { border-left-color: var(--primary); }
+
+    .report-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .report-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .report-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .report-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Prázdný stav */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(65, 54, 40, 0.04);
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Okno s řazením */
+    .filter-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .filter-modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .filter-modal {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.2, 1, 0.4, 1);
+    }
+
+    .filter-modal-overlay.open .filter-modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+    }
+
+    .sort-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sort-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      width: 100%;
+    }
+
+    .sort-option .ti-check { display: none; }
+
+    .sort-option.active {
+      border-color: var(--primary);
+      color: var(--accent-ink);
+      background: rgba(79, 109, 122, 0.10);
+    }
+
+    .sort-option.active .ti-check { display: inline; }
+  </style>
+</head>
+
+<body>
+
+  <main class="page">
+
+    <div class="header-row">
+      <h1>Přehled hlášení</h1>
+      <button type="button" class="icon-btn-filter" id="openFilterBtn" aria-label="Možnosti řazení">
+        <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="tab-switch" role="tablist">
+      <button type="button" class="tab-btn active" id="tabMy" role="tab" aria-selected="true">Moje hlášení</button>
+      <button type="button" class="tab-btn" id="tabAll" role="tab" aria-selected="false">Všechna ve škole</button>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filtrování hlášení">
+      <button type="button" class="filter-chip active" data-filter="all">Všechna</button>
+      <button type="button" class="filter-chip" data-filter="reseni">V řešení</button>
+      <button type="button" class="filter-chip" data-filter="nove">Nové</button>
+      <button type="button" class="filter-chip" data-filter="vyreseno">Vyřešené</button>
+    </div>
+
+    <!-- Seznam se vykreslí z fixly-data.js -->
+    <div class="report-list" id="reportList"></div>
+
+    <div class="empty-state" id="emptyState">
+      <i class="ti ti-folder-open" aria-hidden="true"></i>
+      <p>Žádná hlášení v této kategorii</p>
+    </div>
+
+  </main>
+
+  <!-- Okno s řazením -->
+  <div class="filter-modal-overlay" id="filterModal">
+    <div class="filter-modal" role="dialog" aria-modal="true" aria-labelledby="sortTitle">
+      <div class="modal-header">
+        <h3 id="sortTitle">Možnosti řazení</h3>
+        <button type="button" class="modal-close" id="closeFilterBtn" aria-label="Zavřít">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="sort-options">
+        <button type="button" class="sort-option active" data-sort="newest">
+          <span>Od nejnovějších</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="sort-option" data-sort="oldest">
+          <span>Od nejstarších</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="sort-option" data-sort="room">
+          <span>Podle místnosti (A–Z)</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav" data-active="list"></nav>
+
+  <script>
+    (function () {
+      var esc = Fixly.esc;
+      var data = Fixly.data;
+
+      var tabMy = document.getElementById("tabMy");
+      var tabAll = document.getElementById("tabAll");
+      var chips = document.querySelectorAll(".filter-chip");
+      var listEl = document.getElementById("reportList");
+      var emptyState = document.getElementById("emptyState");
+
+      var modal = document.getElementById("filterModal");
+      var openBtn = document.getElementById("openFilterBtn");
+      var closeBtn = document.getElementById("closeFilterBtn");
+      var sortOptions = document.querySelectorAll(".sort-option");
+
+      var currentTab = "my";
+      var currentFilter = "all";
+      var currentSort = "newest";
+
+      /* Odkaz z hlavní stránky: uzivatelSeznam.html?stav=reseni */
+      var wanted = new URLSearchParams(window.location.search).get("stav");
+      if (wanted && data.statusLabel[wanted]) {
+        currentFilter = wanted;
+        chips.forEach(function (c) {
+          c.classList.toggle("active", c.getAttribute("data-filter") === wanted);
+        });
+      }
+
+      function render() {
+        var all = data.reports();
+
+        /* Počty u záložek */
+        var myCount = all.filter(function (r) { return r.mine; }).length;
+        tabMy.textContent = "Moje hlášení (" + myCount + ")";
+        tabAll.textContent = "Všechna ve škole (" + all.length + ")";
+
+        var visible = all.filter(function (r) {
+          var ownerOk = currentTab === "all" || r.mine;
+          var statusOk = currentFilter === "all" || r.status === currentFilter;
+          return ownerOk && statusOk;
+        });
+
+        visible.sort(function (a, b) {
+          if (currentSort === "oldest") return new Date(a.date) - new Date(b.date);
+          if (currentSort === "room") return a.room.localeCompare(b.room, "cs");
+          return new Date(b.date) - new Date(a.date);
+        });
+
+        listEl.innerHTML = visible.map(function (r) {
+          return '<a href="' + Fixly.pages.detail + '?id=' + r.id + '" class="report-item status-' + r.status + '">' +
+            '<div class="report-header">' +
+              '<span class="report-title">' + esc(r.title) + '</span>' +
+              '<span class="status-badge ' + r.status + '">' + data.statusLabel[r.status] + '</span>' +
+            '</div>' +
+            '<div class="report-meta">' +
+              '<span class="report-location"><i class="ti ti-map-pin" aria-hidden="true"></i> ' + esc(r.room) + '</span>' +
+              '<span>' + esc(data.when(r)) + '</span>' +
+            '</div>' +
+          '</a>';
+        }).join("");
+
+        emptyState.style.display = visible.length === 0 ? "block" : "none";
+      }
+
+      function setTab(tab) {
+        currentTab = tab;
+        tabMy.classList.toggle("active", tab === "my");
+        tabAll.classList.toggle("active", tab === "all");
+        tabMy.setAttribute("aria-selected", String(tab === "my"));
+        tabAll.setAttribute("aria-selected", String(tab === "all"));
+        render();
+      }
+
+      tabMy.addEventListener("click", function () { setTab("my"); });
+      tabAll.addEventListener("click", function () { setTab("all"); });
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          chips.forEach(function (c) { c.classList.remove("active"); });
+          chip.classList.add("active");
+          currentFilter = chip.getAttribute("data-filter");
+          render();
+        });
+      });
+
+      function openModal() { modal.classList.add("open"); }
+      function closeModal() { modal.classList.remove("open"); }
+
+      openBtn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+
+      sortOptions.forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          sortOptions.forEach(function (o) { o.classList.remove("active"); });
+          opt.classList.add("active");
+          currentSort = opt.getAttribute("data-sort");
+          render();
+          closeModal();
+        });
+      });
+
+      render();
+    })();
+  </script>
+
+</body>
+</html>
