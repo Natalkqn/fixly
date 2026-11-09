@@ -1,0 +1,10 @@
+#ignorovat hesla a stažené knihovny
+node_modules/
+.env
+
+#nahrané soubory od lidí
+uploads/
+
+#logy a temp soubory
+*.log
+.DS_Store
