@@ -1,0 +1,323 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Inter, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #f1ebe0;
+  padding: 110px 24px 24px;
+}
+
+/* LOGO */
+
+.logo {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 800 58px/1 Nunito, sans-serif;
+  letter-spacing: -1px;
+  color: #27282c;
+  display: inline-flex;
+  align-items: center;
+}
+
+.logo span {
+  font-family: Nunito, sans-serif;
+}
+
+/* ČERVENÉ KOLEČKO */
+
+.b {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .30em;
+  height: .30em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #D64545;
+  margin-top: 23px;
+  margin-left: 5px;
+  transition: background .4s, transform .4s;
+}
+
+.b i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .19em;
+  color: #fff;
+  opacity: 0;
+  transform: scale(.3);
+  padding-right: 1px;
+  transition: opacity .3s, transform .4s;
+}
+
+/* ZELENÉ KOLEČKO S FAJFKOU */
+
+.b.success {
+  background: #3F8F5B;
+  transform: scale(1.15);
+}
+
+.b.success i {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* HLAVNÍ KARTA */
+
+.board {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, .20);
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 26px;
+
+  box-shadow:
+    0 18px 45px rgba(55, 83, 103, .10),
+    inset 0 1px 0 rgba(255, 255, 255, .5);
+
+  -webkit-backdrop-filter: blur(3px) saturate(140%);
+  backdrop-filter: blur(3px) saturate(140%);
+  transform: translateY(-7vh);
+}
+
+h1 {
+  font-size: 25px;
+  font-weight: 600;
+  color: #27282c;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #596873;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+/* FORMULÁŘ */
+
+.fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.field {
+  width: 100%;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  height: 59px;
+  padding: 0 19px;
+  background: #fffdfa;
+  border: 1px solid #ccc8c4;
+  border-radius: 12px;
+  outline: none;
+  font-size: 18px;
+  color: #27282c;
+}
+
+.field input::placeholder {
+  color: #a9b1bb;
+}
+
+.field input:focus {
+  border-color: #4F6D7A;
+  box-shadow: 0 0 0 2px rgba(79, 109, 122, .12);
+}
+
+/* POLÍČKA HESLA S OČIČKEM */
+
+.input-wrap input {
+  padding-right: 55px;
+}
+
+.input-wrap input::-ms-reveal {
+  display: none;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: #27282c;
+  font-size: 23px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* CHYBOVÉ ZPRÁVY */
+
+.error {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #D64545;
+}
+
+.error i {
+  font-size: 17px;
+}
+
+.field.invalid input {
+  border-color: #D64545;
+}
+
+.field.invalid .error {
+  display: flex;
+}
+
+/* TLAČÍTKA */
+
+.btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 12px;
+  transition: background .2s, transform .2s;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #4F6D7A;
+  color: white;
+  border: 1px solid #4F6D7A;
+}
+
+.btn-primary:hover {
+  background: #405B67;
+  transform: translateY(-1px);
+}
+
+.btn-light {
+  background: rgba(255, 255, 255, .65);
+  color: #27282c;
+  border: 1px solid rgba(255, 255, 255, .9);
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* ODKAZ NA PŘIHLÁŠENÍ */
+
+.back {
+  margin-top: 15px;
+  margin-bottom: 0;
+  font-size: 16px;
+  color: #27282c;
+}
+
+.back a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.back a:hover {
+  text-decoration: underline;
+}
+
+/* STAVOVÉ ZPRÁVY */
+
+.note {
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.status {
+  width: 100%;
+  font-size: 13px;
+  margin: 6px 0 0;
+  color: #596873;
+  text-align: center;
+}
+
+.status.error-status {
+  color: #D64545;
+}
+
+/* E-mail, na který šel odkaz (stránka odeslanyEmail) */
+.address {
+  margin-bottom: 18px;
+  font-weight: 600;
+  color: #27282c;
+}
+
+.address:empty {
+  display: none;
+}
+
+/* DEKORATIVNÍ POZADÍ */
+
+.background-art {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.background-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

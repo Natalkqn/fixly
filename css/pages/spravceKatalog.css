@@ -1,0 +1,126 @@
+h1 { font-size: 20px; }
+
+.intro {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: -6px 0 20px;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 0 4px 10px;
+}
+
+.count {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 6px 16px;
+  box-shadow: 0 10px 28px rgba(65, 54, 40, 0.075);
+  margin-bottom: 12px;
+  transition: background-color 0.3s ease;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  border-top: 1px solid var(--line);
+}
+
+.item:first-child { border-top: none; }
+
+.item > i {
+  font-size: 19px;
+  color: var(--accent-ink);
+  flex-shrink: 0;
+}
+
+.item-main { flex: 1; min-width: 0; padding: 8px 0; }
+
+.item-name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.item-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.item-used {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.btn-del {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-del:hover {
+  background: rgba(214, 69, 69, 0.1);
+  color: var(--red);
+}
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.add-row .field-control { flex: 1; min-width: 0; background: var(--surface); }
+
+.btn-add {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fffdfa;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-add:hover { background: var(--primary-dark); }
+
+.add-form .field-control { background: var(--surface); }

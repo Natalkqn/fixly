@@ -1,0 +1,80 @@
+/* =========================================================
+   Fixly – tmavý režim pro stránky mimo aplikaci
+   (úvod, načítání, přihlášení, registrace, obnova hesla).
+   Téma nastaví js/core.js podle volby uživatele / telefonu.
+   ========================================================= */
+
+html[data-theme="dark"] { color-scheme: dark; }
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .logo-card,
+html[data-theme="dark"] .loading {
+  background: #1d1f23;
+}
+
+html[data-theme="dark"] .logo,
+html[data-theme="dark"] .logo span,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .signup,
+html[data-theme="dark"] .back,
+html[data-theme="dark"] .forgot a,
+html[data-theme="dark"] .toggle-password,
+html[data-theme="dark"] .loading-status {
+  color: #f1ebe0;
+}
+
+/* Křížek v logu na načítací obrazovce zůstává červený i v tmavém režimu
+   (pravidlo „.logo span" výše by ho jinak přebarvilo na bílo) */
+html[data-theme="dark"] .logo .x-mark { color: #D64545; }
+
+html[data-theme="dark"] .address { color: #f1ebe0; }
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] .status {
+  color: #a9b4bc;
+}
+
+/* Skleněná karta */
+html[data-theme="dark"] .board {
+  background: rgba(39, 42, 48, 0.6);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Políčka – červený rámeček u chyby zůstává (má vyšší prioritu) */
+html[data-theme="dark"] input {
+  background: #272a30;
+  border-color: #3b4048;
+  color: #f1ebe0;
+}
+
+html[data-theme="dark"] input::placeholder { color: #8f9ba4; }
+
+html[data-theme="dark"] .btn-light {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1ebe0;
+}
+
+html[data-theme="dark"] .btn-light:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* Dekorativní čáry na pozadí */
+html[data-theme="dark"] .background-art g {
+  stroke: #9fc0cf;
+  stroke-opacity: 0.3;
+}
+
+/* Načítací obrazovka */
+html[data-theme="dark"] .progress-track { background: #3b4048; }
+
+/* ================= Počítač (široká obrazovka) =================
+   Čáry na pozadí se roztáhnou na šířku monitoru (preserveAspectRatio="none"
+   v HTML) a zůstanou tenké jako na telefonu. */
+.background-art path { vector-effect: non-scaling-stroke; }
+
+@media (min-width: 1024px) {
+  .board {
+    max-width: 440px;
+    padding: 40px 34px;
+  }
+}

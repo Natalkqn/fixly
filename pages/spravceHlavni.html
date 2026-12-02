@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="cs" data-role="spravce">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fixly">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly - Správa</title>
+
+  <!-- Sdílený skript (téma + navigace) a data -->
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/pages/spravceHlavni.css">
+  <link rel="stylesheet" href="../css/desktop.css">
+</head>
+
+<body class="pg-admin-home">
+
+  <main class="page">
+
+    <!-- Hlavička -->
+    <header class="top">
+      <a href="uzivatelNastaveni.html" class="avatar" aria-label="Můj profil a nastavení">
+        <img src="../img/profile_pic.jpg" alt="Profilová fotka" data-avatar>
+      </a>
+
+      <div class="greeting">
+        <span id="greetingText">Dobrý den,</span><br>
+        <strong id="userName"></strong>
+        <div><span class="admin-pill"><i class="ti ti-shield-check" aria-hidden="true"></i> Správce</span></div>
+      </div>
+
+      <button type="button" class="theme-toggle" id="themeToggle"
+              aria-label="Přepnout na tmavý režim" aria-pressed="false">
+        <i class="ti ti-moon" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Rychlé akce -->
+    <nav class="quick" aria-label="Rychlé akce">
+      <a href="spravceSeznam.html?stav=moje" class="quick-btn">
+        <span class="quick-count" id="myCount"></span>
+        <i class="ti ti-user-check" aria-hidden="true"></i>Moje úkoly
+      </a>
+      <a href="spravceStatistiky.html" class="quick-btn">
+        <i class="ti ti-chart-bar" aria-hidden="true"></i>Statistiky
+      </a>
+      <a href="uzivatelNahlasitPoruchu.html" class="quick-btn primary">
+        <i class="ti ti-plus" aria-hidden="true"></i>Nahlásit
+      </a>
+    </nav>
+
+    <!-- Přehled -->
+    <div class="section-head">
+      <h2>Přehled hlášení</h2>
+    </div>
+
+    <div class="stats">
+      <a href="spravceSeznam.html?stav=nove" class="card stat nove">
+        <span class="stat-icon"><i class="ti ti-inbox" aria-hidden="true"></i></span>
+        <span class="stat-number" id="statNove" data-count="0">0</span>
+        <span class="stat-label">Nová</span>
+      </a>
+
+      <a href="spravceSeznam.html?stav=reseni" class="card stat reseni">
+        <span class="stat-icon"><i class="ti ti-tools" aria-hidden="true"></i></span>
+        <span class="stat-number" id="statReseni" data-count="0">0</span>
+        <span class="stat-label">V řešení</span>
+      </a>
+
+      <a href="spravceSeznam.html?stav=urgent" class="card stat urgent">
+        <span class="stat-icon"><i class="ti ti-flame" aria-hidden="true"></i></span>
+        <span class="stat-number" id="statUrgent" data-count="0">0</span>
+        <span class="stat-label">Urgentní</span>
+      </a>
+
+      <a href="spravceSeznam.html?stav=vyreseno" class="card stat hotovo">
+        <span class="stat-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></span>
+        <span class="stat-number" id="statHotovo" data-count="0">0</span>
+        <span class="stat-label">Vyřešená</span>
+      </a>
+    </div>
+
+    <!-- Ke zpracování -->
+    <div class="section-head sh-queue">
+      <h2>Ke zpracování</h2>
+      <a href="spravceSeznam.html?stav=nove" class="section-link">Zobrazit vše</a>
+    </div>
+
+    <div class="queue" id="queue"></div>
+
+    <!-- Oznámení pro školu -->
+    <div class="section-head sh-announce">
+      <h2>Oznámení pro školu</h2>
+    </div>
+
+    <section class="card announce-card">
+      <div class="announce-head">
+        <i class="ti ti-speakerphone" aria-hidden="true"></i>
+        <strong>Zobrazuje se všem na hlavní stránce</strong>
+      </div>
+
+      <div id="announceBox"></div>
+
+      <button type="button" class="btn-main" id="editAnnounceBtn">
+        <i class="ti ti-pencil" aria-hidden="true"></i> <span>Upravit oznámení</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Úprava oznámení -->
+  <div class="sheet-overlay" id="announceSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="announceSheetTitle">
+      <div class="sheet-header">
+        <h3 id="announceSheetTitle">Oznámení pro školu</h3>
+        <button type="button" class="sheet-close" aria-label="Zavřít">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <p class="sheet-note">Oznámení uvidí všichni uživatelé nahoře na hlavní stránce, dokud ho nezavřou.</p>
+
+      <form id="announceForm" novalidate>
+        <div class="field" id="announceTitleField">
+          <label class="field-label" for="announceTitle">Nadpis</label>
+          <input type="text" id="announceTitle" class="field-control" maxlength="60"
+                 placeholder="Např. Odstávka vody">
+          <div class="field-error">Vyplňte prosím nadpis.</div>
+        </div>
+
+        <div class="field" id="announceTextField">
+          <label class="field-label" for="announceText">Text</label>
+          <textarea id="announceText" class="field-control" maxlength="240"
+                    placeholder="Co se děje, kde a kdy…"></textarea>
+          <div class="char-count" id="announceCount">0 / 240</div>
+          <div class="field-error">Vyplňte prosím text oznámení.</div>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="submit" class="btn-main">
+            <i class="ti ti-send" aria-hidden="true"></i> Zveřejnit
+          </button>
+          <button type="button" class="btn-outline danger" id="removeAnnounceBtn">
+            <i class="ti ti-trash" aria-hidden="true"></i> Odstranit oznámení
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Spodní navigace (vykreslí js/core.js) -->
+  <nav class="nav" id="nav" data-active="home"></nav>
+
+  <script src="../js/pages/spravceHlavni.js"></script>
+
+</body>
+</html>

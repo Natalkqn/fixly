@@ -1,10 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="cs">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0;url=loading.html">
-  <title>Fixly</title>
+  <meta charset="utf-8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="img/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fixly">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly – načítání</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/pages/loading.css">
+  <!-- Tmavý režim podle volby v aplikaci -->
+  <script src="js/core.js"></script>
+  <link rel="stylesheet" href="css/auth-dark.css">
 </head>
+
 <body>
+
+  <main class="logo-card">
+    <div class="logo" id="fixlyLogo" aria-label="Fixly">
+      fi<span class="x"><span class="x-mark" id="xMark">×</span><i class="ti ti-check check-mark" id="checkMark" aria-hidden="true"></i></span>ly
+    </div>
+  </main>
+
+  <!-- Spodní loading sekce -->
+  <section class="loading" id="loading">
+
+    <p class="loading-status" id="loadingStatus" role="status" aria-live="polite">
+      Připravuji systém pro správu poruch…
+    </p>
+
+    <div
+      class="progress-track"
+      role="progressbar"
+      aria-label="Načítání aplikace"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      id="progressTrack"
+    >
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+  </section>
+
+  <script src="js/pages/loading.js"></script>
+
 </body>
 </html>

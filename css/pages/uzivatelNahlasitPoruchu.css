@@ -1,0 +1,284 @@
+.header-row { margin-bottom: 24px; }
+
+.form-group { margin-bottom: 20px; }
+
+.form-group > label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.form-group .field-control {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: var(--surface);
+  font-size: 15px;
+}
+
+.form-group select.field-control { padding-right: 42px; }
+
+.textarea-control { min-height: 110px; }
+
+.other-room { margin-top: 10px; }
+
+/* Chybové hlášky – stejně jako u přihlášení */
+.error-msg {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 4px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+.error-msg i { font-size: 16px; }
+
+.form-group.invalid .field-control { border-color: var(--red); }
+.form-group.invalid .error-msg { display: flex; }
+
+/* Podobná hlášení – „Mám to taky" */
+.similar {
+  display: none;
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 40%, var(--line));
+  border-radius: 16px;
+  padding: 14px;
+  margin: -6px 0 20px;
+  animation: simIn 0.3s ease;
+}
+
+.similar.show { display: block; }
+
+@keyframes simIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.similar-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.similar-head i { font-size: 20px; color: var(--accent-ink); }
+
+.similar-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.similar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.similar-info { flex: 1; min-width: 0; }
+
+.similar-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: inherit;
+  text-decoration: none;
+}
+
+.similar-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.btn-metoo {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fffdfa;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-metoo:hover { background: var(--primary-dark); }
+
+/* Fotka */
+.file-upload-box {
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.file-upload-box:hover {
+  border-color: var(--primary);
+  background: rgba(79, 109, 122, 0.06);
+}
+
+.file-upload-box input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-upload-icon {
+  font-size: 32px;
+  color: var(--accent-ink);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.file-upload-text {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.file-upload-subtext {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.photo-preview {
+  display: none;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.photo-preview.show { display: block; }
+
+.photo-preview img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  background: var(--primary);
+  color: #fffdfa;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(79, 109, 122, 0.3);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.btn-submit:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(79, 109, 122, 0.4);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.required-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* Obrazovka po odeslání přes celou plochu */
+.success-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.success-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.success-icon-wrap {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(63, 143, 91, 0.15);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  margin-bottom: 20px;
+}
+
+.success-overlay.active .success-icon-wrap {
+  animation: scaleUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.success-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+@keyframes scaleUp {
+  0%   { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}

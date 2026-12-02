@@ -1,0 +1,211 @@
+.card {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 10px 28px rgba(65, 54, 40, 0.075);
+  margin-bottom: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin: -12px 0 18px;
+}
+
+/* Hlavní čísla */
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  margin-bottom: 0;
+  padding: 16px;
+}
+
+.kpi.wide { grid-column: 1 / -1; }
+
+.kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kpi-label i { font-size: 17px; color: var(--accent-ink); }
+
+.kpi-value {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1.1;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi.wide .kpi-value { font-size: 40px; }
+
+.kpi-value small {
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.kpi-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.kpi.alert .kpi-value { color: var(--red); }
+
+/* Nadpis grafu */
+.chart-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 16px;
+}
+
+/* Rozdělený pruh stavů (část z celku) */
+.stack {
+  display: flex;
+  gap: 2px;              /* mezera v barvě podkladu mezi segmenty */
+  height: 14px;
+  margin-bottom: 14px;
+}
+
+.stack-seg {
+  min-width: 6px;
+  height: 100%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.stack-seg:first-child { border-radius: 4px 0 0 4px; }
+.stack-seg:last-child  { border-radius: 0 4px 4px 0; }
+.stack-seg:only-child  { border-radius: 4px; }
+
+.s-nove      { background: var(--accent-ink); }
+.s-reseni    { background: var(--orange); }
+.s-vyreseno  { background: var(--green); }
+.s-zamitnuto { background: var(--red); }
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.legend .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend .val {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vodorovné pruhy (jedna řada dat = jedna barva) */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 2px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  outline-offset: 4px;
+}
+
+.bar-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-val {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-val span {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.bar-fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-ink);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bar-row:hover .bar-fill,
+.bar-row:focus-visible .bar-fill { filter: brightness(1.12); }
+
+/* Bublina s podrobnostmi po klepnutí / najetí */
+.chart-tip {
+  position: fixed;
+  z-index: 300;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 10px));
+  transition: opacity 0.15s ease;
+}
+
+.chart-tip.show { opacity: 1; }
+.chart-tip strong { display: block; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill { transition: none; }
+}

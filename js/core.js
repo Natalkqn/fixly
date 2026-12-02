@@ -1,0 +1,488 @@
+/* =========================================================
+   Fixly – sdílený skript
+   - tmavý / světlý režim (pamatuje si volbu na všech stránkách)
+   - spodní navigace s animovaným kroužkem (jediné místo, kde se spravuje)
+   Načítá se v <head> každé stránky (před js/data.js).
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var Fixly = window.Fixly = window.Fixly || {};
+
+  /* Kořen webu (složka s index.html) – odvodí se z adresy tohoto skriptu,
+     takže funguje z index.html i ze stránek ve složce pages/. */
+  var me = document.currentScript && document.currentScript.src;
+  Fixly.root = me ? me.replace(/js\/core\.js(\?.*)?$/, "") : "";
+
+  /* ---------- Nastavení ---------- */
+  Fixly.config = {
+    loginUrl: "prihlasovaciObrazovka.html"   /* kam vede „Odhlásit se" */
+  };
+
+  /* Názvy stránek na jednom místě – když něco přejmenuješ, změň to jen tady.
+     Každá role má svou sadu stránek; Nastavení a formulář nahlášení jsou společné. */
+  Fixly.pagesByRole = {
+    uzivatel: {
+      home: "uzivatelHlavni.html",
+      list: "uzivatelSeznam.html",
+      report: "uzivatelNahlasitPoruchu.html",
+      detail: "uzivatelDetailPoruchy.html",
+      notifications: "uzivatelOznameni.html",
+      settings: "uzivatelNastaveni.html"
+    },
+    spravce: {
+      home: "spravceHlavni.html",
+      list: "spravceSeznam.html",
+      report: "uzivatelNahlasitPoruchu.html",
+      detail: "spravceDetailPoruchy.html",
+      notifications: "spravceOznameni.html",
+      settings: "uzivatelNastaveni.html"
+    }
+  };
+
+  /* Výchozí sada; js/data.js ji hned přepne podle role přihlášeného uživatele */
+  Fixly.pages = Fixly.pagesByRole.uzivatel;
+
+  /* Ochrana proti vložení HTML do textu (komentáře, názvy závad…) */
+  Fixly.esc = function (text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  /* ---------- Krátká hláška dole (toast) ---------- */
+  var toastTimer = null;
+  Fixly.toast = function (text, icon) {
+    var el = document.getElementById("fixlyToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "fixlyToast";
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.innerHTML = '<i class="ti ' + (icon || "ti-circle-check") + '" aria-hidden="true"></i><span></span>';
+    el.querySelector("span").textContent = text;
+    void el.offsetWidth;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+  };
+
+  /* ---------- Spodní vysouvací panel (sheet) ----------
+     Fixly.sheet("idOverlaye") vrátí { open, close }. Zavírá se křížkem
+     (.sheet-close), kliknutím mimo panel a klávesou Esc. */
+  Fixly.sheet = function (id) {
+    var overlay = document.getElementById(id);
+    function open() {
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";   /* stránka pod panelem se neposouvá */
+      var first = overlay.querySelector("input:not([type=hidden]), textarea, select");
+      if (first) setTimeout(function () { first.focus(); }, 300);
+    }
+    function close() {
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+    overlay.querySelectorAll(".sheet-close").forEach(function (b) { b.addEventListener("click", close); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    return { open: open, close: close };
+  };
+
+  /* ---------- Textové pole, které roste s textem ---------- */
+  Fixly.autosize = function (textarea) {
+    function fit() {
+      textarea.style.height = "auto";
+      textarea.style.height = Math.min(textarea.scrollHeight, 160) + "px";
+    }
+    textarea.addEventListener("input", fit);
+    fit();
+    return fit;
+  };
+
+  /* ---------- Zmenšení fotky před uložením ----------
+     Fotka z mobilu má klidně 5 MB – zmenšíme ji, ať se vejde do úložiště
+     (a později ať se rychle posílá na server). Vrací data URL (JPEG). */
+  Fixly.compressImage = function (file, maxSize, done) {
+    if (!file || !/^image\//.test(file.type)) { done(null, "type"); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { done(null, "read"); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () { done(null, "read"); };
+      img.onload = function () {
+        var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        done(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  /* ---------- Fotka přes celou obrazovku ---------- */
+  Fixly.lightbox = function (src) {
+    var box = document.getElementById("fixlyLightbox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "fixlyLightbox";
+      box.className = "lightbox";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-label", "Fotka závady");
+      box.innerHTML = '<img alt="Fotka závady"><button type="button" class="lightbox-close" aria-label="Zavřít">' +
+                      '<i class="ti ti-x" aria-hidden="true"></i></button>';
+      box.addEventListener("click", function () { box.classList.remove("open"); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("open"); });
+      document.body.appendChild(box);
+    }
+    box.querySelector("img").src = src;
+    box.classList.add("open");
+    box.querySelector("button").focus();
+  };
+
+  /* ---------- Avatar s iniciálami ----------
+     Když uživatel nemá vlastní fotku, ukáže se kroužek s iniciálami (např. „NT"). */
+  Fixly.initials = function (name) {
+    var parts = String(name || "").trim().split(/\s+/).filter(function (p) { return !/\.$/.test(p); });
+    if (!parts.length || !parts[0]) return "?";
+    var first = parts[0].charAt(0);
+    var last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
+    return (first + last).toUpperCase();
+  };
+
+  Fixly.avatarUrl = function (user) {
+    if (user && user.photo) return user.photo;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<rect width="100" height="100" fill="#4F6D7A"/>' +
+      '<text x="50" y="50" dy="0.35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" ' +
+      'font-size="40" font-weight="700" fill="#fffdfa">' + Fixly.esc(Fixly.initials(user && user.name)) + '</text></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  };
+
+  Fixly.renderAvatars = function () {
+    if (!Fixly.data) return;
+    var url = Fixly.avatarUrl(Fixly.data.user);
+    document.querySelectorAll("img[data-avatar]").forEach(function (img) { img.src = url; });
+  };
+
+  /* ---------- Tmavý / světlý režim ---------- */
+  function readTheme() {
+    var t = null;
+    try { t = localStorage.getItem("fixlyTheme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    return t;
+  }
+
+  function paint(theme) {
+    root.setAttribute("data-theme", theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#1d1f23" : "#f1ebe0");
+  }
+
+  paint(readTheme());   /* hned na začátku, ať stránka nebliká */
+
+  Fixly.theme = {
+    get: function () { return root.getAttribute("data-theme"); },
+    set: function (theme) {
+      paint(theme);
+      try { localStorage.setItem("fixlyTheme", theme); } catch (e) {}
+    },
+    toggle: function () {
+      var next = this.get() === "dark" ? "light" : "dark";
+      this.set(next);
+      return next;
+    }
+  };
+
+  /* ---------- Spodní navigace ---------- */
+  var navApi = null;
+
+  function buildNav() {
+    var nav = document.getElementById("nav");
+    if (!nav) return;
+
+    var P = Fixly.pages;
+    var isAdmin = Fixly.data && Fixly.data.isAdmin();
+    var defs = [
+      ["home", P.home, "ti-home", "Domů"],
+      ["list", P.list, isAdmin ? "ti-clipboard-list" : "ti-layout-list", isAdmin ? "Hlášení" : "Seznam"],
+      ["notifications", P.notifications, "ti-bell", "Oznámení"],
+      ["settings", P.settings, "ti-settings", "Nastavení"]
+    ];
+
+    var html = '<svg class="bg-svg" aria-hidden="true"><path id="navPath"></path></svg>' +
+               '<div class="nav-bubble" id="navBubble" aria-hidden="true"></div>';
+
+    defs.forEach(function (d) {
+      html += '<a class="nav-item" data-key="' + d[0] + '" href="' + d[1] + '" aria-label="' + d[3] + '">' +
+              '<i class="ti ' + d[2] + '" aria-hidden="true"></i>' +
+              (d[0] === "notifications" ? '<span class="badge"></span>' : "") +
+              '</a>';
+    });
+
+    nav.setAttribute("aria-label", "Hlavní navigace");
+    nav.innerHTML = html;
+
+    var path = document.getElementById("navPath");
+    var bubble = document.getElementById("navBubble");
+    var items = Array.prototype.slice.call(nav.querySelectorAll(".nav-item"));
+
+    var H = 76, R = 20, HW = 64, D = 60, PAD = HW + R;
+    var MOVE_MS = 380;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var activeKey = nav.getAttribute("data-active") || "home";
+    var current = 0;
+    defs.forEach(function (d, i) { if (d[0] === activeKey) current = i; });
+    var initial = current;
+
+    var W = 0, cx = 0, rangeY = 50, rangeC = 60;
+
+    function centers() {
+      var step = (W - 2 * PAD) / (items.length - 1);
+      return items.map(function (_, i) { return PAD + i * step; });
+    }
+
+    function pathFor(x) {
+      return "M" + R + " 0 H" + (x - HW) +
+        " C" + (x - HW + 24) + " 0 " + (x - 34) + " " + D + " " + x + " " + D +
+        " C" + (x + 34) + " " + D + " " + (x + HW - 24) + " 0 " + (x + HW) + " 0" +
+        " H" + (W - R) + " A" + R + " " + R + " 0 0 1 " + W + " " + R +
+        " V" + (H - R) + " A" + R + " " + R + " 0 0 1 " + (W - R) + " " + H +
+        " H" + R + " A" + R + " " + R + " 0 0 1 0 " + (H - R) +
+        " V" + R + " A" + R + " " + R + " 0 0 1 " + R + " 0 Z";
+    }
+
+    function smooth(t) { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); }
+    function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+    /* Vykreslí vlnku, kroužek i ikony pro danou polohu kroužku */
+    function draw(x) {
+      cx = x;
+      path.setAttribute("d", pathFor(x));
+      bubble.style.transform = "translateX(" + x + "px)";
+      var c = centers();
+      items.forEach(function (a, i) {
+        var d = Math.abs(x - c[i]);
+        a.style.setProperty("--r", (1 - smooth(d / rangeY)).toFixed(3));
+        a.style.setProperty("--g", (1 - smooth(d / rangeC)).toFixed(3));
+      });
+    }
+
+    function layout() {
+      W = nav.clientWidth;
+      nav.querySelector("svg.bg-svg").setAttribute("viewBox", "0 0 " + W + " " + H);
+      var step = (W - 2 * PAD) / (items.length - 1);
+      rangeY = Math.min(56, step * 0.8);
+      rangeC = Math.min(step * 0.98, rangeY * 1.3);
+      var c = centers();
+      items.forEach(function (a, i) { a.style.left = c[i] + "px"; });
+      draw(c[current]);
+    }
+
+    function setAria(idx) {
+      items.forEach(function (a, i) {
+        if (i === idx) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    function moveTo(idx, from, done) {
+      var target = centers()[idx];
+      var start = from === undefined ? cx : from;
+      var dur = reduceMotion ? 0 : MOVE_MS;
+      var t0 = performance.now();
+
+      function step(now) {
+        var p = dur === 0 ? 1 : Math.min((now - t0) / dur, 1);
+        draw(start + (target - start) * ease(p));
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          setAria(idx);
+          if (done) done();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function remember(i) {
+      try { sessionStorage.setItem("fixlyNavIdx", String(i)); } catch (e) {}
+    }
+
+    /* Start: pokud uživatel přišel z jiné záložky, kroužek dojede odtud */
+    layout();
+    setAria(current);
+
+    var prev = current;
+    try {
+      var saved = parseInt(sessionStorage.getItem("fixlyNavIdx"), 10);
+      if (!isNaN(saved) && saved >= 0 && saved < items.length) prev = saved;
+    } catch (e) {}
+
+    if (prev !== current) {
+      var prevX = centers()[prev];
+      draw(prevX);
+      moveTo(current, prevX);   /* kroužek dojede z místa, odkud uživatel přišel */
+    }
+    remember(current);
+
+    /* Kliknutí: na stránku se přejde HNED (bez čekání na animaci).
+       Kroužek se k nové ikoně rozjede už na nové stránce – viz výše. */
+    items.forEach(function (a, i) {
+      a.addEventListener("click", function (e) {
+        if (i === current) e.preventDefault();
+      });
+    });
+
+    /* Návrat tlačítkem Zpět (stránka se vrátí z paměti prohlížeče) */
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      current = initial;
+      remember(current);
+      setAria(current);
+      draw(centers()[current]);
+    });
+
+    window.addEventListener("resize", layout);
+
+    navApi = { items: items };
+  }
+
+  /* ---------- Boční menu pro počítač ----------
+     Na širokých obrazovkách (od 1024 px) nahradí spodní lištu – vzhled je v desktop.css.
+     Na mobilu je schované, takže tam se nic nemění. */
+  function buildSideNav() {
+    var nav = document.getElementById("nav");
+    if (!nav || document.querySelector(".side-nav")) return;
+
+    var P = Fixly.pages;
+    var isAdmin = Fixly.data && Fixly.data.isAdmin();
+    var user = Fixly.data ? Fixly.data.user : { name: "" };
+
+    var defs = [
+      ["home", P.home, "ti-home", "Domů"],
+      ["list", P.list, isAdmin ? "ti-clipboard-list" : "ti-layout-list", isAdmin ? "Všechna hlášení" : "Přehled hlášení"]
+    ];
+    if (isAdmin) defs.push(["stats", "spravceStatistiky.html", "ti-chart-bar", "Statistiky"]);
+    defs.push(["notifications", P.notifications, "ti-bell", "Oznámení"]);
+    defs.push(["settings", P.settings, "ti-settings", "Nastavení"]);
+
+    /* Aktivní položka: podle názvu souboru, jinak podle data-active spodní lišty
+       (např. detail hlášení patří pod „Přehled hlášení") */
+    var file = location.pathname.split("/").pop();
+    var activeKey = nav.getAttribute("data-active") || "home";
+    defs.forEach(function (d) { if (d[1] === file) activeKey = d[0]; });
+    if (file === P.report) activeKey = "report";
+
+    var html =
+      '<a class="side-logo" href="' + P.home + '" aria-label="Fixly – domů">fixly' +
+        '<span class="side-logo-dot" aria-hidden="true"><i class="ti ti-check"></i></span></a>' +
+      '<a class="side-report" href="' + P.report + '"' + (activeKey === "report" ? ' aria-current="page"' : "") + '>' +
+        '<i class="ti ti-plus" aria-hidden="true"></i>Nahlásit poruchu</a>' +
+      '<div class="side-links">';
+
+    defs.forEach(function (d) {
+      html += '<a class="side-link" data-key="' + d[0] + '" href="' + d[1] + '"' +
+              (d[0] === activeKey ? ' aria-current="page"' : "") + '>' +
+              '<i class="ti ' + d[2] + '" aria-hidden="true"></i><span>' + d[3] + '</span>' +
+              (d[0] === "notifications" ? '<span class="side-count" aria-hidden="true"></span>' : "") +
+              '</a>';
+    });
+
+    html += '</div>' +
+      '<a class="side-user" href="' + P.settings + '" aria-label="Můj profil a nastavení">' +
+        '<img src="' + Fixly.avatarUrl(user) + '" alt="" data-avatar>' +
+        '<span class="side-user-info">' +
+          '<span class="side-user-name">' + Fixly.esc(user.name || "") + '</span>' +
+          '<span class="side-user-role">' + (isAdmin ? "Správce" : "Uživatel") + '</span>' +
+        '</span>' +
+      '</a>';
+
+    var side = document.createElement("nav");
+    side.className = "side-nav";
+    side.setAttribute("aria-label", "Hlavní menu");
+    side.innerHTML = html;
+    document.body.insertBefore(side, document.body.firstChild);
+  }
+
+  /* Červená tečka u zvonečku (a počet v bočním menu) podle nepřečtených oznámení */
+  Fixly.refreshNav = function () {
+    var unread = Fixly.data ? Fixly.data.unreadCount() : 0;
+
+    var bell = document.querySelector('.nav-item[data-key="notifications"]');
+    if (bell) bell.classList.toggle("has-news", unread > 0);
+
+    var sideBell = document.querySelector('.side-link[data-key="notifications"]');
+    if (sideBell) {
+      sideBell.classList.toggle("has-news", unread > 0);
+      sideBell.querySelector(".side-count").textContent = unread > 99 ? "99+" : String(unread);
+      if (unread > 0) sideBell.setAttribute("aria-label", "Oznámení, nepřečtených: " + unread);
+      else sideBell.removeAttribute("aria-label");
+    }
+  };
+
+  /* ---------- Aplikace na ploše telefonu (PWA) ----------
+     Service worker funguje jen přes http(s) – při otevření souboru
+     přímo z disku (file://) se prostě nespustí. */
+  Fixly.pwa = { registration: null };
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register(Fixly.root + "sw.js").then(function (reg) {
+      Fixly.pwa.registration = reg;
+      Fixly.push.check();
+    }).catch(function () {});
+  }
+
+  /* ---------- Upozornění v telefonu ----------
+     Zatím je aplikace ukazuje sama při otevření (nová nepřečtená oznámení).
+     Skutečné push notifikace i při zavřené aplikaci potřebují backend (Web Push). */
+  Fixly.push = {
+    supported: function () {
+      return "Notification" in window && /^https?:$/.test(location.protocol);
+    },
+
+    enable: function (done) {
+      if (!this.supported()) { done(false, "unsupported"); return; }
+      Notification.requestPermission().then(function (result) {
+        done(result === "granted", result);
+      });
+    },
+
+    check: function () {
+      if (!this.supported() || Notification.permission !== "granted") return;
+      if (!Fixly.data || !Fixly.data.user.notifyPush) return;
+
+      var items = Fixly.data.unpushed();
+      if (!items.length) return;
+      Fixly.data.markPushed(items.map(function (n) { return n.id; }));
+
+      items.slice(0, 3).forEach(function (n) {
+        var body = n.text.replace(/<[^>]+>/g, "");
+        var icon = Fixly.root + "img/icons/icon-192.png";
+        var options = { body: body, icon: icon, badge: icon, tag: "fixly-" + n.id };
+        if (Fixly.pwa.registration) Fixly.pwa.registration.showNotification("Fixly", options);
+        else { try { new Notification("Fixly", options); } catch (e) {} }
+      });
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    paint(root.getAttribute("data-theme"));
+    buildNav();
+    buildSideNav();
+    Fixly.refreshNav();
+    Fixly.renderAvatars();
+    registerServiceWorker();
+  });
+})();

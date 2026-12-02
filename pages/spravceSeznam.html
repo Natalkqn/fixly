@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="cs" data-role="spravce">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fixly">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly - Všechna hlášení</title>
+
+  <!-- Sdílený skript (téma + navigace) a data -->
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/pages/spravceSeznam.css">
+  <link rel="stylesheet" href="../css/desktop.css">
+</head>
+
+<body class="pg-list">
+
+  <main class="page">
+
+    <div class="header-row">
+      <h1>Všechna hlášení</h1>
+      <button type="button" class="icon-btn-filter" id="openFilterBtn" aria-label="Řazení a kategorie">
+        <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="search">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="search" id="searchInput" placeholder="Hledat název, místnost, jméno…" aria-label="Hledat v hlášeních">
+    </div>
+
+    <div class="filters" id="statusChips" role="group" aria-label="Filtrovat podle stavu"></div>
+
+    <p class="result-info" id="resultInfo"></p>
+
+    <div class="report-list" id="reportList"></div>
+
+    <div class="empty-state" id="emptyState">
+      <i class="ti ti-folder-open" aria-hidden="true"></i>
+      <p>Žádná hlášení neodpovídají filtru</p>
+    </div>
+
+  </main>
+
+  <!-- Řazení a kategorie -->
+  <div class="sheet-overlay" id="filterSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sortTitle">
+      <div class="sheet-header">
+        <h3 id="sortTitle">Řazení a kategorie</h3>
+        <button type="button" class="sheet-close" aria-label="Zavřít">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="sheet-label">Řadit</div>
+      <div class="sort-options">
+        <button type="button" class="sort-option active" data-sort="newest">
+          <span>Od nejnovějších</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="sort-option" data-sort="priority">
+          <span>Podle priority</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="sort-option" data-sort="oldest">
+          <span>Od nejstarších</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="sort-option" data-sort="room">
+          <span>Podle místnosti (A–Z)</span><i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="sheet-label">Kategorie</div>
+      <div class="cat-chips" id="catChips"></div>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav" data-active="list"></nav>
+
+  <script src="../js/pages/spravceSeznam.js"></script>
+
+</body>
+</html>

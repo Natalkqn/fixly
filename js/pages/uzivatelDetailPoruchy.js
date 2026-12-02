@@ -1,0 +1,251 @@
+(function () {
+  var esc = Fixly.esc;
+  var data = Fixly.data;
+  var params = new URLSearchParams(window.location.search);
+
+  /* Tlačítko Zpět podle toho, odkud uživatel přišel */
+  var from = params.get("from");
+  document.getElementById("backBtn").setAttribute("href",
+    from === "oznameni" ? Fixly.pages.notifications :
+    from === "home" ? Fixly.pages.home :
+    Fixly.pages.list);
+
+  var report = data.byId(params.get("id"));
+
+  if (!report) {
+    document.getElementById("detailContent").style.display = "none";
+    document.getElementById("notFound").style.display = "block";
+    return;
+  }
+
+  document.title = "Fixly - " + report.title;
+
+  /* ---------- Karta závady ---------- */
+  function renderCard() {
+    var card = document.getElementById("detailCard");
+    card.className = "card detail-card " + report.status;
+    document.getElementById("reportTitle").textContent = report.title;
+
+    var badge = document.getElementById("reportStatusBadge");
+    badge.className = "status-badge " + report.status;
+    badge.textContent = data.statusLabel[report.status];
+
+    document.getElementById("reportRoom").textContent = report.room;
+    document.getElementById("reportCategory").textContent = report.category;
+    document.getElementById("reportDate").textContent =
+      data.when(report) + (report.mine ? "" : " · " + report.author);
+
+    var desc = document.getElementById("reportDescription");
+    desc.textContent = report.description || "";
+    desc.style.display = report.description ? "" : "none";
+
+    document.getElementById("photoBox").innerHTML = report.photo
+      ? '<button type="button" class="report-photo" id="photoBtn" aria-label="Zobrazit fotku přes celou obrazovku"><img src="' + esc(report.photo) + '" alt="Fotka závady"></button>'
+      : "";
+    var photoBtn = document.getElementById("photoBtn");
+    if (photoBtn) photoBtn.addEventListener("click", function () { Fixly.lightbox(report.photo); });
+
+    var tags = [];
+    if (report.supporters) {
+      tags.push('<span class="tag metoo"><i class="ti ti-users" aria-hidden="true"></i>Stejný problém: ' + data.people(report.supporters) + ' navíc</span>');
+    }
+    if (report.reopened) tags.push('<span class="tag reopened"><i class="ti ti-refresh" aria-hidden="true"></i>Znovu otevřeno</span>');
+    document.getElementById("reportTags").innerHTML = tags.join("");
+  }
+
+  /* ---------- Sloučené hlášení ---------- */
+  function renderMerged() {
+    var box = document.getElementById("mergedBox");
+    if (report.status !== "slouceno") { box.innerHTML = ""; return; }
+    var target = data.byId(report.mergedInto);
+    box.innerHTML = '<div class="card merged-banner"><i class="ti ti-git-merge" aria-hidden="true"></i>' +
+      '<p>Stejnou závadu nahlásil už někdo jiný, proto správce hlášení sloučil.' +
+      (target ? ' Stav opravy sledujte u hlášení <a href="' + Fixly.pages.detail + '?id=' + target.id + '">' + esc(target.title) + '</a>.' : '') +
+      '</p></div>';
+  }
+
+  /* ---------- Průběh opravy ---------- */
+  function step(state, icon, label, date) {
+    return '<li class="step ' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + '>' +
+      '<div class="step-dot"><i class="ti ' + icon + '" aria-hidden="true"></i></div>' +
+      '<div class="step-label">' + label + '</div>' +
+      (date ? '<div class="step-date">' + esc(date) + '</div>' : "") +
+    '</li>';
+  }
+
+  function historyDate(textPart) {
+    var hits = data.history(report.id).filter(function (h) { return h.text.indexOf(textPart) !== -1; });
+    return hits.length ? data.when(hits[hits.length - 1]) : "";
+  }
+
+  function renderProgress() {
+    var card = document.getElementById("progressCard");
+    if (report.status === "slouceno") { card.style.display = "none"; return; }
+    card.style.display = "";
+
+    var s = report.status;
+    var html = step("done", "ti-flag", "Nahlášeno", data.when(report));
+
+    if (s === "nove") html += step("todo", "ti-tools", "V řešení", "");
+    else html += step(s === "reseni" ? "current" : "done", "ti-tools", "V řešení", historyDate("V řešení"));
+
+    if (s === "zamitnuto") html += step("rejected", "ti-x", "Zamítnuto", historyDate("Zamítnuté"));
+    else if (s === "vyreseno") html += step("done", "ti-check", "Vyřešeno", data.when({ date: report.resolvedAt || report.date }));
+    else html += step("todo", "ti-check", "Vyřešeno", "");
+
+    document.getElementById("stepper").innerHTML = html;
+
+    var info = [];
+    info.push('<div class="info-row"><i class="ti ti-user-check" aria-hidden="true"></i>' +
+      '<span class="info-label">Řeší:</span> <strong>' + (report.assignedTo ? esc(report.assignedTo) : "zatím nikdo") + '</strong></div>');
+
+    if (report.plannedDate && data.isOpen(report)) {
+      info.push('<div class="info-row"><i class="ti ti-calendar-event" aria-hidden="true"></i>' +
+        '<span class="info-label">Plánovaná oprava:</span> <strong>' + esc(data.formatDay(report.plannedDate)) + '</strong>' +
+        (data.isOverdue(report) ? ' <span class="tag overdue">po termínu</span>' : "") + '</div>');
+    }
+    if (s === "nove") {
+      info.push('<div class="info-row"><i class="ti ti-hourglass" aria-hidden="true"></i>' +
+        '<span class="info-label">Čeká, až si hlášení převezme správce.</span></div>');
+    }
+    document.getElementById("progressInfo").innerHTML = info.join("");
+  }
+
+  /* ---------- Potvrzení opravy ---------- */
+  function renderConfirm() {
+    var box = document.getElementById("confirmBox");
+    if (!report.mine || report.status !== "vyreseno") { box.innerHTML = ""; return; }
+
+    if (report.confirmed) {
+      box.innerHTML = '<div class="card"><p class="confirmed-note"><i class="ti ti-circle-check" aria-hidden="true"></i>Potvrdili jste, že je opraveno. Děkujeme!</p></div>';
+      return;
+    }
+
+    box.innerHTML = '<section class="card confirm-card" aria-labelledby="confirmTitle">' +
+      '<i class="ti ti-tool confirm-icon" aria-hidden="true"></i>' +
+      '<h3 id="confirmTitle">Opravdu to funguje?</h3>' +
+      '<p>Správce označil závadu jako vyřešenou. Potvrďte prosím, že je vše v pořádku.</p>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn-outline danger" data-confirm="no"><i class="ti ti-thumb-down" aria-hidden="true"></i>Nefunguje</button>' +
+        '<button type="button" class="btn-main success" data-confirm="yes"><i class="ti ti-thumb-up" aria-hidden="true"></i>Funguje</button>' +
+      '</div></section>';
+  }
+
+  var reopenSheet = Fixly.sheet("reopenSheet");
+
+  document.getElementById("confirmBox").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-confirm]");
+    if (!btn) return;
+    if (btn.getAttribute("data-confirm") === "yes") {
+      report = data.confirmRepair(report.id, true);
+      renderAll();
+      Fixly.toast("Děkujeme za potvrzení!");
+    } else {
+      reopenSheet.open();
+    }
+  });
+
+  document.getElementById("reopenForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var textInput = document.getElementById("reopenText");
+    var text = textInput.value.trim();
+    report = data.confirmRepair(report.id, false, text);
+    textInput.value = "";
+    reopenSheet.close();
+    renderAll();
+    Fixly.toast("Hlášení bylo znovu otevřeno", "ti-refresh");
+  });
+
+  /* ---------- Akce: upravit / stáhnout / mám to taky ---------- */
+  function renderActions() {
+    var box = document.getElementById("actionsBox");
+
+    if (report.mine && report.status === "nove") {
+      box.innerHTML = '<div class="btn-row">' +
+        '<button type="button" class="btn-outline danger" data-action="withdraw"><i class="ti ti-trash" aria-hidden="true"></i>Stáhnout</button>' +
+        '<a class="btn-outline" style="text-decoration:none" href="' + Fixly.pages.report + '?edit=' + report.id + '"><i class="ti ti-pencil" aria-hidden="true"></i>Upravit</a>' +
+      '</div>';
+    } else if (!report.mine && data.isOpen(report)) {
+      box.innerHTML = report.meToo
+        ? '<button type="button" class="btn-outline" data-action="unmetoo"><i class="ti ti-check" aria-hidden="true"></i>Máte to taky · zrušit</button>' +
+          '<p class="metoo-text">O průběhu opravy vás budeme informovat.</p>'
+        : '<button type="button" class="btn-main" data-action="metoo"><i class="ti ti-hand-finger" aria-hidden="true"></i>Mám to taky</button>' +
+          '<p class="metoo-text">Dejte správci vědět, že vám závada taky vadí.</p>';
+    } else {
+      box.innerHTML = "";
+    }
+  }
+
+  document.getElementById("actionsBox").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    var action = btn.getAttribute("data-action");
+
+    if (action === "withdraw") {
+      if (!confirm("Opravdu stáhnout toto hlášení? Tuto akci nelze vrátit.")) return;
+      data.withdrawReport(report.id);
+      Fixly.toast("Hlášení bylo staženo", "ti-trash");
+      setTimeout(function () { window.location.href = Fixly.pages.list; }, 900);
+    } else if (action === "metoo") {
+      data.addMeToo(report.id);
+      report = data.byId(report.id);
+      renderAll();
+      Fixly.toast("Přidáno – budeme vás informovat o opravě");
+    } else if (action === "unmetoo") {
+      data.removeMeToo(report.id);
+      report = data.byId(report.id);
+      renderAll();
+    }
+  });
+
+  /* ---------- Komentáře ---------- */
+  var listEl = document.getElementById("commentsList");
+
+  function renderComments() {
+    var comments = data.comments(report.id);
+
+    if (comments.length === 0) {
+      listEl.innerHTML = '<p class="comments-empty">Zatím tu nejsou žádné komentáře.</p>';
+      return;
+    }
+
+    listEl.innerHTML = comments.map(function (c) {
+      var author = c.byAdmin ? "Školník" : (c.mine ? "Vy" : c.author);
+      return '<div class="comment-bubble' + (c.mine ? " mine" : "") + '">' +
+        '<div class="comment-header">' +
+          '<span class="comment-author">' + esc(author) + '</span>' +
+          '<span class="comment-time">' + esc(c.when || data.when(c)) + '</span>' +
+        '</div>' +
+        '<p class="comment-text">' + esc(c.text) + '</p>' +
+      '</div>';
+    }).join("");
+  }
+
+  var form = document.getElementById("commentForm");
+  var input = document.getElementById("commentInput");
+  var fit = Fixly.autosize(input);
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text) { input.focus(); return; }
+
+    data.addComment(report.id, text);
+    input.value = "";
+    fit();
+    renderComments();
+    Fixly.toast("Komentář odeslán");
+  });
+
+  function renderAll() {
+    renderMerged();
+    renderCard();
+    renderProgress();
+    renderConfirm();
+    renderActions();
+    renderComments();
+    form.style.display = report.status === "slouceno" ? "none" : "";
+  }
+
+  renderAll();
+})();

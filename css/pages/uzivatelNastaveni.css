@@ -1,0 +1,382 @@
+.header-row { margin-bottom: 22px; }
+
+.card {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 10px 28px rgba(65, 54, 40, 0.075);
+  margin-bottom: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--chat-bg);
+  color: var(--muted);
+  font-size: 30px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-upload-btn {
+  position: absolute;
+  bottom: -8px; right: -8px;
+  width: 32px; height: 32px;
+  border: 3px solid var(--surface);
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.avatar-upload-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.profile-info { flex: 1; min-width: 0; }
+.profile-name { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 24px 4px 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* Mezera mezi přepínači pod sebou */
+.setting-row + .setting-row {
+  margin-top: 16px;
+}
+
+.setting-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.setting-info i {
+  font-size: 22px;
+  color: var(--accent-ink);
+}
+
+.setting-title { font-size: 15px; font-weight: 600; }
+.setting-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* Formulářové prvky v nastavení */
+.form-group { margin-bottom: 14px; }
+.form-group:last-child { margin-bottom: 0; }
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.input-control {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 109, 122, 0.15);
+}
+
+.btn-save {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: var(--primary-dark); }
+
+/* Přepínač */
+.switch {
+  position: relative;
+  width: 50px; height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 20px;
+  background: var(--line);
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #fffdfa;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+.btn-logout {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--red);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  margin-top: 24px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-logout:hover { background: rgba(214, 69, 69, 0.08); }
+
+/* Role a žádosti */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.role-pill i { font-size: 14px; }
+.role-pill.pending  { background: rgba(217, 119, 6, 0.12); color: var(--orange); }
+.role-pill.approved { background: rgba(63, 143, 91, 0.12); color: var(--green); }
+.role-pill.rejected { background: rgba(214, 69, 69, 0.12); color: var(--red); }
+
+.role-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 12px 0 14px;
+}
+
+.role-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.request-item + .request-item {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.request-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.request-name { font-size: 15px; font-weight: 700; }
+
+.request-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.request-reason {
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--chat-bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.request-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.request-actions .btn-main,
+.request-actions .btn-outline {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.btn-main.approve { background: var(--green); }
+.btn-main.approve:hover { filter: brightness(0.92); }
+
+.request-empty {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.app-version {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 18px;
+}
+
+/* Chybové hlášky ve formulářích */
+.form-error {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+.form-error i { font-size: 15px; }
+.form-group.invalid .input-control { border-color: var(--red); }
+.form-group.invalid .form-error { display: flex; }
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* Seznam správců */
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.admin-row:first-child { border-top: none; padding-top: 0; }
+.admin-row:last-child { padding-bottom: 0; }
+
+.admin-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(79, 109, 122, 0.14);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-info { flex: 1; min-width: 0; }
+.admin-name { font-size: 15px; font-weight: 600; }
+
+.admin-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-remove {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-remove:hover { background: rgba(214, 69, 69, 0.08); }
+
+.you-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Odkaz na správu místností */
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.link-card .setting-info { flex: 1; }
+.link-card > .ti-chevron-right { font-size: 20px; color: var(--muted); }

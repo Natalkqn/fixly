@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs" data-role="spravce">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fixly">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly - Oznámení správce</title>
+
+  <!-- Sdílený skript (téma + navigace) a data -->
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/oznameni.css">
+  <link rel="stylesheet" href="../css/desktop.css">
+</head>
+
+<body class="pg-notif">
+
+  <main class="page">
+
+    <div class="header-row">
+      <h1>Oznámení</h1>
+    </div>
+
+    <div class="notif-toolbar">
+      <button type="button" class="toolbar-btn" id="readAllBtn">
+        <i class="ti ti-checks" aria-hidden="true"></i> <span>Přečíst vše</span>
+      </button>
+      <button type="button" class="toolbar-btn danger" id="deleteAllBtn">
+        <i class="ti ti-trash" aria-hidden="true"></i> Smazat vše
+      </button>
+    </div>
+
+    <!-- Vykreslí oznameni.js -->
+    <div class="notif-list" id="notifList"></div>
+
+  </main>
+
+  <nav class="nav" id="nav" data-active="notifications"></nav>
+
+  <script src="../js/oznameni.js"></script>
+
+</body>
+</html>

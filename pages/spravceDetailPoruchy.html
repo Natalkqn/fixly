@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="cs" data-role="spravce">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fixly">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1ebe0">
+
+  <title>Fixly - Správa hlášení</title>
+
+  <!-- Sdílený skript (téma + navigace) a data -->
+  <script src="../js/core.js"></script>
+  <script src="../js/data.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/pages/spravceDetailPoruchy.css">
+  <link rel="stylesheet" href="../css/desktop.css">
+</head>
+
+<body class="pg-detail pg-admin-detail">
+
+  <main class="page">
+
+    <div class="header-row">
+      <a href="spravceSeznam.html" class="btn-back" id="backBtn" aria-label="Zpět">
+        <i class="ti ti-chevron-left" aria-hidden="true"></i>
+      </a>
+      <h1>Správa hlášení</h1>
+      <span class="report-id" id="reportId"></span>
+    </div>
+
+    <div class="not-found" id="notFound">
+      <i class="ti ti-mood-empty" aria-hidden="true"></i>
+      <p>Toto hlášení se nepodařilo najít. Možná ho nahlašovatel stáhl.</p>
+    </div>
+
+    <div id="detailContent">
+
+      <!-- Na počítači: .detail-head a .detail-rest vlevo, .detail-side vpravo (desktop.css) -->
+      <div class="detail-head">
+      <div id="bannerBox"></div>
+
+      <!-- Co bylo nahlášeno -->
+      <div class="card detail-card" id="detailCard">
+        <div class="detail-top-info">
+          <h2 class="detail-title" id="reportTitle"></h2>
+          <span class="status-badge" id="reportStatusBadge"></span>
+        </div>
+
+        <div class="detail-meta-list">
+          <div class="detail-meta-item"><i class="ti ti-map-pin" aria-hidden="true"></i><span id="reportRoom"></span></div>
+          <div class="detail-meta-item"><i class="ti ti-category" aria-hidden="true"></i><span id="reportCategory"></span></div>
+          <div class="detail-meta-item"><i class="ti ti-user" aria-hidden="true"></i><span id="reportAuthor"></span></div>
+          <div class="detail-meta-item"><i class="ti ti-clock" aria-hidden="true"></i><span id="reportDate"></span></div>
+        </div>
+
+        <div class="detail-desc" id="reportDescription"></div>
+        <div id="photoBox"></div>
+        <div class="detail-tags" id="reportTags"></div>
+      </div>
+      </div>
+
+      <div class="detail-side">
+      <!-- Správa: stav, priorita, přiřazení, termín -->
+      <section class="card" id="manageCard" aria-labelledby="manageTitle">
+        <div class="manage-head" id="manageTitle">
+          <i class="ti ti-adjustments" aria-hidden="true"></i> Řešení závady
+        </div>
+
+        <div class="manage-label" id="statusGroupLabel">Stav</div>
+        <div class="choice-grid" id="statusChoices" role="group" aria-labelledby="statusGroupLabel">
+          <button type="button" class="choice c-nove" data-status="nove"><i class="ti ti-inbox" aria-hidden="true"></i>Nové</button>
+          <button type="button" class="choice c-reseni" data-status="reseni"><i class="ti ti-tools" aria-hidden="true"></i>V řešení</button>
+          <button type="button" class="choice c-vyreseno" data-status="vyreseno"><i class="ti ti-circle-check" aria-hidden="true"></i>Vyřešeno</button>
+          <button type="button" class="choice c-zamitnuto" data-status="zamitnuto"><i class="ti ti-circle-x" aria-hidden="true"></i>Zamítnout</button>
+        </div>
+
+        <div class="manage-label" id="priorityGroupLabel">Priorita</div>
+        <div class="choice-grid three" id="priorityChoices" role="group" aria-labelledby="priorityGroupLabel">
+          <button type="button" class="choice c-nizka" data-priority="nizka">Nízká</button>
+          <button type="button" class="choice c-stredni" data-priority="stredni">Střední</button>
+          <button type="button" class="choice c-vysoka" data-priority="vysoka"><i class="ti ti-flame" aria-hidden="true"></i>Vysoká</button>
+        </div>
+
+        <div class="manage-field">
+          <label class="manage-label" for="assignSelect">Řeší</label>
+          <select id="assignSelect" class="field-control"></select>
+        </div>
+
+        <div class="manage-field">
+          <label class="manage-label" for="plannedInput">Plánovaný termín opravy</label>
+          <div class="date-row">
+            <input type="date" id="plannedInput" class="field-control">
+            <button type="button" class="btn-small" id="plannedClear">Zrušit</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-outline" id="mergeBtn">
+          <i class="ti ti-git-merge" aria-hidden="true"></i> Sloučit s jiným hlášením
+        </button>
+
+        <div class="merged-list" id="mergedList"></div>
+      </section>
+
+      <!-- Interní poznámky – nahlašovatel je nevidí -->
+      <section class="card notes-card" aria-labelledby="notesTitle">
+        <div class="notes-head">
+          <strong id="notesTitle"><i class="ti ti-lock" aria-hidden="true"></i>Interní poznámky</strong>
+          <span>Vidí jen správci</span>
+        </div>
+        <div id="notesList"></div>
+        <form class="note-form" id="noteForm">
+          <textarea id="noteInput" class="field-control" rows="1" maxlength="500" placeholder="Např. objednat díl u firmy X…" aria-label="Nová interní poznámka"></textarea>
+          <button type="submit" class="send-btn orange" aria-label="Uložit poznámku">
+            <i class="ti ti-plus" aria-hidden="true"></i>
+          </button>
+        </form>
+      </section>
+      </div>
+
+      <div class="detail-rest">
+      <!-- Komunikace s nahlašovatelem -->
+      <h3 class="section-title">Komentáře pro nahlašovatele</h3>
+
+      <div class="comments-list" id="commentsList"></div>
+
+      <div class="quick-replies" id="quickReplies" aria-label="Rychlé odpovědi">
+        <button type="button" class="quick-reply">Děkujeme, podíváme se na to.</button>
+        <button type="button" class="quick-reply">Můžete prosím upřesnit místo?</button>
+        <button type="button" class="quick-reply">Náhradní díl je objednaný.</button>
+        <button type="button" class="quick-reply">Opraveno, děkujeme za nahlášení.</button>
+      </div>
+
+      <form class="comment-form" id="commentForm">
+        <textarea class="comment-input" id="commentInput" rows="1" placeholder="Napište zprávu nahlašovateli…" maxlength="500" aria-label="Nový komentář"></textarea>
+        <button type="submit" class="send-btn" aria-label="Odeslat komentář">
+          <i class="ti ti-send" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <!-- Historie změn -->
+      <h3 class="section-title">Historie</h3>
+      <ol class="timeline" id="timeline"></ol>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Výběr hlavního hlášení pro sloučení -->
+  <div class="sheet-overlay" id="mergeSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+      <div class="sheet-header">
+        <h3 id="mergeTitle">Sloučit s hlášením</h3>
+        <button type="button" class="sheet-close" aria-label="Zavřít">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="sheet-note">Vyberte hlavní hlášení stejné závady. Toto hlášení se k němu připojí a nahlašovatel dostane upozornění.</p>
+      <div class="merge-list" id="mergeList"></div>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav" data-active="list"></nav>
+
+  <script src="../js/pages/spravceDetailPoruchy.js"></script>
+
+</body>
+</html>
