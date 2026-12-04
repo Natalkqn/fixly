@@ -238,14 +238,18 @@ Fixly.ready(function () {
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
 
-    var btn = form.querySelector('[type="submit"]');
-    btn.disabled = true;   /* ať se komentář neodešle dvakrát */
-    Fixly.after(data.addComment(report.id, text), function () {
-      input.value = "";
-      fit();
+    /* Komentář je vidět hned, na server jde na pozadí */
+    var result = data.addComment(report.id, text);
+    input.value = "";
+    fit();
+    renderComments();
+    listEl.scrollTop = listEl.scrollHeight;
+
+    Fixly.after(result, renderComments, function () {
+      /* nepovedlo se → text zpátky do políčka, ať se dá poslat znovu */
+      if (!input.value) { input.value = text; fit(); }
       renderComments();
-      Fixly.toast("Komentář odeslán");
-    }).then(function () { btn.disabled = false; });
+    });
   });
 
   function renderAll() {

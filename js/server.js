@@ -307,6 +307,22 @@
     });
   }
 
+  /* Čerstvá data dotáhnout na pozadí a stránku pak překreslit
+     (stránka nemusí čekat na celé /bootstrap, než ukáže výsledek akce) */
+  function reloadInBackground() {
+    load().then(function () {
+      if (Fixly.refreshNav) Fixly.refreshNav();
+      Fixly.refreshHooks.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+    }).catch(function () {});
+  }
+
+  /* Hlášení ze serveru (po změně) přepíše to v mezipaměti */
+  function replaceReport(h) {
+    if (!h) return;
+    var mapped = mapReport(h, cache.detail);
+    cache.reports = cache.reports.map(function (r) { return r.id === mapped.id ? mapped : r; });
+  }
+
   function detailOf(id) {
     return cache.detail && cache.detail.id === Number(id) ? cache.detail : null;
   }
@@ -356,7 +372,10 @@
     comments: function (id) {
       var d = detailOf(id);
       return d ? d.komentare.map(function (c) {
-        return { author: c.autor_jmeno, byAdmin: !!c.autor_spravce, mine: !!c.je_moje, text: c.obsah, date: c.vytvoreno_at };
+        return {
+          author: c.autor_jmeno, byAdmin: !!c.autor_spravce, mine: !!c.je_moje, text: c.obsah, date: c.vytvoreno_at,
+          when: c.odesila ? "Odesílá se…" : undefined
+        };
       }) : [];
     },
 
@@ -426,13 +445,20 @@
       if ("assignedTo" in patch) body.prirazeno = patch.assignedTo || null;
       if ("plannedDate" in patch) body.planovano = patch.plannedDate || null;
       var self = this;
-      return sendAndReload("PATCH", "/reports/" + id + "/sprava", body).then(function () { return self.byId(id); });
+      return send("PATCH", "/reports/" + id + "/sprava", body).then(function (res) {
+        replaceReport(res.hlaseni);     /* změna je vidět hned, historie se dotáhne na pozadí */
+        reloadInBackground();
+        return self.byId(id);
+      });
     },
 
     confirmRepair: function (id, ok, text) {
       var self = this;
-      return sendAndReload("POST", "/reports/" + id + "/potvrzeni", { funguje: !!ok, text: text || "" })
-        .then(function () { return self.byId(id); });
+      return send("POST", "/reports/" + id + "/potvrzeni", { funguje: !!ok, text: text || "" }).then(function (res) {
+        replaceReport(res.hlaseni);
+        reloadInBackground();
+        return self.byId(id);
+      });
     },
 
     addMeToo: function (id) {
@@ -447,12 +473,36 @@
       return send("POST", "/reports/" + sourceId + "/sloucit", { cil_id: targetId }).then(function () { return true; });
     },
 
+    /* Komentář se ukáže HNED (s „Odesílá se…“) a na server jde na pozadí.
+       Když se odeslání nepovede, zase zmizí a Promise skončí chybou. */
     addComment: function (id, text) {
-      return sendAndReload("POST", "/reports/" + id + "/komentare", { obsah: text }).then(function () { return true; });
+      var d = detailOf(id);
+      var temp = null;
+      if (d) {
+        temp = {
+          id: "tmp" + Date.now(), obsah: text, vytvoreno_at: new Date().toISOString(),
+          autor_jmeno: cache.user.name, autor_spravce: cache.user.role === "spravce", je_moje: true, odesila: true
+        };
+        d.komentare.push(temp);
+      }
+      return send("POST", "/reports/" + id + "/komentare", { obsah: text }).then(function (res) {
+        if (temp) {
+          delete temp.odesila;
+          if (res && res.komentar) { temp.id = res.komentar.id; temp.vytvoreno_at = res.komentar.vytvoreno_at; }
+        }
+        return true;
+      }, function (err) {
+        if (d) d.komentare = d.komentare.filter(function (c) { return c !== temp; });
+        throw err;
+      });
     },
 
     addNote: function (id, text) {
-      return sendAndReload("POST", "/reports/" + id + "/poznamky", { obsah: text }).then(function () { return true; });
+      return send("POST", "/reports/" + id + "/poznamky", { obsah: text }).then(function (notes) {
+        var d = detailOf(id);
+        if (d && Array.isArray(notes)) d.poznamky = notes;   /* server vrací rovnou všechny poznámky */
+        return true;
+      });
     },
 
     /* ---------- Místnosti a kategorie ---------- */
