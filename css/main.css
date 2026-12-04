@@ -192,6 +192,46 @@ html[data-theme="dark"] select.field-control {
   object-fit: cover;
 }
 
+/* Odkaz na mapu školy (hlavní stránky) */
+.map-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(65, 54, 40, 0.075);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.map-link:hover { transform: translateY(-1px); }
+
+.map-link > .ti:first-child {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(79, 109, 122, 0.14);
+  color: var(--accent-ink);
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-link-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.map-link-text strong { font-size: 15px; }
+.map-link-text span { font-size: 13px; color: var(--muted); }
+.map-link-arrow { color: var(--muted); font-size: 20px; }
+
+/* Na počítači je mapa v bočním menu (a hlavní stránky mají pevnou mřížku) */
+@media (min-width: 1024px) {
+  .map-link { display: none; }
+}
+
 /* Preloader – kostra stránky při načítání dat ze serveru (vkládá js/core.js) */
 html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
 

@@ -41,6 +41,19 @@ Fixly.ready(function () {
       return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.hint ? " (" + esc(c.hint) + ")" : "") + '</option>';
     }).join("");
 
+  /* Z mapy školy: uzivatelNahlasitPoruchu.html?mistnost=217 → místnost je předvyplněná */
+  var presetRoom = new URLSearchParams(window.location.search).get("mistnost");
+  if (presetRoom && !editing) {
+    if (rooms.indexOf(presetRoom) !== -1) {
+      roomSelect.value = presetRoom;
+    } else {
+      roomSelect.value = OTHER;
+      otherRoom.hidden = false;
+      otherRoom.value = presetRoom;
+    }
+    document.getElementById("backBtn").setAttribute("href", "mapaSkoly.html");
+  }
+
   function selectedRoom() {
     return roomSelect.value === OTHER ? otherRoom.value.trim() : roomSelect.value;
   }

@@ -6,7 +6,7 @@
    Když změníš soubory aplikace, zvyš číslo verze níže,
    aby si telefony stáhly novou verzi.
    ========================================================= */
-const VERSION = "fixly-v15";
+const VERSION = "fixly-v16";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",
@@ -14,20 +14,20 @@ const PAGES = [
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu",
   "uzivatelOznameni", "uzivatelNastaveni", "ochranaUdaju",
   "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceOznameni",
-  "spravceStatistiky", "spravceKatalog"
+  "spravceStatistiky", "spravceKatalog", "mapaSkoly"
 ];
 
 /* Styly a skripty jednotlivých stránek (stránky bez vlastního souboru tu nejsou) */
 const PAGE_CSS = [
   "loading", "heslo", "prihlasovaciObrazovka", "registraceObrazovka", "uvodniObrazovka",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu", "uzivatelNastaveni",
-  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog", "ochranaUdaju"
+  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog", "ochranaUdaju", "mapaSkoly"
 ];
 const PAGE_JS = [
   "loading", "noveHeslo", "obnoveniHesla", "odeslanyEmail",
   "prihlasovaciObrazovka", "registraceObrazovka", "uvodniObrazovka",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu", "uzivatelNastaveni",
-  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog", "ochranaUdaju"
+  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog", "ochranaUdaju", "mapaSkoly"
 ];
 
 const APP_FILES = [

@@ -1,0 +1,241 @@
+/* Mapa školy */
+.map-intro {
+  margin: -4px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.map-card,
+.map-panel {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(65, 54, 40, 0.075);
+}
+
+/* ---------- Půdorys ---------- */
+.map-svg {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  /* jemná mřížka jako na plánku */
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  border-radius: 12px;
+  background-color: var(--bg);
+}
+
+.bld { cursor: pointer; outline: none; }
+
+.bld polygon {
+  fill: var(--primary);
+  fill-opacity: 0.22;
+  stroke: var(--primary);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  transition: fill-opacity 0.2s ease, fill 0.2s ease, stroke-width 0.2s ease;
+}
+
+.bld.has-open polygon { fill: var(--red); stroke: var(--red); fill-opacity: 0.2; }
+.bld:hover polygon,
+.bld:focus-visible polygon { fill-opacity: 0.4; }
+.bld.active polygon { fill-opacity: 0.55; stroke-width: 1.4; }
+
+.bld-label {
+  font-family: Inter, Arial, sans-serif;
+  font-size: 4.2px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 1px;
+}
+
+.bld-badge circle { fill: var(--red); }
+.bld-badge text {
+  font-family: Inter, Arial, sans-serif;
+  font-size: 4.6px;
+  font-weight: 700;
+  fill: #fff;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend .dot { width: 12px; height: 12px; border-radius: 4px; }
+.map-legend .dot.ok { background: rgba(79, 109, 122, 0.35); border: 1px solid var(--primary); }
+.map-legend .dot.bad { background: rgba(214, 69, 69, 0.3); border: 1px solid var(--red); }
+.map-north { margin-left: auto; font-weight: 700; color: var(--ink); }
+
+/* ---------- Panel budovy ---------- */
+.map-panel#buildingPanel { display: none; }
+.map-panel#buildingPanel.show { display: block; animation: panel-in 0.25s ease; }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.panel-head h2 { font-size: 18px; }
+.panel-count { font-size: 13px; color: var(--green); font-weight: 600; }
+.panel-count.bad { color: var(--red); }
+
+.floor-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.floor-tabs:empty { display: none; }
+
+.floor-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.floor-tab[aria-selected="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fffdfa;
+}
+
+.floor-dot {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ---------- Místnosti ---------- */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.room {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.room:hover { border-color: var(--primary); transform: translateY(-1px); }
+.room.has-open { border-color: rgba(214, 69, 69, 0.55); background: rgba(214, 69, 69, 0.07); }
+
+.room-name { overflow-wrap: anywhere; }
+.room-ok { color: var(--green); font-size: 16px; }
+
+.room-count {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.room-empty { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* ---------- Detail místnosti (spodní panel) ---------- */
+.room-reports { margin: 4px 0 16px; }
+
+.room-report {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.room-report:last-child { border-bottom: none; }
+.room-report-title { font-weight: 600; font-size: 14px; }
+
+.room-none {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.room-none .ti { font-size: 20px; }
+
+#roomReportBtn { text-decoration: none; justify-content: center; }
+
+/* ---------- Počítač: mapa a panel vedle sebe ---------- */
+@media (min-width: 1024px) {
+  .pg-map .page { max-width: 1100px; }
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .map-svg { max-height: 70vh; }
+}
