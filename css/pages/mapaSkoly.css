@@ -71,20 +71,94 @@
   max-height: 56vh;
 }
 
-.bld { cursor: pointer; outline: none; }
+.map-card { position: relative; }
+
+.bld {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.35s ease;
+}
 
 .bld polygon {
   fill: var(--bg);
   stroke: var(--line);
-  stroke-width: 0.6;
+  stroke-width: 1.2px;
   stroke-linejoin: round;
-  transition: fill 0.25s ease, stroke 0.25s ease;
+  transition: fill 0.35s ease, stroke 0.35s ease, stroke-width 0.35s ease;
 }
 
 .bld:hover polygon,
 .bld:focus-visible polygon { fill: var(--surface-unread); stroke: var(--primary); }
 
-.bld.active polygon { fill: var(--primary); stroke: var(--primary); }
+.bld .bld-text { transition: opacity 0.25s ease; }
+
+/* ---------- Přiblížená budova (půdorys) ---------- */
+.map-svg.zoomed .bld:not(.active) { opacity: 0; pointer-events: none; }
+.map-svg.zoomed .bld { cursor: default; }
+.map-svg.zoomed .bld-text { opacity: 0; }
+.map-svg.zoomed .bld.active polygon { fill: var(--surface); stroke: var(--primary); stroke-width: 2.5px; }
+
+#plan { opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+.map-svg.zoomed #plan { opacity: 1; transition: opacity 0.35s ease 0.45s; pointer-events: auto; }
+
+.plan-room { cursor: pointer; outline: none; }
+
+.plan-room rect {
+  fill: var(--bg);
+  stroke: var(--primary);
+  stroke-width: 1px;
+  transition: fill 0.2s ease;
+}
+
+.plan-room:hover rect,
+.plan-room:focus-visible rect { fill: rgba(79, 109, 122, 0.18); }
+
+.plan-room.has-open rect { fill: rgba(217, 119, 6, 0.14); stroke: var(--orange); }
+.plan-room.has-open:hover rect { fill: rgba(217, 119, 6, 0.26); }
+
+.plan-room text,
+.plan-empty {
+  font-family: Inter, Arial, sans-serif;
+  font-weight: 600;
+  fill: var(--ink);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.plan-empty { fill: var(--muted); font-weight: 500; }
+.plan-dot { fill: var(--orange); }
+
+.zoom-out {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(65, 54, 40, 0.08);
+  animation: zoom-btn-in 0.3s ease 0.3s both;
+}
+
+.zoom-out:hover { border-color: var(--primary); }
+.zoom-out[hidden] { display: none; }
+
+@keyframes zoom-btn-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.tab-btn .ti { font-size: 16px; }
 
 .bld-label {
   font-family: Inter, Arial, sans-serif;
@@ -94,8 +168,6 @@
   text-anchor: middle;
   pointer-events: none;
 }
-
-.bld.active .bld-label { fill: #fffdfa; }
 
 /* Malá tečka s počtem otevřených závad */
 .bld-badge circle { fill: var(--orange); stroke: var(--surface); stroke-width: 0.8; }
