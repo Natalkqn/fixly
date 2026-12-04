@@ -66,29 +66,29 @@ function poslatObnovuHesla(komu, jmeno, odkaz) {
 
 /* Uvítací e-mail po registraci */
 function poslatUvitani(komu, jmeno, odkaz) {
+  /* Stavba schválně podobná e-mailu s obnovou hesla – ten školní Outlook pouští.
+     Žádné „účet vytvořen + přihlašovací údaje + odpovězte“ – to filtry berou jako phishing. */
   const text =
     'Dobrý den' + (jmeno ? ', ' + jmeno : '') + ',\n\n' +
-    'vítejte ve Fixly! Váš účet byl úspěšně vytvořen.\n' +
-    'Přihlašovací e-mail: ' + komu + '\n\n' +
-    'Teď můžete nahlašovat závady ve škole a sledovat, jak se řeší:\n' +
+    'děkujeme za registraci do aplikace Fixly.\n' +
+    'Teď můžete nahlašovat závady ve škole a sledovat, jak se řeší:\n\n' +
     odkaz + '\n\n' +
-    'Pokud jste se neregistrovali vy, dejte nám prosím vědět odpovědí na tento e-mail.\n\n' +
+    'Pokud jste se neregistrovali, e-mail ignorujte.\n\n' +
     'Fixly';
 
   const html =
     '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;color:#2b2b2b;line-height:1.5">' +
       '<h1 style="font-size:22px;color:#4F6D7A">fixly</h1>' +
       '<p>Dobrý den' + (jmeno ? ', ' + esc(jmeno) : '') + ',</p>' +
-      '<p>vítejte ve Fixly! Váš účet byl úspěšně vytvořen.</p>' +
-      '<p style="font-size:14px;color:#666">Přihlašovací e-mail: <strong>' + esc(komu) + '</strong></p>' +
-      '<p>Teď můžete nahlašovat závady ve škole a sledovat, jak se řeší.</p>' +
+      '<p>děkujeme za registraci do aplikace Fixly. Teď můžete nahlašovat závady ve škole a sledovat, jak se řeší.</p>' +
       '<p style="margin:28px 0">' +
         '<a href="' + esc(odkaz) + '" style="background:#4F6D7A;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold">Otevřít Fixly</a>' +
       '</p>' +
-      '<p style="font-size:13px;color:#666">Pokud jste se neregistrovali vy, dejte nám prosím vědět odpovědí na tento e-mail.</p>' +
+      '<p style="font-size:13px;color:#666">Pokud tlačítko nefunguje, zkopírujte do prohlížeče:<br>' + esc(odkaz) + '</p>' +
+      '<p style="font-size:13px;color:#666">Pokud jste se neregistrovali, e-mail ignorujte.</p>' +
     '</div>';
 
-  return poslatEmail({ komu, predmet: 'Vítejte ve Fixly – registrace proběhla úspěšně', text, html });
+  return poslatEmail({ komu, predmet: 'Fixly – registrace', text, html });
 }
 
 module.exports = { poslatEmail, poslatObnovuHesla, poslatUvitani };
