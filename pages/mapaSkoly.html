@@ -35,37 +35,32 @@
       <h1>Mapa školy</h1>
     </div>
 
-    <p class="map-intro">Klepněte na budovu a pak na místnost – uvidíte, co se v ní hlásilo, a můžete nahlásit novou závadu.</p>
+    <!-- Výběr budovy (stejný přepínač jako „Moje hlášení / Všechna ve škole“) -->
+    <div class="tab-switch bld-tabs" id="bldTabs" role="tablist" aria-label="Budovy"></div>
 
     <div class="map-layout">
 
       <!-- Půdorys areálu (skutečný tvar budov podle mapy) -->
       <section class="map-card" aria-label="Půdorys školy">
         <svg class="map-svg" id="mapSvg" role="group" aria-label="Budovy školy"></svg>
-        <div class="map-legend">
-          <span><i class="dot ok" aria-hidden="true"></i>Bez otevřených závad</span>
-          <span><i class="dot bad" aria-hidden="true"></i>Otevřené závady</span>
-          <span class="map-north" aria-label="Sever je nahoře"><i class="ti ti-arrow-up" aria-hidden="true"></i>S</span>
-        </div>
+        <p class="map-hint"><i class="ti ti-hand-finger" aria-hidden="true"></i>Klepněte na budovu nebo místnost</p>
       </section>
 
       <!-- Vybraná budova: patra a místnosti -->
-      <section class="map-panel" id="buildingPanel" aria-live="polite">
-        <div class="panel-head">
+      <section class="map-side" id="buildingPanel" aria-live="polite">
+        <div class="side-head">
           <h2 id="buildingName"></h2>
-          <span class="panel-count" id="buildingCount"></span>
+          <span class="side-count" id="buildingCount"></span>
         </div>
-        <div class="floor-tabs" id="floorTabs" role="tablist" aria-label="Patra"></div>
+        <div class="filters floor-tabs" id="floorTabs" role="tablist" aria-label="Patra"></div>
         <div class="room-grid" id="roomGrid"></div>
       </section>
 
     </div>
 
     <!-- Místnosti, které zatím nejsou přiřazené k budově -->
-    <section class="map-panel other-rooms" id="otherPanel">
-      <div class="panel-head">
-        <h2>Další místa</h2>
-      </div>
+    <section class="other-rooms" id="otherPanel">
+      <h2 class="section-title">Další místa</h2>
       <div class="room-grid" id="otherGrid"></div>
     </section>
 

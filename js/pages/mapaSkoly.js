@@ -95,23 +95,40 @@ Fixly.ready(function () {
     svg.setAttribute("viewBox", "0 0 " + MAP_W + " " + MAP_H);
     svg.innerHTML = BUILDINGS.map(function (b) {
       var count = openCount(buildingRooms(b.key));
-      var c = centroid(b.shape);
+      var bx = b.label[0], by = b.label[1];
       return '<g class="bld' + (count ? " has-open" : "") + (current === b.key ? " active" : "") + '" data-key="' + b.key + '" ' +
           'tabindex="0" role="button" aria-pressed="' + (current === b.key) + '" ' +
           'aria-label="' + esc(b.name) + (count ? ", otevřené závady: " + count : "") + '">' +
         '<polygon points="' + b.shape + '"></polygon>' +
-        '<text class="bld-label" x="' + b.label[0] + '" y="' + b.label[1] + '">' + esc(b.name) + '</text>' +
-        (count ? '<g class="bld-badge"><circle cx="' + c[0] + '" cy="' + (c[1] + 7) + '" r="4.6"></circle>' +
-                 '<text x="' + c[0] + '" y="' + (c[1] + 8.7) + '">' + count + '</text></g>' : "") +
+        '<text class="bld-label" x="' + bx + '" y="' + by + '">' + esc(b.name) + '</text>' +
+        /* počet otevřených závad – malá oranžová tečka u názvu */
+        (count ? '<g class="bld-badge"><circle cx="' + (bx + b.name.length * 1.15 + 3.5) + '" cy="' + (by - 1.4) + '" r="3.2"></circle>' +
+                 '<text x="' + (bx + b.name.length * 1.15 + 3.5) + '" y="' + (by - 0.1) + '">' + count + '</text></g>' : "") +
       '</g>';
     }).join("");
   }
+
+  /* Přepínač budov nad plánkem */
+  function renderTabs() {
+    document.getElementById("bldTabs").innerHTML = BUILDINGS.map(function (b) {
+      var count = openCount(buildingRooms(b.key));
+      return '<button type="button" class="tab-btn' + (current === b.key ? " active" : "") + '" role="tab" ' +
+        'aria-selected="' + (current === b.key) + '" data-key="' + b.key + '">' + esc(b.name) +
+        (count ? '<span class="tab-count" aria-label="otevřené závady">' + count + '</span>' : "") + '</button>';
+    }).join("");
+  }
+
+  document.getElementById("bldTabs").addEventListener("click", function (e) {
+    var t = e.target.closest(".tab-btn");
+    if (t) selectBuilding(t.getAttribute("data-key"));
+  });
 
   function selectBuilding(key) {
     current = key;
     var floors = Object.keys(rooms[key]).map(Number).sort(function (a, b) { return a - b; });
     if (floors.indexOf(currentFloor) === -1) currentFloor = floors.length ? floors[0] : 0;
     renderMap();
+    renderTabs();
     renderPanel();
   }
 
@@ -125,32 +142,37 @@ Fixly.ready(function () {
   });
 
   /* ---------- Panel budovy: patra a místnosti ---------- */
+  function faultsText(n) {
+    return n === 1 ? "1 otevřená závada" : n < 5 ? n + " otevřené závady" : n + " otevřených závad";
+  }
+
   function roomTile(name) {
     var n = openByRoom[name] ? openByRoom[name].length : 0;
     return '<button type="button" class="room' + (n ? " has-open" : "") + '" data-room="' + esc(name) + '">' +
       '<span class="room-name">' + esc(name) + '</span>' +
-      (n ? '<span class="room-count">' + n + '</span>' : '<i class="ti ti-check room-ok" aria-hidden="true"></i>') +
+      '<span class="room-meta">' +
+        (n ? '<i class="ti ti-alert-circle" aria-hidden="true"></i>' + faultsText(n)
+           : '<i class="ti ti-map-pin" aria-hidden="true"></i>Bez závad') +
+      '</span>' +
     '</button>';
   }
 
   function renderPanel() {
     var b = BUILDINGS.filter(function (x) { return x.key === current; })[0];
-    var panel = document.getElementById("buildingPanel");
-    if (!b) { panel.classList.remove("show"); return; }
-    panel.classList.add("show");
+    if (!b) return;
 
-    var all = buildingRooms(b.key);
-    var count = openCount(all);
+    var count = openCount(buildingRooms(b.key));
     document.getElementById("buildingName").textContent = b.name;
-    document.getElementById("buildingCount").textContent = count ? "Otevřené závady: " + count : "Bez otevřených závad";
-    document.getElementById("buildingCount").className = "panel-count" + (count ? " bad" : "");
+    document.getElementById("buildingCount").textContent = count ? faultsText(count) : "Bez otevřených závad";
+    document.getElementById("buildingCount").className = "side-count" + (count ? " bad" : "");
 
     var floors = Object.keys(rooms[b.key]).map(Number).sort(function (x, y) { return x - y; });
     var tabs = document.getElementById("floorTabs");
     tabs.innerHTML = floors.length > 1 ? floors.map(function (f) {
       var c = openCount(rooms[b.key][f]);
-      return '<button type="button" class="floor-tab" role="tab" data-floor="' + f + '" aria-selected="' + (f === currentFloor) + '">' +
-        floorLabel(f) + (c ? ' <span class="floor-dot" aria-label="otevřené závady">' + c + '</span>' : "") + '</button>';
+      return '<button type="button" class="filter-chip' + (f === currentFloor ? " active" : "") + '" role="tab" ' +
+        'data-floor="' + f + '" aria-selected="' + (f === currentFloor) + '">' +
+        floorLabel(f) + (c ? '<span class="chip-dot" aria-label="otevřené závady"></span>' : "") + '</button>';
     }).join("") : "";
 
     var list = (rooms[b.key][currentFloor] || []).slice().sort(function (x, y) { return x.localeCompare(y, "cs", { numeric: true }); });
@@ -160,7 +182,7 @@ Fixly.ready(function () {
   }
 
   document.getElementById("floorTabs").addEventListener("click", function (e) {
-    var t = e.target.closest(".floor-tab");
+    var t = e.target.closest(".filter-chip");
     if (!t) return;
     currentFloor = Number(t.getAttribute("data-floor"));
     renderPanel();
@@ -185,7 +207,7 @@ Fixly.ready(function () {
     var list = openByRoom[name] || [];
     document.getElementById("roomReports").innerHTML = list.length
       ? list.map(function (r) {
-          return '<a class="room-report" href="' + Fixly.pages.detail + '?id=' + r.id + '">' +
+          return '<a class="room-report ' + r.status + '" href="' + Fixly.pages.detail + '?id=' + r.id + '">' +
             '<span class="room-report-title">' + esc(r.title) + '</span>' +
             '<span class="status-badge ' + r.status + '">' + esc(data.statusLabel[r.status]) + '</span>' +
           '</a>';
@@ -205,6 +227,7 @@ Fixly.ready(function () {
   function renderAll() {
     collect();
     renderMap();
+    renderTabs();
     renderPanel();
     renderOther();
   }

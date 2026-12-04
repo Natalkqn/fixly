@@ -1,12 +1,12 @@
-/* =========================================================
-   Fixly – service worker (aplikace na ploše telefonu)
-   - uloží stránky do mezipaměti, takže se aplikace otevře i bez signálu
-   - zobrazuje upozornění a po klepnutí na ně otevře aplikaci
+﻿/* =========================================================
+   Fixly â€“ service worker (aplikace na ploĹˇe telefonu)
+   - uloĹľĂ­ strĂˇnky do mezipamÄ›ti, takĹľe se aplikace otevĹ™e i bez signĂˇlu
+   - zobrazuje upozornÄ›nĂ­ a po klepnutĂ­ na nÄ› otevĹ™e aplikaci
 
-   Když změníš soubory aplikace, zvyš číslo verze níže,
-   aby si telefony stáhly novou verzi.
+   KdyĹľ zmÄ›nĂ­Ĺˇ soubory aplikace, zvyĹˇ ÄŤĂ­slo verze nĂ­Ĺľe,
+   aby si telefony stĂˇhly novou verzi.
    ========================================================= */
-const VERSION = "fixly-v16";
+const VERSION = "fixly-v17";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",
@@ -17,7 +17,7 @@ const PAGES = [
   "spravceStatistiky", "spravceKatalog", "mapaSkoly"
 ];
 
-/* Styly a skripty jednotlivých stránek (stránky bez vlastního souboru tu nejsou) */
+/* Styly a skripty jednotlivĂ˝ch strĂˇnek (strĂˇnky bez vlastnĂ­ho souboru tu nejsou) */
 const PAGE_CSS = [
   "loading", "heslo", "prihlasovaciObrazovka", "registraceObrazovka", "uvodniObrazovka",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu", "uzivatelNastaveni",
@@ -40,14 +40,14 @@ const APP_FILES = [
   "manifest.webmanifest", "img/icons/icon-192.png", "img/icons/icon-512.png", "img/icons/apple-touch-icon.png"
 ];
 
-/* Instalace: stáhne a uloží soubory aplikace */
+/* Instalace: stĂˇhne a uloĹľĂ­ soubory aplikace */
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(VERSION).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting())
   );
 });
 
-/* Aktivace: smaže staré verze mezipaměti */
+/* Aktivace: smaĹľe starĂ© verze mezipamÄ›ti */
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
@@ -56,10 +56,10 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Stránky: hned z mezipaměti (rychlé přepínání) a na pozadí se stáhne
-   aktuální verze pro příště. Co v mezipaměti není, jde ze sítě.
-   Ostatní soubory (styly, skripty, písma, ikony): nejdřív mezipaměť.
-   Data z backendu (/api/…) se neukládají nikdy – musí být vždy čerstvá. */
+/* StrĂˇnky: hned z mezipamÄ›ti (rychlĂ© pĹ™epĂ­nĂˇnĂ­) a na pozadĂ­ se stĂˇhne
+   aktuĂˇlnĂ­ verze pro pĹ™Ă­ĹˇtÄ›. Co v mezipamÄ›ti nenĂ­, jde ze sĂ­tÄ›.
+   OstatnĂ­ soubory (styly, skripty, pĂ­sma, ikony): nejdĹ™Ă­v mezipamÄ›ĹĄ.
+   Data z backendu (/api/â€¦) se neuklĂˇdajĂ­ nikdy â€“ musĂ­ bĂ˝t vĹľdy ÄŤerstvĂˇ. */
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -96,7 +96,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-/* Klepnutí na upozornění otevře aplikaci (nebo přepne na už otevřené okno) */
+/* KlepnutĂ­ na upozornÄ›nĂ­ otevĹ™e aplikaci (nebo pĹ™epne na uĹľ otevĹ™enĂ© okno) */
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
@@ -107,9 +107,9 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-/* Skutečné push zprávy ze serveru (až bude backend s Web Push) */
+/* SkuteÄŤnĂ© push zprĂˇvy ze serveru (aĹľ bude backend s Web Push) */
 self.addEventListener("push", (event) => {
-  let msg = { title: "Fixly", body: "Máte nové oznámení." };
+  let msg = { title: "Fixly", body: "MĂˇte novĂ© oznĂˇmenĂ­." };
   try { if (event.data) msg = Object.assign(msg, event.data.json()); } catch (e) {}
   event.waitUntil(self.registration.showNotification(msg.title, {
     body: msg.body,
