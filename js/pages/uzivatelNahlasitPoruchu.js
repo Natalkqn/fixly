@@ -98,7 +98,9 @@ Fixly.ready(function () {
       return;
     }
     var open = e.target.closest("[data-open]");
-    if (open) Fixly.lightbox(photos[Number(open.getAttribute("data-open"))]);
+    if (open) Fixly.lightbox(photos, Number(open.getAttribute("data-open")), function (i) {
+      return photoGrid.querySelector('[data-open="' + i + '"] img');
+    });
   });
 
   fileInput.addEventListener("change", function () {

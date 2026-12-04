@@ -349,61 +349,153 @@
 
   /* ---------- Fotka přes celou obrazovku ----------
      Fixly.lightbox(src) – jedna fotka
-     Fixly.lightbox(seznamFotek, index) – víc fotek, listuje se šipkami / klávesami / švihnutím */
-  var lb = { list: [], index: 0 };
+     Fixly.lightbox(seznamFotek, index, náhled) – víc fotek, listuje se šipkami / klávesami / švihnutím.
+     náhled(i) vrátí <img> malé fotky na stránce: fotka se z něj plynule zvětší
+     a při zavření se do něj zase vrátí. */
+  var lb = { list: [], index: 0, origin: null, box: null, img: null, busy: false };
+  var LB_EASE = "cubic-bezier(.2, .8, .2, 1)";
 
-  Fixly.lightbox = function (src, index) {
-    var box = document.getElementById("fixlyLightbox");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "fixlyLightbox";
-      box.className = "lightbox";
-      box.setAttribute("role", "dialog");
-      box.setAttribute("aria-label", "Fotka závady");
-      box.innerHTML = '<img alt="Fotka závady">' +
-        '<button type="button" class="lightbox-nav prev" aria-label="Předchozí fotka"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>' +
-        '<button type="button" class="lightbox-nav next" aria-label="Další fotka"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>' +
-        '<div class="lightbox-count" aria-live="polite"></div>' +
-        '<button type="button" class="lightbox-close" aria-label="Zavřít"><i class="ti ti-x" aria-hidden="true"></i></button>';
+  function lbReduced() {
+    return !Element.prototype.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
 
-      var close = function () { box.classList.remove("open"); };
-      box.addEventListener("click", close);
-      box.querySelector(".prev").addEventListener("click", function (e) { e.stopPropagation(); show(lb.index - 1); });
-      box.querySelector(".next").addEventListener("click", function (e) { e.stopPropagation(); show(lb.index + 1); });
-      box.querySelector("img").addEventListener("click", function (e) { if (lb.list.length > 1) e.stopPropagation(); });
-      document.addEventListener("keydown", function (e) {
-        if (!box.classList.contains("open")) return;
-        if (e.key === "Escape") close();
-        else if (e.key === "ArrowLeft") show(lb.index - 1);
-        else if (e.key === "ArrowRight") show(lb.index + 1);
-      });
+  /* Náhled, ze kterého fotka „vyletí“ (jen když je na stránce vidět) */
+  function lbThumb(i) {
+    var el = lb.origin ? lb.origin(i) : null;
+    if (!el || !el.isConnected) return null;
+    var r = el.getBoundingClientRect();
+    return r.width && r.height ? el : null;
+  }
 
-      /* Švihnutí prstem do strany */
-      var startX = null;
-      box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
-      box.addEventListener("touchend", function (e) {
-        if (startX === null) return;
-        var dx = e.changedTouches[0].clientX - startX;
-        startX = null;
-        if (Math.abs(dx) > 50) show(lb.index + (dx < 0 ? 1 : -1));
-      });
+  /* Klíčový snímek „fotka leží přesně na náhledu“: zmenšit, posunout a oříznout
+     na tvar náhledu (náhled je čtverec, velká fotka celá) */
+  function lbFrame(thumb) {
+    var from = thumb.getBoundingClientRect();
+    var to = lb.img.getBoundingClientRect();
+    var s = Math.max(from.width / to.width, from.height / to.height);
+    var dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    var dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    var ix = Math.max(0, (to.width - from.width / s) / 2);
+    var iy = Math.max(0, (to.height - from.height / s) / 2);
+    return {
+      transform: "translate(" + dx + "px, " + dy + "px) scale(" + s + ")",
+      clipPath: "inset(" + iy + "px " + ix + "px round " + (12 / s) + "px)"
+    };
+  }
 
-      document.body.appendChild(box);
+  var LB_FULL = { transform: "none", clipPath: "inset(0px 0px round 8px)" };
+
+  function lbShow(i, dir) {
+    var n = lb.list.length;
+    lb.index = (i + n) % n;
+    lb.img.src = lb.list[lb.index];
+    lb.box.querySelector(".lightbox-count").textContent = n > 1 ? (lb.index + 1) + " / " + n : "";
+    lb.box.querySelector(".prev").hidden = n < 2;
+    lb.box.querySelector(".next").hidden = n < 2;
+    /* Při listování nová fotka přijede ze strany */
+    if (dir && !lbReduced()) {
+      lb.img.animate([
+        { opacity: 0, transform: "translateX(" + (dir * 40) + "px) scale(.97)" },
+        { opacity: 1, transform: "none" }
+      ], { duration: 240, easing: LB_EASE });
     }
+  }
 
-    function show(i) {
-      var n = lb.list.length;
-      lb.index = (i + n) % n;
-      box.querySelector("img").src = lb.list[lb.index];
-      box.querySelector(".lightbox-count").textContent = n > 1 ? (lb.index + 1) + " / " + n : "";
-      box.querySelector(".prev").hidden = n < 2;
-      box.querySelector(".next").hidden = n < 2;
+  function lbClose() {
+    var box = lb.box;
+    if (!box.classList.contains("open") || lb.busy) return;
+    var thumb = lbReduced() ? null : lbThumb(lb.index);
+    box.classList.add("closing");   /* pozadí a tlačítka zmizí */
+
+    function done() {
+      box.classList.remove("open", "closing");
+      if (thumb) thumb.style.visibility = "";
+      lb.busy = false;
     }
+    lb.busy = true;
 
+    if (thumb) {
+      thumb.style.visibility = "hidden";   /* fotka se „vrací“ na své místo */
+      lb.img.animate([LB_FULL, lbFrame(thumb)], { duration: 280, easing: LB_EASE, fill: "forwards" })
+        .onfinish = function () { done(); lb.img.getAnimations().forEach(function (a) { a.cancel(); }); };
+    } else if (!lbReduced()) {
+      lb.img.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.94)" }],
+        { duration: 200, easing: "ease-in", fill: "forwards" })
+        .onfinish = function () { done(); lb.img.getAnimations().forEach(function (a) { a.cancel(); }); };
+    } else {
+      done();
+    }
+  }
+
+  function lbBuild() {
+    var box = document.createElement("div");
+    box.id = "fixlyLightbox";
+    box.className = "lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Fotka závady");
+    box.innerHTML = '<img alt="Fotka závady">' +
+      '<button type="button" class="lightbox-nav prev" aria-label="Předchozí fotka"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>' +
+      '<button type="button" class="lightbox-nav next" aria-label="Další fotka"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>' +
+      '<div class="lightbox-count" aria-live="polite"></div>' +
+      '<button type="button" class="lightbox-close" aria-label="Zavřít"><i class="ti ti-x" aria-hidden="true"></i></button>';
+    lb.box = box;
+    lb.img = box.querySelector("img");
+
+    box.addEventListener("click", lbClose);
+    box.querySelector(".prev").addEventListener("click", function (e) { e.stopPropagation(); lbShow(lb.index - 1, -1); });
+    box.querySelector(".next").addEventListener("click", function (e) { e.stopPropagation(); lbShow(lb.index + 1, 1); });
+    lb.img.addEventListener("click", function (e) { if (lb.list.length > 1) e.stopPropagation(); });
+    document.addEventListener("keydown", function (e) {
+      if (!box.classList.contains("open")) return;
+      if (e.key === "Escape") lbClose();
+      else if (e.key === "ArrowLeft" && lb.list.length > 1) lbShow(lb.index - 1, -1);
+      else if (e.key === "ArrowRight" && lb.list.length > 1) lbShow(lb.index + 1, 1);
+    });
+
+    /* Švihnutí prstem do strany */
+    var startX = null;
+    box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 50 && lb.list.length > 1) lbShow(lb.index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+
+    document.body.appendChild(box);
+  }
+
+  Fixly.lightbox = function (src, index, origin) {
+    if (!lb.box) lbBuild();
+    var box = lb.box;
     lb.list = Array.isArray(src) ? src : [src];
-    show(index || 0);
+    lb.origin = typeof origin === "function" ? origin : null;
+    lb.busy = false;
+    box.classList.remove("closing");
+    lb.img.getAnimations && lb.img.getAnimations().forEach(function (a) { a.cancel(); });
+    lbShow(index || 0);
     box.classList.add("open");
-    box.querySelector(".lightbox-close").focus();
+    box.querySelector(".lightbox-close").focus({ preventScroll: true });
+
+    if (lbReduced()) return;
+    var thumb = lbThumb(lb.index);
+    var img = lb.img;
+
+    /* Až je fotka připravená (známe její velikost), vyletí z náhledu */
+    img.style.opacity = "0";
+    var go = function () {
+      img.style.opacity = "";
+      if (!box.classList.contains("open")) return;
+      if (thumb) {
+        thumb.style.visibility = "hidden";
+        img.animate([lbFrame(thumb), LB_FULL], { duration: 320, easing: LB_EASE })
+          .onfinish = function () { thumb.style.visibility = ""; };
+      } else {
+        img.animate([{ opacity: 0, transform: "scale(.92)" }, { opacity: 1, transform: "none" }],
+          { duration: 240, easing: LB_EASE });
+      }
+    };
+    (img.decode ? img.decode() : Promise.resolve()).then(go, go);
   };
 
   /* Fotky v detailu hlášení: první velká, ostatní jako náhledy pod ní */
@@ -420,7 +512,9 @@
       : "";
     box.onclick = function (e) {
       var b = e.target.closest("[data-photo]");
-      if (b) Fixly.lightbox(photos, Number(b.getAttribute("data-photo")));
+      if (b) Fixly.lightbox(photos, Number(b.getAttribute("data-photo")), function (i) {
+        return box.querySelector('[data-photo="' + i + '"] img');
+      });
     };
   };
 
