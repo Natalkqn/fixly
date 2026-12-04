@@ -103,20 +103,34 @@
 
 .plan-room { cursor: pointer; outline: none; }
 
-.plan-room rect {
+.plan-room polygon {
   fill: var(--bg);
   stroke: var(--primary);
-  stroke-width: 1px;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
   transition: fill 0.2s ease;
 }
 
-.plan-room:hover rect,
-.plan-room:focus-visible rect { fill: rgba(79, 109, 122, 0.18); }
+.plan-room:hover polygon,
+.plan-room:focus-visible polygon { fill: rgba(79, 109, 122, 0.18); }
 
-.plan-room.has-open rect { fill: rgba(217, 119, 6, 0.14); stroke: var(--orange); }
-.plan-room.has-open:hover rect { fill: rgba(217, 119, 6, 0.26); }
+.plan-room.has-open polygon { fill: rgba(217, 119, 6, 0.16); stroke: var(--orange); stroke-width: 1.8px; }
+.plan-room.has-open:hover polygon { fill: rgba(217, 119, 6, 0.28); }
+
+/* Počet závad v místnosti */
+.plan-count circle { fill: var(--orange); }
+.plan-count text { fill: #fff !important; font-weight: 700; }
+
+/* Chodby a schody – jen pro orientaci */
+.plan-corridor polygon { fill: var(--surface); stroke: none; }
+.plan-stairs polygon { stroke: var(--line); stroke-width: 1px; }
+.hatch { stroke: var(--muted); stroke-width: 0.12; opacity: 0.55; }
+.plan-corridor, .plan-stairs { pointer-events: none; }
+
+.plan-stairs text { fill: var(--muted) !important; font-weight: 500 !important; font-style: italic; }
 
 .plan-room text,
+.plan-stairs text,
 .plan-empty {
   font-family: Inter, Arial, sans-serif;
   font-weight: 600;

@@ -30,16 +30,40 @@ Fixly.ready(function () {
     { key: "koridor", name: "Koridor", label: [104, 76], angle: -17.7,
       shape: "100.6,53.6 90.4,85.6 80.9,89.6 82.6,93.4 85.4,92.2 92.1,88.9 102.3,57.3" },
     { key: "skolka", name: "Školka", label: [113, 32], angle: 24.6,
-      shape: "113.3,23.2 121.4,40.9 120.6,41.3 121.9,43.8 134.6,38 138.8,46.8 133.6,49.3 133.2,48.4 109.6,59.2 110,60 104.8,62.5 102.3,57.3 100.6,53.6 113.3,47.7 112.1,45.1 111.3,45.5 101.4,24.5 75.2,27.9 74.1,19.1 92.2,16.8 91.6,11.6 104.1,9.9 112.6,6 113.5,8 111.7,8.8 113.7,13.3 124.8,8.2 128.6,16.2" }
+      /* obrys podle mapy, severní část upravená podle nákresu (kus, který ve skutečnosti není, je pryč) */
+      shape: "113.3,23.2 121.4,40.9 120.6,41.3 121.9,43.9 134.6,38.0 138.8,46.8 133.6,49.3 133.2,48.4 109.5,59.2 110.0,60.0 104.8,62.5 102.3,57.3 100.6,53.6 113.3,47.7 112.1,45.1 111.3,45.5 101.4,24.5 75.2,27.9 74.1,19.1 92.2,16.8 98.0,15.7 97.1,13.0 101.8,11.8 103.0,14.9 108.7,13.9 111.2,12.8 111.8,14.1 113.7,13.3 124.8,8.2 128.6,16.3" }
   ];
 
   /* ---------- Rozvržení místností v půdorysu ----------
-     ROOM_PLANS[budova][patro] = [{ name: "217", x: 2, y: 1, w: 8, h: 6 }, …]
-     (x, y, w, h v metrech od levého horního rohu natočené budovy).
-     Zatím prázdné – doplní se podle nákresu. */
+     ROOM_PLANS[budova][patro] = [{ name, pts: [[x, y], …], type? }, …]
+     x, y = metry od levého horního rohu natočené budovy
+     (stejně jako mřížka na obrázcích _navrhy/plan-*.png).
+     type: "corridor" = chodba, "stairs" = schody (jen pro orientaci, nejdou rozkliknout). */
   var ROOM_PLANS = {
-    hlavni: {}, vez: {}, telocvicna: {}, koridor: {}, skolka: {}
+    hlavni: {}, vez: {}, telocvicna: {}, koridor: {},
+    skolka: {
+      0: [   /* podle nákresu (přízemí) */
+        { name: "chodba", type: "corridor", pts: [[15.2,3.9],[20.1,5.5],[25.8,6.8],[30.7,8.2],[36.3,9.7],[39,9.7],[39,11.1],[53.3,11.1],[53.3,12.9],[36.5,12.9],[36.5,21],[25.2,21],[25.2,16.3],[11.7,12.1]] },
+        { name: "chodba", type: "corridor", pts: [[26.4,39.5],[35.7,39.5],[35.9,42.4],[36.1,42.4],[36.1,45],[12.4,44.9],[12.4,42.4],[26.4,42.3]] },
+        { name: "schody", type: "stairs", pts: [[31.4,8.4],[33.8,9.1],[33.9,14.5],[31.3,14.3]] },
+        { name: "schody", type: "stairs", pts: [[30.1,45],[36.1,45],[36.1,51.2],[30.1,51.2]] },
+        { name: "P149", pts: [[2.7,0],[15.2,3.9],[11.7,12.1],[0,8.5]] },
+        { name: "WC školka ženy", label: "WC Ž", pts: [[26.1,4],[30.9,4.9],[30.7,8.2],[25.8,6.8]] },
+        { name: "WC školka muži", label: "WC M", pts: [[25.2,16.3],[29.9,16.3],[29.9,21],[25.2,21]] },
+        { name: "P128", pts: [[36.5,12.9],[45,12.9],[45.1,20],[36.6,20]] },
+        { name: "P129", pts: [[45,12.9],[53.3,12.9],[53.4,20],[45.1,20]] },
+        { name: "šatny školka", pts: [[25.3,21],[36.6,21.1],[36.6,39.5],[25.5,39.5]] },
+        { name: "kabinet školka", label: "kabinet", pts: [[12.4,44.9],[18.2,44.9],[18.3,52.1],[12.5,52.2]] },
+        { name: "125", pts: [[18.2,44.9],[30.1,45],[30.1,51.2],[18.2,51.2]] },
+        { name: "INFO", pts: [[36.1,42.4],[49.8,42.4],[50,52.1],[44.2,52.2],[44.2,51.2],[36.1,51.2]] }
+      ]
+    }
   };
+
+  /* Místnosti (bez chodeb a schodů) z půdorysu */
+  function planRooms(bk, f) {
+    return ((ROOM_PLANS[bk] || {})[f] || []).filter(function (r) { return !r.type; });
+  }
 
   /* ---------- Kde místnost leží (budova + patro, 0 = přízemí) ---------- */
   function floorFromName(n) {
@@ -50,6 +74,12 @@ Fixly.ready(function () {
 
   function placeRoom(name) {
     var n = name.toLowerCase().trim();
+    /* nejdřív podle nakresleného půdorysu – ten je přesnější než odhad podle názvu */
+    for (var bk in ROOM_PLANS) {
+      for (var fl in ROOM_PLANS[bk]) {
+        if (planRooms(bk, fl).some(function (r) { return r.name.toLowerCase() === n; })) return { b: bk, f: Number(fl) };
+      }
+    }
     if (/školka/.test(n)) return { b: "skolka", f: 0 };
     if (n === "koridor") return { b: "koridor", f: 0 };
     if (/^tv\b|^tv\d|^tv-|\btv$/.test(n)) return { b: "telocvicna", f: 0 };
@@ -58,12 +88,6 @@ Fixly.ready(function () {
     if (/hlavní/.test(n)) return { b: "hlavni", f: floorFromName(n) };
     if (/^\d{3}$/.test(n)) return { b: "hlavni", f: Number(n.charAt(0)) }; /* 217 = hlavní, 2. patro */
     if (/^(vestibul|recepce|sekretariát)$/.test(n)) return { b: "hlavni", f: 0 };
-    /* místnost zakreslená v půdorysu, i když podle názvu nepasuje */
-    for (var bk in ROOM_PLANS) {
-      for (var f in ROOM_PLANS[bk]) {
-        if (ROOM_PLANS[bk][f].some(function (r) { return r.name.toLowerCase() === n; })) return { b: bk, f: Number(f) };
-      }
-    }
     return null;
   }
 
@@ -113,9 +137,12 @@ Fixly.ready(function () {
       if (!p) { rooms.other.push(name); return; }
       (rooms[p.b][p.f] = rooms[p.b][p.f] || []).push(name);
     });
-    /* patra, která mají zakreslené místnosti, ať jsou vidět i bez místností v aplikaci */
+    /* místnosti z nákresu, které v aplikaci (zatím) nejsou – i ty jde vybrat a hlásit v nich */
     BUILDINGS.forEach(function (b) {
-      Object.keys(ROOM_PLANS[b.key]).forEach(function (f) { rooms[b.key][f] = rooms[b.key][f] || []; });
+      Object.keys(ROOM_PLANS[b.key]).forEach(function (f) {
+        var list = rooms[b.key][f] = rooms[b.key][f] || [];
+        planRooms(b.key, f).forEach(function (r) { if (list.indexOf(r.name) === -1) list.push(r.name); });
+      });
     });
   }
 
@@ -173,7 +200,7 @@ Fixly.ready(function () {
 
   /* Výřez pro budovu: celá budova s okrajem, ne příliš placatý */
   function targetFor(b) {
-    var pad = Math.max(b.box.w, b.box.h) * 0.08 + 2;
+    var pad = Math.max(b.box.w, b.box.h) * 0.03 + 1;
     var w = b.box.w + pad * 2;
     var top = w * 0.1;    /* místo nahoře pro tlačítko „Celá škola“ */
     var h = Math.max(b.box.h + pad * 2, w * 0.55) + top;
@@ -224,17 +251,53 @@ Fixly.ready(function () {
       return;
     }
 
-    layer.innerHTML = plan.map(function (r) {
+    /* šrafování schodů (v metrech, takže se zvětšuje s mapou) */
+    var defs = '<defs><pattern id="stairsHatch" patternUnits="userSpaceOnUse" width="0.9" height="0.9">' +
+      '<line x1="0" y1="0" x2="0" y2="0.9" class="hatch"></line></pattern></defs>';
+
+    /* chodby dospod, pak schody, nahoru místnosti */
+    var order = function (r) { return r.type === "corridor" ? 0 : r.type === "stairs" ? 1 : 2; };
+    var sorted = plan.slice().sort(function (p, q) { return order(p) - order(q); });
+
+    layer.innerHTML = defs + sorted.map(function (r) {
+      var pts = r.pts.map(function (p) { return [b.box.x + p[0], b.box.y + p[1]]; });
+      var poly = pts.map(function (p) { return p.join(","); }).join(" ");
+      var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+      var w = Math.max.apply(null, xs) - Math.min.apply(null, xs), h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+      var c = polyCenter(pts);
+
+      if (r.type) {
+        /* chodba / schody – jen pro orientaci */
+        var small = Math.min(fs * 0.75, w / 6, h * 0.5);
+        return '<g class="plan-' + r.type + '">' +
+          '<polygon points="' + poly + '" vector-effect="non-scaling-stroke"' + (r.type === "stairs" ? ' fill="url(#stairsHatch)"' : "") + '></polygon>' +
+          (r.type === "stairs" ? '<text x="' + c[0] + '" y="' + (c[1] + small * 0.35) + '" font-size="' + small + '">schody</text>' : "") +
+        '</g>';
+      }
+
       var n = openByRoom[r.name] ? openByRoom[r.name].length : 0;
-      var x = b.box.x + r.x, y = b.box.y + r.y;
-      var size = Math.min(fs, r.w / Math.max(r.name.length * 0.62, 1), r.h * 0.4);
+      var label = r.label || r.name;   /* malé místnosti mají v plánku kratší popisek */
+      var size = Math.min(fs, w / Math.max(label.length * 0.6, 1), h * 0.35);
       return '<g class="plan-room' + (n ? " has-open" : "") + '" data-room="' + esc(r.name) + '" tabindex="0" role="button" ' +
           'aria-label="' + esc(r.name) + (n ? ", " + faultsText(n) : "") + '">' +
-        '<rect x="' + x + '" y="' + y + '" width="' + r.w + '" height="' + r.h + '" rx="0.4" vector-effect="non-scaling-stroke"></rect>' +
-        '<text x="' + (x + r.w / 2) + '" y="' + (y + r.h / 2 + size * 0.35) + '" font-size="' + size + '">' + esc(r.name) + '</text>' +
-        (n ? '<circle class="plan-dot" cx="' + (x + r.w - size * 0.9) + '" cy="' + (y + size * 0.9) + '" r="' + size * 0.45 + '"></circle>' : "") +
+        '<polygon points="' + poly + '" vector-effect="non-scaling-stroke"></polygon>' +
+        '<text x="' + c[0] + '" y="' + (c[1] + size * 0.35) + '" font-size="' + size + '">' + esc(label) + '</text>' +
+        (n ? '<g class="plan-count"><circle cx="' + c[0] + '" cy="' + (c[1] + size * 1.6) + '" r="' + size * 0.7 + '"></circle>' +
+             '<text x="' + c[0] + '" y="' + (c[1] + size * 1.85) + '" font-size="' + size * 0.8 + '">' + n + '</text></g>' : "") +
       '</g>';
     }).join("");
+  }
+
+  /* Těžiště mnohoúhelníku (kam dát popisek) */
+  function polyCenter(pts) {
+    var a = 0, cx = 0, cy = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i], q = pts[(i + 1) % pts.length];
+      var k = p[0] * q[1] - q[0] * p[1];
+      a += k; cx += (p[0] + q[0]) * k; cy += (p[1] + q[1]) * k;
+    }
+    if (!a) return [pts[0][0], pts[0][1]];
+    return [cx / (3 * a), cy / (3 * a)];
   }
 
   /* ---------- Výběr budovy ---------- */
