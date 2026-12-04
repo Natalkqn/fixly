@@ -2,7 +2,9 @@
    Fixly – sdílený skript
    - tmavý / světlý režim (pamatuje si volbu na všech stránkách)
    - spodní navigace s animovaným kroužkem (jediné místo, kde se spravuje)
-   Načítá se v <head> každé stránky (před js/data.js).
+   - adresa backendu, přihlašovací token a volání API (Fixly.api)
+   - Fixly.ready: stránky počkají, až budou data načtená
+   Načítá se v <head> každé stránky (před js/data.js a js/server.js).
    ========================================================= */
 (function () {
   "use strict";
@@ -15,9 +17,172 @@
   var me = document.currentScript && document.currentScript.src;
   Fixly.root = me ? me.replace(/js\/core\.js(\?.*)?$/, "") : "";
 
+  /* Manifest (aplikace na ploše telefonu) jen na webu (http/https).
+     Ze souboru (dvojklik na index.html) ho prohlížeč načíst nesmí
+     a v konzoli by na každé stránce byla chyba. */
+  if (/^https?:$/.test(location.protocol)) {
+    var manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = Fixly.root + "manifest.webmanifest";
+    document.head.appendChild(manifest);
+  }
+
   /* ---------- Nastavení ---------- */
   Fixly.config = {
-    loginUrl: "prihlasovaciObrazovka.html"   /* kam vede „Odhlásit se" */
+    loginUrl: "prihlasovaciObrazovka.html",  /* kam vede „Odhlásit se" */
+    apiUrl: apiUrl(),                        /* adresa backendu, null = ukázkový režim */
+    emailDomain: "oavm.cz"                   /* registrovat se jde jen školním e-mailem (stejné jako SKOLNI_DOMENA v backendu) */
+  };
+
+  /* Je to školní e-mail? (např. novak12345@oavm.cz) */
+  Fixly.isSchoolEmail = function (email) {
+    var d = Fixly.config.emailDomain;
+    return !d || String(email).toLowerCase().slice(-(d.length + 1)) === "@" + d;
+  };
+
+  /* Kde běží backend:
+     - stránka otevřená přes Live Server (localhost / 127.0.0.1) → backend na tomtéž počítači, port 5000
+     - stránka otevřená přímo ze souboru (file://) nebo jinde → ukázkový režim s daty v prohlížeči
+     Až bude backend na internetu, doplňte jeho adresu do PRODUCTION_API.
+     Ruční přepnutí (např. v konzoli prohlížeče):
+       localStorage.setItem("fixlyApi", "demo")  → vždy ukázkový režim
+       localStorage.removeItem("fixlyApi")        → zpět automaticky
+     Tlačítko „Ukázková data" (když backend neběží) přepne jen do zavření karty. */
+  function apiUrl() {
+    var PRODUCTION_API = null;   /* např. "https://api.getfixly.site/api" */
+    var forced = null;
+    try { forced = sessionStorage.getItem("fixlyApi") || localStorage.getItem("fixlyApi"); } catch (e) {}
+    if (forced === "demo") return null;
+    if (forced) return forced;
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return "http://localhost:5000/api";
+    if (/(^|\.)getfixly\.site$/.test(location.hostname)) return PRODUCTION_API;
+    return null;
+  }
+
+  /* ---------- Přihlašovací token (JWT ze serveru) ---------- */
+  Fixly.token = {
+    get: function () { try { return localStorage.getItem("fixlyToken"); } catch (e) { return null; } },
+    set: function (t) { try { localStorage.setItem("fixlyToken", t); } catch (e) {} },
+    clear: function () { try { localStorage.removeItem("fixlyToken"); } catch (e) {} }
+  };
+
+  /* ---------- Volání backendu ----------
+     Fixly.api("/reports", { method: "POST", body: {...} }) vrátí Promise s odpovědí (JSON).
+     Při chybě je v error.message česká hláška ze serveru a v error.status kód
+     (0 = server neodpovídá). */
+  Fixly.api = function (path, opts) {
+    opts = opts || {};
+    var headers = { "Accept": "application/json" };
+    var token = Fixly.token.get();
+    if (token) headers.Authorization = "Bearer " + token;
+
+    var init = { method: opts.method || "GET", headers: headers };
+    if (opts.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    /* Malé požadavky (např. „přečteno") se dokončí i když uživatel mezitím odejde ze stránky */
+    if (opts.keepalive && (!init.body || init.body.length < 60000)) init.keepalive = true;
+
+    return fetch(Fixly.config.apiUrl + path, init).then(function (res) {
+      return res.text().then(function (text) {
+        var body = null;
+        try { body = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error((body && body.error) || "Chyba serveru (" + res.status + ").");
+          err.status = res.status;
+          throw err;
+        }
+        return body;
+      });
+    }, function () {
+      var err = new Error("Nepodařilo se spojit se serverem.");
+      err.status = 0;
+      throw err;
+    });
+  };
+
+  /* ---------- Hotovo, data jsou načtená ----------
+     Skripty stránek se zabalí do Fixly.ready(function () { ... }).
+     V ukázkovém režimu se spustí hned, s backendem až po načtení dat ze serveru. */
+  var readyQueue = [];
+  var isReady = false;
+
+  Fixly.ready = function (fn) {
+    if (isReady) fn(); else readyQueue.push(fn);
+  };
+
+  Fixly.setReady = function () {
+    if (isReady) return;
+    isReady = true;
+    readyQueue.splice(0).forEach(function (fn) { fn(); });
+  };
+
+  /* Výsledek akce – funguje s obyčejnou hodnotou (ukázkový režim) i s Promise (backend).
+     Když se akce nepovede, ukáže hlášku a done se nezavolá. */
+  Fixly.after = function (result, done, failed) {
+    return Promise.resolve(result).then(done, function (err) {
+      Fixly.toast((err && err.message) || "Něco se nepovedlo. Zkuste to prosím znovu.", "ti-alert-triangle");
+      if (failed) failed(err);
+    });
+  };
+
+  /* Server neodpovídá (nebo vrátil chybu) – nabídne zkusit znovu.
+     Na vlastním počítači navíc nabídne přepnutí na ukázková data. */
+  Fixly.serverDown = function (message) {
+    if (document.getElementById("fixlyServerDown")) return;
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+    function show() {
+      var box = document.createElement("div");
+      box.id = "fixlyServerDown";
+      box.className = "server-down";
+      box.setAttribute("role", "alert");
+      box.innerHTML =
+        '<i class="ti ti-plug-connected-x" aria-hidden="true"></i>' +
+        '<div class="server-down-title">' + (message ? "Něco se pokazilo" : "Server neodpovídá") + '</div>' +
+        '<p>' + Fixly.esc(message || "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.") + '</p>' +
+        (local && !message ? '<p class="server-down-hint">Běží backend? Ve složce backend spusťte <code>npm run dev</code>.</p>' : "") +
+        '<div class="server-down-actions">' +
+          (local ? '<button type="button" class="btn-outline" data-demo>Ukázková data</button>' : "") +
+          '<button type="button" class="btn-main" data-retry>Zkusit znovu</button>' +
+        '</div>';
+      box.querySelector("[data-retry]").addEventListener("click", function () { location.reload(); });
+      var demo = box.querySelector("[data-demo]");
+      if (demo) demo.addEventListener("click", switchToDemo);
+      document.body.appendChild(box);
+    }
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+  };
+
+  function switchToDemo() {
+    try { sessionStorage.setItem("fixlyApi", "demo"); } catch (e) {}
+    location.reload();
+  }
+
+  /* Přihlášení / registrace na vlastním počítači, když backend neběží:
+     zeptá se, jestli pokračovat s ukázkovými daty. Vrací true, když přepnul. */
+  Fixly.offerDemo = function () {
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return false;
+    if (!confirm("Backend neběží (ve složce backend spusťte npm run dev).\n\nPokračovat s ukázkovými daty?")) return false;
+    switchToDemo();
+    return true;
+  };
+
+  /* Po přihlášení / registraci přes backend: uloží token a základní údaje.
+     Vrací roli pro web ("spravce" / "uzivatel"). */
+  Fixly.saveSession = function (token, user) {
+    Fixly.token.set(token);
+    var role = user.role === "janitor" || user.role === "admin" ? "spravce" : "uzivatel";
+    try {
+      var stored = JSON.parse(localStorage.getItem("fixlyUser") || "{}");
+      stored.name = user.jmeno;
+      stored.email = user.email;
+      stored.role = role;
+      stored.loggedIn = true;
+      localStorage.setItem("fixlyUser", JSON.stringify(stored));
+    } catch (e) {}
+    return role;
   };
 
   /* Názvy stránek na jednom místě – když něco přejmenuješ, změň to jen tady.
@@ -440,7 +605,7 @@
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
     navigator.serviceWorker.register(Fixly.root + "sw.js").then(function (reg) {
       Fixly.pwa.registration = reg;
-      Fixly.push.check();
+      Fixly.ready(function () { Fixly.push.check(); });
     }).catch(function () {});
   }
 
@@ -479,10 +644,13 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     paint(root.getAttribute("data-theme"));
-    buildNav();
-    buildSideNav();
-    Fixly.refreshNav();
-    Fixly.renderAvatars();
     registerServiceWorker();
+    /* Navigace potřebuje vědět, kdo je přihlášený – počká na data */
+    Fixly.ready(function () {
+      buildNav();
+      buildSideNav();
+      Fixly.refreshNav();
+      Fixly.renderAvatars();
+    });
   });
 })();

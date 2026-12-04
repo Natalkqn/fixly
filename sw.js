@@ -6,13 +6,13 @@
    Když změníš soubory aplikace, zvyš číslo verze níže,
    aby si telefony stáhly novou verzi.
    ========================================================= */
-const VERSION = "fixly-v4";
+const VERSION = "fixly-v9";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",
   "obnoveniHesla", "odeslanyEmail", "noveHeslo",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu",
-  "uzivatelOznameni", "uzivatelNastaveni",
+  "uzivatelOznameni", "uzivatelNastaveni", "ochranaUdaju",
   "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceOznameni",
   "spravceStatistiky", "spravceKatalog"
 ];
@@ -21,13 +21,13 @@ const PAGES = [
 const PAGE_CSS = [
   "loading", "heslo", "prihlasovaciObrazovka", "registraceObrazovka", "uvodniObrazovka",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu", "uzivatelNastaveni",
-  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog"
+  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog", "ochranaUdaju"
 ];
 const PAGE_JS = [
   "loading", "noveHeslo", "obnoveniHesla", "odeslanyEmail",
   "prihlasovaciObrazovka", "registraceObrazovka", "uvodniObrazovka",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu", "uzivatelNastaveni",
-  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog"
+  "spravceHlavni", "spravceSeznam", "spravceDetailPoruchy", "spravceStatistiky", "spravceKatalog", "ochranaUdaju"
 ];
 
 const APP_FILES = [
@@ -35,7 +35,7 @@ const APP_FILES = [
   ...PAGES.map((p) => "pages/" + p + ".html"),
   "css/main.css", "css/desktop.css", "css/auth-dark.css", "css/oznameni.css",
   ...PAGE_CSS.map((p) => "css/pages/" + p + ".css"),
-  "js/core.js", "js/data.js", "js/oznameni.js",
+  "js/core.js", "js/data.js", "js/server.js", "js/oznameni.js",
   ...PAGE_JS.map((p) => "js/pages/" + p + ".js"),
   "manifest.webmanifest", "img/icons/icon-192.png", "img/icons/icon-512.png", "img/icons/apple-touch-icon.png"
 ];
@@ -57,10 +57,12 @@ self.addEventListener("activate", (event) => {
 });
 
 /* Stránky: nejdřív síť (ať je vždy aktuální), bez signálu z mezipaměti.
-   Ostatní soubory (styly, skripty, písma, ikony): nejdřív mezipaměť. */
+   Ostatní soubory (styly, skripty, písma, ikony): nejdřív mezipaměť.
+   Data z backendu (/api/…) se neukládají nikdy – musí být vždy čerstvá. */
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  if (new URL(req.url).pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
     event.respondWith(

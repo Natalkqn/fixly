@@ -205,6 +205,20 @@ p {
   box-shadow: 0 0 0 2px rgba(79, 109, 122, 0.12);
 }
 
+/* Poznámka o osobních údajích pod tlačítkem */
+.privacy-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5b5d63;
+  text-align: center;
+}
+
+.privacy-note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .signup {
   margin-top: 15px;
   margin-bottom: 0;

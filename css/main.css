@@ -367,6 +367,7 @@ textarea.field-control {
 }
 
 .btn-main:hover { background: var(--primary-dark); }
+a.btn-main, .btn-link { text-decoration: none; }
 .btn-main:disabled { opacity: 0.6; cursor: default; }
 
 /* Zelená tlačítka v tmavém režimu: světlá zelená + tmavý text (lepší kontrast) */
@@ -388,6 +389,7 @@ html[data-theme="dark"] .btn-main.success { color: #1d1f23; }
   justify-content: center;
   gap: 8px;
   transition: background 0.2s;
+  text-decoration: none;   /* i když je to odkaz <a> */
 }
 
 .btn-outline:hover { background: rgba(0, 0, 0, 0.04); }
@@ -569,4 +571,52 @@ button:focus-visible {
   ::view-transition-new(root) {
     animation: none;
   }
+}
+
+/* ================= Server neodpovídá (režim s backendem) ================= */
+.server-down {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: center;
+}
+
+.server-down > .ti {
+  font-size: 46px;
+  color: var(--red);
+}
+
+.server-down-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.server-down p {
+  max-width: 340px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.server-down code {
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.server-down-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 8px;
 }

@@ -105,13 +105,29 @@ loginBtn.addEventListener("click", function () {
     return;
   }
 
-  /* Úspěšné přihlášení (zatím bez backendu) – rozsvítí fajfku a přesměruje.
-
-     DEMO, dokud není backend: roli správce dostane ten, kdo
-     - se přihlásí e-mailem, který obsahuje „skolnik" nebo „spravce" (např. skolnik@skola.cz), nebo
-     - má v Nastavení schválenou žádost o roli správce.
-     Až bude backend, roli vrátí server v odpovědi na přihlášení. */
   const email = emailInput.value.trim().toLowerCase();
+
+  /* S backendem: ověří e-mail a heslo server a vrátí token a roli */
+  if (Fixly.config.apiUrl) {
+    loginBtn.disabled = true;
+    Fixly.api("/auth/login", { method: "POST", body: { email: email, heslo: passwordInput.value } })
+      .then(function (res) {
+        finish(Fixly.saveSession(res.token, res.user));
+      })
+      .catch(function (err) {
+        loginBtn.disabled = false;
+        if (err.status === 0 && Fixly.offerDemo()) return;
+        passwordBox.classList.add("invalid");
+        document.querySelector("#passwordMessage span").textContent = err.status === 0
+          ? "Server neodpovídá. Zkuste to prosím za chvíli."
+          : err.message;
+      });
+    return;
+  }
+
+  /* Ukázkový režim (bez backendu) – roli správce dostane ten, kdo
+     - se přihlásí e-mailem, který obsahuje „skolnik" nebo „spravce" (např. skolnik@oavm.cz), nebo
+     - má v Nastavení schválenou žádost o roli správce. */
   let role = /skolnik|spravce/.test(email) ? "spravce" : "uzivatel";
 
   try {
@@ -125,13 +141,18 @@ loginBtn.addEventListener("click", function () {
     localStorage.setItem("fixlyUser", JSON.stringify(user));
   } catch (e) {}
 
+  finish(role);
+});
+
+/* Úspěšné přihlášení – rozsvítí fajfku a přesměruje podle role */
+function finish(role) {
   logoDot.classList.add("success");
   loginBtn.disabled = true;   /* ať se nepřihlašuje dvakrát */
 
   setTimeout(function () {
     window.location.href = role === "spravce" ? "spravceHlavni.html" : "uzivatelHlavni.html";
   }, 1500);
-});
+}
 
 /* Enter v políčku přihlásí (stránka nemá <form>, takže to neudělá sám prohlížeč) */
 [emailInput, passwordInput].forEach(function (input) {

@@ -30,6 +30,10 @@ const logoDot = document.querySelector(".logo .b");
 
 const emailRegex = /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
+/* Registrovat se jde jen školním e-mailem (doména je v js/core.js) */
+const EMAIL_EXAMPLE = "Zadejte platný e-mail, například novak12345@" + Fixly.config.emailDomain;
+const SCHOOL_EMAIL_MSG = "Použijte prosím školní e-mail končící na @" + Fixly.config.emailDomain;
+
 /* Zobrazí červené upozornění */
 function showError(input, message) {
   const box = input.closest(".okynko");
@@ -56,10 +60,9 @@ email.addEventListener("blur", function () {
   email.value = email.value.trim().toLowerCase();
 
   if (email.value !== "" && !emailRegex.test(email.value)) {
-    showError(
-      email,
-      "Zadejte platný e-mail, například jmeno@email.cz"
-    );
+    showError(email, EMAIL_EXAMPLE);
+  } else if (email.value !== "" && !Fixly.isSchoolEmail(email.value)) {
+    showError(email, SCHOOL_EMAIL_MSG);
   } else {
     clearError(email);
   }
@@ -79,7 +82,10 @@ registerBtn.addEventListener("click", function () {
     showError(email, "Vyplňte prosím e-mailovou adresu.");
     valid = false;
   } else if (!emailRegex.test(email.value.trim())) {
-    showError(email, "Zadejte platný e-mail, například jmeno@email.cz");
+    showError(email, EMAIL_EXAMPLE);
+    valid = false;
+  } else if (!Fixly.isSchoolEmail(email.value.trim())) {
+    showError(email, SCHOOL_EMAIL_MSG);
     valid = false;
   }
 
@@ -107,7 +113,27 @@ registerBtn.addEventListener("click", function () {
     return;
   }
 
-  /* Každý nový účet je běžný uživatel. O roli správce lze požádat v Nastavení. */
+  /* S backendem: účet vytvoří server a rovnou přihlásí */
+  if (Fixly.config.apiUrl) {
+    registerBtn.disabled = true;
+    Fixly.api("/auth/register", {
+      method: "POST",
+      body: { jmeno: fullname.value.trim(), email: email.value.trim().toLowerCase(), heslo: password.value }
+    }).then(function (res) {
+      Fixly.saveSession(res.token, res.user);
+      finish();
+    }).catch(function (err) {
+      registerBtn.disabled = false;
+      if (err.status === 0 && Fixly.offerDemo()) return;
+      if (err.status === 0) showError(password, "Server neodpovídá. Zkuste to prosím za chvíli.");
+      else if (/e-mail/i.test(err.message)) showError(email, err.message);
+      else if (/jméno/i.test(err.message)) showError(fullname, err.message);
+      else showError(password, err.message);
+    });
+    return;
+  }
+
+  /* Ukázkový režim: každý nový účet je běžný uživatel. O roli správce lze požádat v Nastavení. */
   try {
     const user = JSON.parse(localStorage.getItem("fixlyUser") || "{}");
     user.role = "uzivatel";
@@ -119,14 +145,18 @@ registerBtn.addEventListener("click", function () {
     localStorage.setItem("fixlyUser", JSON.stringify(user));
   } catch (e) {}
 
-  /* Úspěšná registrace – rozsvítí fajfku a přesměruje na hlavní stránku */
+  finish();
+});
+
+/* Úspěšná registrace – rozsvítí fajfku a přesměruje na hlavní stránku */
+function finish() {
   logoDot.classList.add("success");
   registerBtn.disabled = true;   /* ať se neregistruje dvakrát */
 
   setTimeout(function () {
     window.location.href = "uzivatelHlavni.html";
   }, 1500);
-});
+}
 
 /* Enter v políčku odešle registraci (stránka nemá <form>) */
 [fullname, email, password, confirmPassword].forEach(function (input) {

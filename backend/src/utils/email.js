@@ -1,0 +1,67 @@
+/* Posílání e-mailů přes službu Resend (https://resend.com).
+
+   Nastavení v .env:
+     RESEND_API_KEY=re_...                       klíč z Resend → API Keys
+     EMAIL_OD=Fixly <noreply@getfixly.site>      odesílatel (doména musí být v Resendu ověřená)
+
+   Bez RESEND_API_KEY se e-mail neodešle, jen se vypíše do konzole serveru –
+   na vlastním počítači tak jde obnovu hesla vyzkoušet i bez Resendu. */
+
+const { esc } = require('./pomocne');
+
+const EMAIL_OD = process.env.EMAIL_OD || 'Fixly <noreply@getfixly.site>';
+
+async function poslatEmail({ komu, predmet, text, html }) {
+  const klic = process.env.RESEND_API_KEY;
+
+  if (!klic) {
+    console.log('\n--- E-MAIL (neodeslán, chybí RESEND_API_KEY v .env) ---');
+    console.log('Komu:    ' + komu);
+    console.log('Předmět: ' + predmet);
+    console.log(text);
+    console.log('-------------------------------------------------------\n');
+    return;
+  }
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + klic,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ from: EMAIL_OD, to: [komu], subject: predmet, text, html })
+  });
+
+  if (!res.ok) {
+    const odpoved = await res.text().catch(() => '');
+    throw new Error('Resend odmítl e-mail (' + res.status + '): ' + odpoved);
+  }
+}
+
+/* E-mail s odkazem na nastavení nového hesla */
+function poslatObnovuHesla(komu, jmeno, odkaz) {
+  const text =
+    'Dobrý den' + (jmeno ? ', ' + jmeno : '') + ',\n\n' +
+    'někdo (nejspíš vy) požádal o obnovení hesla k účtu Fixly.\n' +
+    'Nové heslo si nastavíte na tomto odkazu (platí 1 hodinu):\n\n' +
+    odkaz + '\n\n' +
+    'Pokud jste o obnovení nežádali, e-mail ignorujte – heslo zůstane stejné.\n\n' +
+    'Fixly';
+
+  const html =
+    '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;color:#2b2b2b;line-height:1.5">' +
+      '<h1 style="font-size:22px;color:#4F6D7A">fixly</h1>' +
+      '<p>Dobrý den' + (jmeno ? ', ' + esc(jmeno) : '') + ',</p>' +
+      '<p>někdo (nejspíš vy) požádal o obnovení hesla k účtu Fixly.</p>' +
+      '<p style="margin:28px 0">' +
+        '<a href="' + esc(odkaz) + '" style="background:#4F6D7A;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold">Nastavit nové heslo</a>' +
+      '</p>' +
+      '<p style="font-size:13px;color:#666">Odkaz platí 1 hodinu a jde použít jen jednou. ' +
+        'Pokud tlačítko nefunguje, zkopírujte do prohlížeče:<br>' + esc(odkaz) + '</p>' +
+      '<p style="font-size:13px;color:#666">Pokud jste o obnovení nežádali, e-mail ignorujte – heslo zůstane stejné.</p>' +
+    '</div>';
+
+  return poslatEmail({ komu, predmet: 'Fixly – obnovení hesla', text, html });
+}
+
+module.exports = { poslatEmail, poslatObnovuHesla };

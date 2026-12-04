@@ -1,75 +1,52 @@
 const db = require('../db');
+const dotazy = require('../db/dotazy');
+const { ciselneId } = require('../utils/pomocne');
 
 // Seznam notifikací pro přihlášeného uživatele
 exports.getOznameni = async (req, res) => {
-  try {
-    const result = await db.query(
-      `SELECT o.id, o.hlaseni_id, o.typ, o.autor_jmeno, o.precteno, o.vytvoreno_at, h.titulek AS hlaseni_titulek
-       FROM oznameni o
-       JOIN hlaseni h ON o.hlaseni_id = h.id
-       WHERE o.uzivatel_id = $1
-       ORDER BY o.vytvoreno_at DESC`,
-      [req.uzivatel.id]
-    );
-    res.json(result.rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Chyba při načítání oznámení.' });
-  }
+  res.json(await dotazy.oznameni(req.uzivatel.id));
 };
 
 // Počet nepřečtených notifikací (pro červenou tečku u zvonečku)
 exports.getPocetNeprectenych = async (req, res) => {
-  try {
-    const result = await db.query(
-      'SELECT COUNT(*) AS pocet FROM oznameni WHERE uzivatel_id = $1 AND precteno = false',
-      [req.uzivatel.id]
-    );
-    res.json({ pocet: parseInt(result.rows[0].pocet, 10) });
-  } catch (err) {
-    res.status(500).json({ error: 'Chyba při zjišťování počtu nepřečtených oznámení.' });
-  }
+  const result = await db.query(
+    'SELECT COUNT(*) AS pocet FROM oznameni WHERE uzivatel_id = $1 AND precteno = false',
+    [req.uzivatel.id]
+  );
+  res.json({ pocet: parseInt(result.rows[0].pocet, 10) });
 };
 
 // Označení jedné notifikace jako přečtené
 exports.oznacitJakoPrectene = async (req, res) => {
-  const { id } = req.params;
-
-  try {
-    await db.query(
-      'UPDATE oznameni SET precteno = true WHERE id = $1 AND uzivatel_id = $2',
-      [id, req.uzivatel.id]
-    );
-    res.json({ message: 'Oznámení bylo označeno jako přečtené.' });
-  } catch (err) {
-    res.status(500).json({ error: 'Chyba při aktualizaci oznámení.' });
-  }
+  const id = ciselneId(req.params.id, 'Oznámení');
+  await db.query(
+    'UPDATE oznameni SET precteno = true WHERE id = $1 AND uzivatel_id = $2',
+    [id, req.uzivatel.id]
+  );
+  res.json({ message: 'Oznámení bylo označeno jako přečtené.' });
 };
 
 // Označení všech notifikací jako přečtené
 exports.oznacitVseJakoPrectene = async (req, res) => {
-  try {
-    await db.query(
-      'UPDATE oznameni SET precteno = true WHERE uzivatel_id = $1',
-      [req.uzivatel.id]
-    );
-    res.json({ message: 'Všechna oznámení byla označena jako přečtená.' });
-  } catch (err) {
-    res.status(500).json({ error: 'Chyba při aktualizaci oznámení.' });
-  }
+  await db.query(
+    'UPDATE oznameni SET precteno = true WHERE uzivatel_id = $1',
+    [req.uzivatel.id]
+  );
+  res.json({ message: 'Všechna oznámení byla označena jako přečtená.' });
 };
 
 // Smazání oznámení
 exports.smazatOznameni = async (req, res) => {
-  const { id } = req.params;
+  const id = ciselneId(req.params.id, 'Oznámení');
+  await db.query(
+    'DELETE FROM oznameni WHERE id = $1 AND uzivatel_id = $2',
+    [id, req.uzivatel.id]
+  );
+  res.json({ message: 'Oznámení bylo smazáno.' });
+};
 
-  try {
-    await db.query(
-      'DELETE FROM oznameni WHERE id = $1 AND uzivatel_id = $2',
-      [id, req.uzivatel.id]
-    );
-    res.json({ message: 'Oznámení bylo smazáno.' });
-  } catch (err) {
-    res.status(500).json({ error: 'Chyba při mazání oznámení.' });
-  }
+// Smazání všech oznámení
+exports.smazatVse = async (req, res) => {
+  await db.query('DELETE FROM oznameni WHERE uzivatel_id = $1', [req.uzivatel.id]);
+  res.json({ message: 'Všechna oznámení byla smazána.' });
 };

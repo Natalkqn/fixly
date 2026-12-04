@@ -1,5 +1,5 @@
 /* Jméno a pozdrav podle denní doby */
-(function () {
+Fixly.ready(function () {
   document.getElementById("userName").textContent = Fixly.data.user.name;
 
   var hour = new Date().getHours();
@@ -7,11 +7,11 @@
     hour < 11 ? "Dobré ráno," :
     hour < 18 ? "Dobrý den," :
     "Dobrý večer,";
-})();
+});
 
 /* Oznámení od správce + jeho zavření (pamatuje si, které oznámení už uživatel zavřel,
    takže nové oznámení se zase ukáže) */
-(function () {
+Fixly.ready(function () {
   var banner = document.getElementById("noticeBanner");
   var closeBtn = document.getElementById("noticeCloseBtn");
   var notice = Fixly.data.announcement();
@@ -34,10 +34,10 @@
       try { localStorage.setItem("fixlyNoticeClosed", notice.id); } catch (e) {}
     }, 250);
   });
-})();
+});
 
 /* Nedávno opraveno – poslední 3 vyřešená hlášení ve škole */
-(function () {
+Fixly.ready(function () {
   var data = Fixly.data;
   var esc = Fixly.esc;
   var done = data.reports()
@@ -56,7 +56,7 @@
         '</a>';
       }).join("")
     : '<p class="news-empty">Zatím tu nic není.</p>';
-})();
+});
 
 /* Přepínač světlého a tmavého režimu (měsíček ↔ sluníčko) */
 (function () {
@@ -81,7 +81,7 @@
 })();
 
 /* Čísla se při načtení rozpočítají od 0 stejným tempem – vyšší číslo trvá déle */
-(function () {
+Fixly.ready(function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* Skutečná čísla z dat */
@@ -131,4 +131,4 @@
     }
     requestAnimationFrame(step);
   }, startDelay);
-})();
+});

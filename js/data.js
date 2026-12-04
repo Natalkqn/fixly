@@ -1,10 +1,12 @@
 /* =========================================================
-   Fixly – ukázková data (zatím místo databáze)
+   Fixly – datová vrstva + ukázková data
    Všechny stránky čerpají odsud, takže si vždy odpovídají:
    seznam, detail, čísla na hlavní stránce i oznámení.
 
-   Až bude hotový backend, nahradíš funkce níže voláním API.
-   Role uživatele ("uzivatel" / "spravce") pak přijde ze serveru po přihlášení.
+   Dva režimy:
+   - ukázkový (stránka otevřená ze souboru): data níže, změny se ukládají v prohlížeči
+   - s backendem (Fixly.config.apiUrl): js/server.js přepíše funkce níže tak,
+     aby data četly ze serveru a změny posílaly na server. Stránky se nemění.
 
    Ukázková data mají data (datumy) počítaná od dneška, takže
    „Dnes", „Včera" apod. vždy sedí s historií i statistikami.
@@ -17,7 +19,7 @@
 
   var STATUS = { nove: "Nové", reseni: "V řešení", vyreseno: "Vyřešené", zamitnuto: "Zamítnuté", slouceno: "Sloučené" };
   var PRIORITY = { nizka: "Nízká", stredni: "Střední", vysoka: "Vysoká" };
-  var ROLE = { uzivatel: "Student / Uživatel", spravce: "Správce / Školník" };
+  var ROLE = { uzivatel: "Student / Uživatel", spravce: "Správce" };
   var EXTERNAL = "Externí firma";
 
   /* ---------- Pomocné funkce pro datumy ---------- */
@@ -71,8 +73,17 @@
 
   /* ---------- Místnosti a kategorie (spravuje správce) ---------- */
   var BASE_ROOMS = [
-    "Učebna 114", "Učebna 204", "Učebna 302", "Kabinet IT", "Chodba 2. patro",
-    "Chlapecké WC (1. patro)", "Dívčí WC (2. patro)", "Tělocvična", "Jídelna", "Knihovna"
+    "125", "126", "1A-P", "1B-P", "1C-P", "1D-P", "1E-P", "204V",
+    "205V", "207V", "208V", "209V", "217", "218", "254", "2A-P",
+    "2B-P", "2C", "2D", "2E-P", "304V", "305V", "306V", "309V",
+    "310V", "358", "364", "3A-P", "3B-P", "3C", "3D-P", "3E-P",
+    "404V", "405V", "409V", "4A-P", "4B-P", "4C-P", "4D-P", "ATE",
+    "aula", "FF-P", "INFO", "P128", "P129", "P149", "P208", "P209",
+    "P344", "P8/9", "TV1", "TV2", "TV3", "TV-P", "TV-S", "VOŠ1",
+    "VOŠ2", "VOŠ3", "vestibul", "koridor", "recepce", "sekretariát", "WC hlavní přízemí", "WC hlavní 1.patro",
+    "WC hlavní 2. patro", "WC zaměstnanci", "WC věž 1.patro", "WC věž 2.patro", "WC TV", "WC školka", "kabinet hlavní přízemí", "kabinet věž 1.patro",
+    "kabinet věž 2.patro", "kabinet hlavní 1.patro", "kabinet hlavní 2.patro", "kabinet TV", "kabinet školka", "jídelna", "WC VOŠ", "šatny školka",
+    "šatny hlavní", "šatny VOŠ"
   ];
 
   var BASE_CATEGORIES = [
@@ -85,65 +96,65 @@
 
   /* ---------- Správci (komu jde hlášení přiřadit) ---------- */
   var BASE_ADMINS = [
-    { id: "a1", name: "Petr Novák", email: "novak@skola.cz", position: "Školník / údržba" },
-    { id: "a2", name: "Jan Dvořák", email: "dvorak@skola.cz", position: "Správce IT" }
+    { id: "a1", name: "Petr Novák", email: "novak@oavm.cz", position: "Správce" },
+    { id: "a2", name: "Jan Dvořák", email: "dvorak@oavm.cz", position: "Správce" }
   ];
 
   /* ---------- Závady ----------
      supporters = kolik dalších lidí kliklo „Mám to taky" */
   var BASE_REPORTS = [
-    { id: 1, title: "Nefunkční zásuvka u zadní lavice", room: "Učebna 204", category: "Elektro a osvětlení",
+    { id: 1, title: "Nefunkční zásuvka u zadní lavice", room: "204V", category: "Elektro a osvětlení",
       status: "nove", priority: "stredni", assignedTo: null, mine: true, date: hoursAgo(3),
       description: "Zásuvka u zadní lavice nedává proud. Zkoušeli jsme dvě různá zařízení a ani jedno se nenabíjelo." },
-    { id: 2, title: "Projektor nekomunikuje s kabelem", room: "Učebna 302", category: "IT a technika",
+    { id: 2, title: "Projektor nekomunikuje s kabelem", room: "304V", category: "IT a technika",
       status: "reseni", priority: "vysoka", assignedTo: "Jan Dvořák", mine: true, date: daysAgo(1, 14, 20),
       plannedDate: dayFromNow(2), supporters: 2,
       description: "Při připojení notebooku k projektoru přes HDMI kabel naskakuje hláška „No signal“. Zkoušeli jsme i jiný kabel, ale problém přetrvává." },
-    { id: 3, title: "Rozbitá židle u počítačového stolu", room: "Učebna 114", category: "Nábytek",
+    { id: 3, title: "Rozbitá židle u počítačového stolu", room: "125", category: "Nábytek",
       status: "reseni", priority: "nizka", assignedTo: "Petr Novák", mine: true, date: daysAgo(2, 9, 0),
       plannedDate: dayFromNow(-1),
       description: "Židle se při sezení naklání na stranu a opěradlo je uvolněné." },
-    { id: 4, title: "Zaseknutá roleta na okně", room: "Učebna 302", category: "Nábytek",
+    { id: 4, title: "Zaseknutá roleta na okně", room: "304V", category: "Nábytek",
       status: "vyreseno", priority: "nizka", assignedTo: "Petr Novák", mine: true, date: daysAgo(3, 11, 30),
       resolvedAt: daysAgo(1, 15, 30),
       description: "Roleta u prostředního okna se nedá vytáhnout nahoru." },
-    { id: 5, title: "Vypadává Wi-Fi připojení", room: "Chodba 2. patro", category: "IT a technika",
+    { id: 5, title: "Vypadává Wi-Fi připojení", room: "koridor", category: "IT a technika",
       status: "nove", priority: "vysoka", assignedTo: null, author: "Tomáš Kovář", date: daysAgo(4, 8, 40),
       supporters: 4,
       description: "Wi-Fi na chodbě se každých pár minut odpojí a znovu připojí." },
-    { id: 6, title: "Kapající vodovodní kohoutek", room: "Chlapecké WC (1. patro)", category: "Voda a sanita",
+    { id: 6, title: "Kapající vodovodní kohoutek", room: "WC hlavní 1.patro", category: "Voda a sanita",
       status: "reseni", priority: "stredni", assignedTo: "Petr Novák", author: "Eva Malá", date: daysAgo(5, 13, 10),
       plannedDate: dayFromNow(1), supporters: 1,
       description: "Kohoutek u prostředního umyvadla neustále kape, i když je zavřený." },
-    { id: 7, title: "Výměna prasklé zářivky", room: "Kabinet IT", category: "Elektro a osvětlení",
+    { id: 7, title: "Výměna prasklé zářivky", room: "INFO", category: "Elektro a osvětlení",
       status: "vyreseno", priority: "stredni", assignedTo: "Petr Novák", author: "Mgr. Jana Horáková",
       date: daysAgo(10, 7, 55), resolvedAt: daysAgo(9, 12, 0), confirmed: true,
       description: "Zářivka nad pracovním stolem je prasklá a bliká." },
-    { id: 8, title: "Uvolněná klika u okna", room: "Tělocvična", category: "Nábytek",
+    { id: 8, title: "Uvolněná klika u okna", room: "TV1", category: "Nábytek",
       status: "vyreseno", priority: "nizka", assignedTo: "Petr Novák", author: "Ondřej Bílý",
       date: daysAgo(17, 15, 20), resolvedAt: daysAgo(15, 10, 0), confirmed: true,
       description: "Kliku u okna u žebřin je potřeba dotáhnout, volně se protáčí." },
-    { id: 9, title: "Nefunkční počítač č. 12", room: "Učebna 302", category: "IT a technika",
+    { id: 9, title: "Nefunkční počítač č. 12", room: "304V", category: "IT a technika",
       status: "vyreseno", priority: "stredni", assignedTo: "Jan Dvořák", author: "Adam Krejčí",
       date: daysAgo(21, 10, 5), resolvedAt: daysAgo(20, 9, 0), confirmed: true,
       description: "Počítač se po zapnutí hned vypne." },
-    { id: 10, title: "Ucpané umyvadlo", room: "Dívčí WC (2. patro)", category: "Voda a sanita",
+    { id: 10, title: "Ucpané umyvadlo", room: "WC hlavní 2. patro", category: "Voda a sanita",
       status: "vyreseno", priority: "vysoka", assignedTo: "Petr Novák", author: "Klára Veselá",
       date: daysAgo(24, 11, 40), resolvedAt: daysAgo(24, 14, 0), confirmed: true,
       description: "Voda z umyvadla vůbec neodtéká." },
-    { id: 11, title: "Nesvítí světlo nad tabulí", room: "Učebna 204", category: "Elektro a osvětlení",
+    { id: 11, title: "Nesvítí světlo nad tabulí", room: "204V", category: "Elektro a osvětlení",
       status: "vyreseno", priority: "stredni", assignedTo: "Petr Novák", author: "Mgr. Pavel Šťastný",
       date: daysAgo(28, 8, 15), resolvedAt: daysAgo(26, 13, 0), confirmed: true,
       description: "Světlo nad tabulí nejde rozsvítit, ostatní fungují." },
-    { id: 12, title: "Rozbitý reproduktor", room: "Učebna 302", category: "IT a technika",
+    { id: 12, title: "Rozbitý reproduktor", room: "304V", category: "IT a technika",
       status: "zamitnuto", priority: "nizka", assignedTo: "Jan Dvořák", author: "Filip Dušek",
       date: daysAgo(30, 12, 0),
       description: "Z reproduktoru u tabule nejde zvuk." },
-    { id: 13, title: "Chybí klíč od skříňky", room: "Knihovna", category: "Ostatní",
+    { id: 13, title: "Chybí klíč od skříňky", room: "sekretariát", category: "Ostatní",
       status: "vyreseno", priority: "nizka", assignedTo: "Petr Novák", author: "Tereza Marková",
       date: daysAgo(35, 9, 30), resolvedAt: daysAgo(33, 11, 0), confirmed: true,
       description: "Ke skříňce s učebnicemi se ztratil klíč." },
-    { id: 14, title: "Studený radiátor", room: "Jídelna", category: "Ostatní",
+    { id: 14, title: "Studený radiátor", room: "jídelna", category: "Ostatní",
       status: "vyreseno", priority: "vysoka", assignedTo: EXTERNAL, author: "Lukáš Procházka",
       date: daysAgo(40, 7, 45), resolvedAt: daysAgo(37, 15, 0), confirmed: true,
       description: "Radiátor u okna vůbec nehřeje." }
@@ -201,7 +212,7 @@
   /* ---------- Oznámení pro správce (ukázková) ---------- */
   var ADMIN_NOTIFICATIONS = [
     { id: 101, type: "new", reportId: 1, unread: true, date: hoursAgo(3),
-      text: 'Nové hlášení <strong>Nefunkční zásuvka u zadní lavice</strong> · Učebna 204' },
+      text: 'Nové hlášení <strong>Nefunkční zásuvka u zadní lavice</strong> · 204V' },
     { id: 102, type: "comment", reportId: 2, unread: true, date: hoursAgo(2),
       text: 'Nový komentář u hlášení <strong>Projektor nekomunikuje s kabelem</strong>: <em>„Jedná se o ten hlavní kabel u učitelského stolu.“</em>' },
     { id: 103, type: "role", link: "uzivatelNastaveni.html#zadosti", unread: true, date: hoursAgo(20),
@@ -209,16 +220,16 @@
     { id: 104, type: "metoo", reportId: 5, unread: false, date: daysAgo(1, 9, 10),
       text: 'Stejný problém jako <strong>Vypadává Wi-Fi připojení</strong> hlásí už 5 lidí.' },
     { id: 105, type: "new", reportId: 5, unread: false, date: daysAgo(4, 8, 40),
-      text: 'Nové hlášení <strong>Vypadává Wi-Fi připojení</strong> · Chodba 2. patro' }
+      text: 'Nové hlášení <strong>Vypadává Wi-Fi připojení</strong> · koridor' }
   ];
 
   /* ---------- Žádosti o roli správce (ukázkové) ----------
      self = žádost přihlášeného uživatele */
   var BASE_ROLE_REQUESTS = [
-    { id: 1, name: "Martin Svoboda", email: "svoboda@skola.cz", position: "Správce IT",
+    { id: 1, name: "Martin Svoboda", email: "svoboda@oavm.cz", position: "Správce",
       reason: "Od ledna přebírám správu počítačových učeben v budově B.",
       date: hoursAgo(20), status: "pending" },
-    { id: 2, name: "Lucie Černá", email: "cerna@skola.cz", position: "Vedení školy",
+    { id: 2, name: "Lucie Černá", email: "cerna@oavm.cz", position: "Správce",
       reason: "Jsem zástupkyně ředitele, chci mít přehled o opravách.",
       date: daysAgo(2, 9, 30), status: "pending" }
   ];
@@ -640,6 +651,7 @@
         open: all.filter(isOpen).length,
         resolved30: resolved.filter(function (r) { return new Date(r.resolvedAt) >= monthAgo; }).length,
         avgHours: avgHours,
+        resolvedTotal: resolved.length,   /* 0 = průměr a míra potvrzení zatím nejdou spočítat */
         overdue: all.filter(function (r) { return self.isOverdue(r); }).length,
         confirmedRate: resolved.length ? resolved.filter(function (r) { return r.confirmed; }).length / resolved.length : 0,
         byCategory: groupBy("category"),
@@ -651,7 +663,11 @@
     /* ---------- Komentáře ---------- */
     comments: function (reportId) {
       var saved = read("fixlyComments", {})[reportId] || [];
-      return (BASE_COMMENTS[reportId] || []).concat(saved);
+      var r = this.byId(reportId);
+      /* Komentáře nahlašovatele podepíšeme jeho jménem (vidí je i správce) */
+      return (BASE_COMMENTS[reportId] || []).concat(saved).map(function (c) {
+        return c.mine && r ? Object.assign({}, c, { author: r.author }) : c;
+      });
     },
 
     /* silent = neposílat oznámení (posílá ho už volající funkce) */
@@ -705,6 +721,30 @@
 
     saveCategories: function (list) {
       return write("fixlyCategories", list);
+    },
+
+    addRoom: function (name) {
+      var rooms = this.rooms();
+      rooms.push(name);
+      rooms.sort(function (a, b) { return a.localeCompare(b, "cs", { numeric: true }); });
+      return this.saveRooms(rooms);
+    },
+
+    removeRoom: function (name) {
+      return this.saveRooms(this.rooms().filter(function (r) { return r !== name; }));
+    },
+
+    /* „Ostatní" necháme vždy na konci */
+    addCategory: function (name, hint) {
+      var cats = this.categoryList();
+      var otherIdx = cats.findIndex(function (c) { return c.name.toLowerCase() === "ostatní"; });
+      var item = { name: name, hint: hint || "" };
+      if (otherIdx === -1) cats.push(item); else cats.splice(otherIdx, 0, item);
+      return this.saveCategories(cats);
+    },
+
+    removeCategory: function (name) {
+      return this.saveCategories(this.categoryList().filter(function (c) { return c.name !== name; }));
     },
 
     /* Názvy kategorií pro filtry (z nastavení i z existujících hlášení) */
@@ -806,6 +846,11 @@
       return write("fixlyUser", stored);
     },
 
+    /* Změna hesla – v ukázkovém režimu se heslo nikde neukládá */
+    changePassword: function () {
+      return true;
+    },
+
     logout: function () {
       this.saveUser({ loggedIn: false });
       try { sessionStorage.removeItem("fixlyNavIdx"); } catch (e) {}
@@ -894,6 +939,7 @@
   /* Fixly.data.user vždy vrací aktuální údaje (výchozí + uložené změny) */
   Object.defineProperty(Fixly.data, "user", {
     enumerable: true,
+    configurable: true,   /* js/server.js ho přepíše na údaje ze serveru */
     get: function () {
       var u = Object.assign({}, DEFAULT_USER, read("fixlyUser", {}));
       if (!ROLE[u.role]) u.role = "uzivatel";
@@ -901,20 +947,28 @@
     }
   });
 
-  /* Sada stránek podle role (viz Fixly.pagesByRole v js/core.js) */
-  Fixly.pages = Fixly.pagesByRole[Fixly.data.user.role] || Fixly.pagesByRole.uzivatel;
-
   /* Hlídá, aby stránku otevřel jen ten, komu patří; jinak ho pošle na jeho úvodní stránku.
-     POZOR: tohle je jen pohodlí pro uživatele – skutečnou kontrolu oprávnění musí dělat backend. */
+     POZOR: tohle je jen pohodlí pro uživatele – skutečnou kontrolu oprávnění dělá backend. */
   Fixly.requireRole = function (role) {
     var actual = Fixly.data.user.role;
     if (actual !== role) {
       window.location.replace((Fixly.pagesByRole[actual] || Fixly.pagesByRole.uzivatel).home);
+      return false;
     }
+    return true;
   };
 
-  /* Stránka jen pro jednu roli to má napsané v <html data-role="...">,
+  /* Sada stránek podle role a kontrola role stránky.
+     Stránka jen pro jednu roli to má napsané v <html data-role="...">,
      např. <html lang="cs" data-role="spravce">. */
-  var pageRole = document.documentElement.getAttribute("data-role");
-  if (pageRole) Fixly.requireRole(pageRole);
+  Fixly.start = function () {
+    Fixly.pages = Fixly.pagesByRole[Fixly.data.user.role] || Fixly.pagesByRole.uzivatel;
+    var pageRole = document.documentElement.getAttribute("data-role");
+    if (pageRole && !Fixly.requireRole(pageRole)) return;   /* stránka se přesměruje, nic nevykreslovat */
+    Fixly.setReady();
+  };
+
+  /* Ukázkový režim: data jsou hned k dispozici.
+     S backendem stránku spustí js/server.js, až dorazí data ze serveru. */
+  if (!Fixly.config.apiUrl) Fixly.start();
 })();

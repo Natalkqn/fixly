@@ -3,6 +3,57 @@
 const pass = document.getElementById("password");
 /* „confirmInput", ne „confirm" – jinak by se přepsala funkce window.confirm() */
 const confirmInput = document.getElementById("confirmPassword");
+const saveBtn = document.getElementById("save");
+const status = document.getElementById("status");
+
+/* KÓD Z ODKAZU V E-MAILU (…/noveHeslo.html?kod=…)
+   Z adresního řádku se hned smaže (ať nezůstane v historii prohlížeče),
+   pro případ obnovení stránky si ho pamatujeme v sessionStorage. */
+
+const params = new URLSearchParams(location.search);
+const kod = params.get("kod") || sessionStorage.getItem("fixlyResetKod") || "";
+
+if (params.has("kod")) {
+  sessionStorage.setItem("fixlyResetKod", kod);
+  history.replaceState(null, "", location.pathname);
+}
+
+/* STAVOVÁ ZPRÁVA */
+
+function setStatus(message, isError) {
+  status.classList.toggle("error-status", !!isError);
+  status.textContent = message;
+}
+
+/* NEPLATNÝ ODKAZ – formulář se zamkne */
+
+function lockForm(message) {
+  pass.disabled = true;
+  confirmInput.disabled = true;
+  saveBtn.disabled = true;
+  setStatus(message, true);
+}
+
+/* S backendem: hned po otevření ověří, jestli odkaz ještě platí */
+
+if (Fixly.config.apiUrl) {
+  if (!kod) {
+    lockForm("Tahle stránka funguje jen z odkazu v e-mailu. Požádejte o obnovení hesla na přihlašovací obrazovce.");
+  } else {
+    Fixly.api("/auth/obnova-hesla/overit", { method: "POST", body: { kod: kod } })
+      .then(function (res) {
+        setStatus("Nové heslo pro účet " + res.email + ".");
+      })
+      .catch(function (err) {
+        if (err.status === 0) {
+          setStatus("Server neodpovídá. Zkuste stránku za chvíli obnovit.", true);
+        } else {
+          sessionStorage.removeItem("fixlyResetKod");
+          lockForm(err.message);
+        }
+      });
+  }
+}
 
 /* ZOBRAZENÍ CHYBY */
 
@@ -54,87 +105,107 @@ document
 
   });
 
+/* HOTOVO – ZPĚT NA PŘIHLÁŠENÍ */
+
+function done(message) {
+  document.getElementById("logoDot").classList.add("success");
+  setStatus(message);
+  setTimeout(function () {
+    location.href = "prihlasovaciObrazovka.html";
+  }, 2500);
+}
+
 /* KONTROLA A ULOŽENÍ NOVÉHO HESLA */
 
-document
-  .getElementById("save")
-  .addEventListener("click", function () {
+saveBtn.addEventListener("click", function () {
 
-    let valid = true;
+  let valid = true;
 
-    /* SMAZÁNÍ PŘEDCHOZÍCH CHYB */
+  /* SMAZÁNÍ PŘEDCHOZÍCH CHYB */
 
-    for (const input of [pass, confirmInput]) {
-      input.closest(".field").classList.remove("invalid");
-    }
+  for (const input of [pass, confirmInput]) {
+    input.closest(".field").classList.remove("invalid");
+  }
 
-    /* KONTROLA NOVÉHO HESLA */
+  /* KONTROLA NOVÉHO HESLA */
 
-    if (!pass.value) {
-      showError(pass, "Zadejte nové heslo.");
-      valid = false;
+  if (!pass.value) {
+    showError(pass, "Zadejte nové heslo.");
+    valid = false;
 
-    } else if (pass.value.length < 8) {
-      showError(
-        pass,
-        "Heslo musí mít alespoň 8 znaků."
-      );
+  } else if (pass.value.length < 8) {
+    showError(
+      pass,
+      "Heslo musí mít alespoň 8 znaků."
+    );
 
-      valid = false;
+    valid = false;
 
-    } else if (!/[0-9]/.test(pass.value)) {
-      showError(
-        pass,
-        "Heslo musí obsahovat alespoň jedno číslo."
-      );
+  } else if (!/[0-9]/.test(pass.value)) {
+    showError(
+      pass,
+      "Heslo musí obsahovat alespoň jedno číslo."
+    );
 
-      valid = false;
-    }
+    valid = false;
+  }
 
-    /* KONTROLA POTVRZENÍ HESLA */
+  /* KONTROLA POTVRZENÍ HESLA */
 
-    if (!confirmInput.value) {
-      showError(
-        confirmInput,
-        "Potvrďte prosím heslo."
-      );
+  if (!confirmInput.value) {
+    showError(
+      confirmInput,
+      "Potvrďte prosím heslo."
+    );
 
-      valid = false;
+    valid = false;
 
-    } else if (pass.value !== confirmInput.value) {
-      showError(
-        confirmInput,
-        "Hesla se neshodují."
-      );
+  } else if (pass.value !== confirmInput.value) {
+    showError(
+      confirmInput,
+      "Hesla se neshodují."
+    );
 
-      valid = false;
-    }
+    valid = false;
+  }
 
-    /* PŘI CHYBĚ NEPOKRAČOVAT */
+  /* PŘI CHYBĚ NEPOKRAČOVAT */
 
-    if (!valid) {
-      return;
-    }
+  if (!valid) {
+    return;
+  }
 
-    /* ZELENÁ FAJFKA V LOGU */
+  /* Ukázkový režim (bez backendu) – heslo se nikam neukládá */
+  if (!Fixly.config.apiUrl) {
+    document.getElementById("logoDot").classList.add("success");
+    setStatus("Hesla se shodují. Ukázkový režim: heslo se neukládá.");
+    return;
+  }
 
-    document
-      .getElementById("logoDot")
-      .classList.add("success");
+  /* S backendem: uloží nové heslo */
+  saveBtn.disabled = true;
+  setStatus("Ukládám…");
 
-    /* INFORMAČNÍ ZPRÁVA */
-
-    document.getElementById("status").textContent =
-      "Hesla se shodují. Uložení nového hesla vyžaduje backend a platný odkaz.";
-
-  });
+  Fixly.api("/auth/obnova-hesla", { method: "POST", body: { kod: kod, heslo: pass.value } })
+    .then(function (res) {
+      sessionStorage.removeItem("fixlyResetKod");
+      Fixly.token.clear();   /* staré přihlášení na tomto zařízení už neplatí */
+      pass.disabled = true;
+      confirmInput.disabled = true;
+      done(res.message);
+    })
+    .catch(function (err) {
+      saveBtn.disabled = false;
+      setStatus(err.status === 0 ? "Server neodpovídá. Zkuste to prosím za chvíli." : err.message, true);
+    });
+});
 
 /* ENTER V POLÍČKU ULOŽÍ HESLO (stránka nemá <form>) */
 
 for (const input of [pass, confirmInput]) {
   input.addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
-      document.getElementById("save").click();
+      saveBtn.click();
     }
   });
 }

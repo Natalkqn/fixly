@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var params = new URLSearchParams(window.location.search);
@@ -107,13 +107,14 @@
   }
 
   function apply(patch, message) {
-    var updated = data.updateReport(report.id, patch);
-    if (!updated) return;
-    report = updated;
-    renderCard();
-    renderState();
-    renderHistory();
-    if (message) Fixly.toast(message);
+    Fixly.after(data.updateReport(report.id, patch), function (updated) {
+      if (!updated) return;
+      report = updated;
+      renderCard();
+      renderState();
+      renderHistory();
+      if (message) Fixly.toast(message);
+    }, renderState);   /* nepovedlo se → přepínače zpět na skutečný stav */
   }
 
   statusBtns.forEach(function (b) {
@@ -178,10 +179,11 @@
     if (!opt) return;
     var targetId = Number(opt.getAttribute("data-id"));
     if (!confirm("Sloučit hlášení #" + report.id + " do hlášení #" + targetId + "?")) return;
-    data.merge(report.id, targetId);
-    mergeSheet.close();
-    Fixly.toast("Hlášení sloučeno");
-    setTimeout(function () { window.location.href = Fixly.pages.detail + "?id=" + targetId; }, 800);
+    Fixly.after(data.merge(report.id, targetId), function () {
+      mergeSheet.close();
+      Fixly.toast("Hlášení sloučeno");
+      setTimeout(function () { window.location.href = Fixly.pages.detail + "?id=" + targetId; }, 800);
+    });
   });
 
   /* ---------- Interní poznámky ---------- */
@@ -197,15 +199,19 @@
     }).join("") : '<p class="notes-empty">Zatím žádné poznámky. Sem si můžete psát věci, které nahlašovatel nemá vidět.</p>';
   }
 
-  document.getElementById("noteForm").addEventListener("submit", function (e) {
+  var noteForm = document.getElementById("noteForm");
+  noteForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = noteInput.value.trim();
     if (!text) { noteInput.focus(); return; }
-    data.addNote(report.id, text);
-    noteInput.value = "";
-    fitNote();
-    renderNotes();
-    Fixly.toast("Poznámka uložena", "ti-lock");
+    var btn = noteForm.querySelector('[type="submit"]');
+    btn.disabled = true;   /* ať se poznámka neuloží dvakrát */
+    Fixly.after(data.addNote(report.id, text), function () {
+      noteInput.value = "";
+      fitNote();
+      renderNotes();
+      Fixly.toast("Poznámka uložena", "ti-lock");
+    }).then(function () { btn.disabled = false; });
   });
 
   /* ---------- Komentáře – správce vidí jméno nahlašovatele ---------- */
@@ -220,7 +226,7 @@
     }
 
     listEl.innerHTML = comments.map(function (c) {
-      var author = c.byAdmin ? "Školník" : report.author;
+      var author = c.author || (c.byAdmin ? "Školník" : report.author);
       return '<div class="comment-bubble' + (c.byAdmin ? " admin" : "") + '">' +
         '<div class="comment-header">' +
           '<span class="comment-author">' + esc(author) + '</span>' +
@@ -248,11 +254,14 @@
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
 
-    data.addComment(report.id, text);
-    input.value = "";
-    fitComment();
-    renderComments();
-    Fixly.toast("Komentář odeslán");
+    var btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;   /* ať se komentář neodešle dvakrát */
+    Fixly.after(data.addComment(report.id, text), function () {
+      input.value = "";
+      fitComment();
+      renderComments();
+      Fixly.toast("Komentář odeslán");
+    }).then(function () { btn.disabled = false; });
   });
 
   renderCard();
@@ -260,4 +269,4 @@
   renderNotes();
   renderComments();
   renderHistory();
-})();
+});

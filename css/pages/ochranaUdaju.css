@@ -1,0 +1,60 @@
+/* Stránka Ochrana osobních údajů */
+.pg-privacy .page {
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.pg-privacy .header-row h1 {
+  font-size: 22px;
+}
+
+.lead {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 4px 0 18px;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(65, 54, 40, 0.06);
+  margin-bottom: 14px;
+  transition: background-color 0.3s ease;
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.card h2 .ti {
+  font-size: 20px;
+  color: var(--primary);
+}
+
+.card p,
+.card li {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.card ul {
+  padding-left: 18px;
+}
+
+.card li + li {
+  margin-top: 6px;
+}
+
+.card a {
+  color: var(--primary);
+}
+
+@media (min-width: 900px) {
+  .pg-privacy .page { max-width: 720px; }
+}

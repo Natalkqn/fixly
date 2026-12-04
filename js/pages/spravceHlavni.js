@@ -1,5 +1,5 @@
 /* Jméno a pozdrav podle denní doby */
-(function () {
+Fixly.ready(function () {
   document.getElementById("userName").textContent = Fixly.data.user.name;
 
   var hour = new Date().getHours();
@@ -7,7 +7,7 @@
     hour < 11 ? "Dobré ráno," :
     hour < 18 ? "Dobrý den," :
     "Dobrý večer,";
-})();
+});
 
 /* Přepínač světlého a tmavého režimu (měsíček ↔ sluníčko) */
 (function () {
@@ -32,7 +32,7 @@
 })();
 
 /* Ke zpracování: nová a znovu otevřená hlášení, urgentní nahoře, max. 4 */
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var rank = { vysoka: 0, stredni: 1, nizka: 2 };
@@ -70,10 +70,10 @@
       '<i class="ti ti-chevron-right queue-arrow" aria-hidden="true"></i>' +
     '</a>';
   }).join("");
-})();
+});
 
 /* Oznámení pro školu – náhled a úprava */
-(function () {
+Fixly.ready(function () {
   var data = Fixly.data;
   var esc = Fixly.esc;
   var box = document.getElementById("announceBox");
@@ -129,25 +129,27 @@
     textField.classList.toggle("invalid", !text);
     if (!title || !text) return;
 
-    data.saveAnnouncement(title, text);
-    sheet.close();
-    render();
-    Fixly.toast("Oznámení zveřejněno");
+    Fixly.after(data.saveAnnouncement(title, text), function () {
+      sheet.close();
+      render();
+      Fixly.toast("Oznámení zveřejněno");
+    });
   });
 
   removeBtn.addEventListener("click", function () {
     if (!confirm("Opravdu odstranit oznámení? Uživatelům zmizí z hlavní stránky.")) return;
-    data.removeAnnouncement();
-    sheet.close();
-    render();
-    Fixly.toast("Oznámení odstraněno", "ti-trash");
+    Fixly.after(data.removeAnnouncement(), function () {
+      sheet.close();
+      render();
+      Fixly.toast("Oznámení odstraněno", "ti-trash");
+    });
   });
 
   render();
-})();
+});
 
 /* Čísla se při načtení rozpočítají od 0 stejným tempem */
-(function () {
+Fixly.ready(function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var s = Fixly.data.adminStats();
@@ -192,4 +194,4 @@
     }
     requestAnimationFrame(step);
   }, 200);
-})();
+});

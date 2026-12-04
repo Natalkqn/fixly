@@ -2,7 +2,7 @@
    Fixly – stránka Oznámení (sdílí ji uživatel i správce)
    Oznámení se berou podle role z Fixly.data.notifications().
    ========================================================= */
-(function () {
+Fixly.ready(function () {
   "use strict";
 
   var data = Fixly.data;
@@ -92,4 +92,4 @@
   });
 
   render();
-})();
+});

@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var OTHER = "__jine__";
@@ -129,9 +129,11 @@
     var btn = e.target.closest(".btn-metoo");
     if (!btn) return;
     var id = Number(btn.getAttribute("data-id"));
-    data.addMeToo(id);
-    Fixly.toast("Přidáno – budeme vás informovat o opravě");
-    setTimeout(function () { window.location.href = Fixly.pages.detail + "?id=" + id; }, 900);
+    btn.disabled = true;
+    Fixly.after(data.addMeToo(id), function () {
+      Fixly.toast("Přidáno – budeme vás informovat o opravě");
+      setTimeout(function () { window.location.href = Fixly.pages.detail + "?id=" + id; }, 900);
+    }, function () { btn.disabled = false; });
   });
 
   /* ---------- Předvyplnění při úpravě ---------- */
@@ -188,18 +190,20 @@
       photo: photo
     };
 
-    var ok = editing ? data.editOwnReport(editing.id, values) : data.addReport(values);
+    var result = editing ? data.editOwnReport(editing.id, values) : data.addReport(values);
 
-    if (!ok) {
-      submitBtn.disabled = false;
-      Fixly.toast("Nepodařilo se uložit. Zkuste fotku odebrat a odeslat znovu.", "ti-alert-triangle");
-      return;
-    }
+    Fixly.after(result, function (ok) {
+      if (!ok) {
+        submitBtn.disabled = false;
+        Fixly.toast("Nepodařilo se uložit. Zkuste fotku odebrat a odeslat znovu.", "ti-alert-triangle");
+        return;
+      }
 
-    document.getElementById("successOverlay").classList.add("active");
+      document.getElementById("successOverlay").classList.add("active");
 
-    setTimeout(function () {
-      window.location.href = editing ? Fixly.pages.detail + "?id=" + editing.id : Fixly.pages.list;
-    }, 1500);
+      setTimeout(function () {
+        window.location.href = editing ? Fixly.pages.detail + "?id=" + editing.id : Fixly.pages.list;
+      }, 1500);
+    }, function () { submitBtn.disabled = false; });
   });
-})();
+});

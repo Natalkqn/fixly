@@ -2,7 +2,6 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
-  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
   <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +15,7 @@
   <!-- Sdílený skript (téma + navigace) a data -->
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
+  <script src="../js/server.js"></script>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@
       <div class="form-group" id="roomGroup">
         <label for="room">Kde se závada nachází? *</label>
         <select id="room" class="field-control"></select>
-        <input type="text" id="otherRoom" class="field-control other-room" placeholder="Napište místo, např. Šatna u tělocvičny" maxlength="60" hidden>
+        <input type="text" id="otherRoom" class="field-control other-room" placeholder="Napište místo, např. Šatna u tělocvičny" maxlength="50" hidden>
         <div class="error-msg"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>
       </div>
 

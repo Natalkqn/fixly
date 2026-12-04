@@ -4,6 +4,13 @@
    Téma nastaví js/core.js podle volby uživatele / telefonu.
    ========================================================= */
 
+/* Plynulý přechod mezi stránkami – stejně jako v aplikaci (main.css).
+   Musí ho mít i tyhle stránky, jinak prohlížeč přechod při odhlášení
+   zruší a v konzoli nechá chybu „Transition was aborted“. */
+@view-transition {
+  navigation: auto;
+}
+
 html[data-theme="dark"] { color-scheme: dark; }
 
 html[data-theme="dark"] body,
@@ -29,9 +36,15 @@ html[data-theme="dark"] .logo .x-mark { color: #D64545; }
 
 html[data-theme="dark"] .address { color: #f1ebe0; }
 
+html[data-theme="dark"] .privacy-note { color: #b9b4ab; }
+
 html[data-theme="dark"] p,
 html[data-theme="dark"] .status {
   color: #a9b4bc;
+}
+
+html[data-theme="dark"] .status.error-status {
+  color: #ff7b7b;
 }
 
 /* Skleněná karta */

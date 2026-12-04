@@ -2,7 +2,6 @@
 <html lang="cs" data-role="spravce">
 <head>
   <meta charset="UTF-8">
-  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
   <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +15,7 @@
   <!-- Sdílený skript (téma + navigace) a data -->
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
+  <script src="../js/server.js"></script>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
 
     <form class="add-form" id="roomForm" novalidate>
       <div class="add-row">
-        <input type="text" id="roomInput" class="field-control" maxlength="60" placeholder="Nová místnost" aria-label="Název nové místnosti">
+        <input type="text" id="roomInput" class="field-control" maxlength="50" placeholder="Nová místnost" aria-label="Název nové místnosti">
         <button type="submit" class="btn-add"><i class="ti ti-plus" aria-hidden="true"></i>Přidat</button>
       </div>
     </form>

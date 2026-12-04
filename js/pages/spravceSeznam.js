@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var rank = { vysoka: 0, stredni: 1, nizka: 2 };
@@ -93,7 +93,7 @@
       if (r.reopened) tags.push('<span class="tag reopened"><i class="ti ti-refresh" aria-hidden="true"></i>Znovu otevřeno</span>');
       if (data.isOverdue(r)) tags.push('<span class="tag overdue"><i class="ti ti-alarm" aria-hidden="true"></i>Po termínu</span>');
       else if (r.plannedDate && data.isOpen(r)) tags.push('<span class="tag planned"><i class="ti ti-calendar-event" aria-hidden="true"></i>' + esc(data.formatDay(r.plannedDate)) + '</span>');
-      if (r.photo) tags.push('<span class="tag metoo"><i class="ti ti-photo" aria-hidden="true"></i>Fotka</span>');
+      if (r.photo || r.hasPhoto) tags.push('<span class="tag metoo"><i class="ti ti-photo" aria-hidden="true"></i>Fotka</span>');
 
       return '<a href="' + Fixly.pages.detail + '?id=' + r.id + '" class="report-item status-' + r.status + '">' +
         '<div class="report-header">' +
@@ -158,4 +158,4 @@
 
   renderCats();
   render();
-})();
+});

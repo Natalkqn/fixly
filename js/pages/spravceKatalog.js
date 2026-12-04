@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var reports = data.reports();
@@ -34,10 +34,10 @@
     if (rooms.length <= 1) { Fixly.toast("Musí zůstat alespoň jedna místnost", "ti-alert-triangle"); return; }
     var name = rooms[Number(btn.getAttribute("data-index"))];
     if (!confirm("Smazat místnost „" + name + "“?")) return;
-    rooms.splice(Number(btn.getAttribute("data-index")), 1);
-    data.saveRooms(rooms);
-    renderRooms();
-    Fixly.toast("Místnost smazána", "ti-trash");
+    Fixly.after(data.removeRoom(name), function () {
+      renderRooms();
+      Fixly.toast("Místnost smazána", "ti-trash");
+    });
   });
 
   document.getElementById("roomForm").addEventListener("submit", function (e) {
@@ -49,12 +49,11 @@
       Fixly.toast("Tato místnost už v seznamu je", "ti-alert-triangle");
       return;
     }
-    rooms.push(name);
-    rooms.sort(function (a, b) { return a.localeCompare(b, "cs", { numeric: true }); });
-    data.saveRooms(rooms);
-    roomInput.value = "";
-    renderRooms();
-    Fixly.toast("Místnost přidána");
+    Fixly.after(data.addRoom(name), function () {
+      roomInput.value = "";
+      renderRooms();
+      Fixly.toast("Místnost přidána");
+    });
   });
 
   /* ---------- Kategorie ---------- */
@@ -84,10 +83,10 @@
     if (cats.length <= 1) { Fixly.toast("Musí zůstat alespoň jedna kategorie", "ti-alert-triangle"); return; }
     var cat = cats[Number(btn.getAttribute("data-index"))];
     if (!confirm("Smazat kategorii „" + cat.name + "“?")) return;
-    cats.splice(Number(btn.getAttribute("data-index")), 1);
-    data.saveCategories(cats);
-    renderCats();
-    Fixly.toast("Kategorie smazána", "ti-trash");
+    Fixly.after(data.removeCategory(cat.name), function () {
+      renderCats();
+      Fixly.toast("Kategorie smazána", "ti-trash");
+    });
   });
 
   document.getElementById("catForm").addEventListener("submit", function (e) {
@@ -99,17 +98,14 @@
       Fixly.toast("Tato kategorie už v seznamu je", "ti-alert-triangle");
       return;
     }
-    /* „Ostatní" necháme vždy na konci */
-    var otherIdx = cats.findIndex(function (c) { return same(c.name, "Ostatní"); });
-    var item = { name: name, hint: catHint.value.trim() };
-    if (otherIdx === -1) cats.push(item); else cats.splice(otherIdx, 0, item);
-    data.saveCategories(cats);
-    catInput.value = "";
-    catHint.value = "";
-    renderCats();
-    Fixly.toast("Kategorie přidána");
+    Fixly.after(data.addCategory(name, catHint.value.trim()), function () {
+      catInput.value = "";
+      catHint.value = "";
+      renderCats();
+      Fixly.toast("Kategorie přidána");
+    });
   });
 
   renderRooms();
   renderCats();
-})();
+});

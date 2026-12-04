@@ -2,7 +2,6 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
-  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../img/icons/icon-192.png">
   <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,6 +14,7 @@
 
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
+  <script src="../js/server.js"></script>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@
         </div>
         <div class="form-group">
           <label for="emailInput">E-mail</label>
-          <input type="email" id="emailInput" class="input-control" autocomplete="email" placeholder="napriklad@skola.cz" maxlength="254">
+          <input type="email" id="emailInput" class="input-control" autocomplete="email" placeholder="novak12345@oavm.cz" maxlength="150">
           <div class="form-error"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>
         </div>
         <div class="form-group">
@@ -177,6 +177,21 @@
       </div>
     </div>
 
+    <!-- Informace pro všechny -->
+    <div class="settings-group">
+    <div class="section-label">Informace</div>
+    <a class="card link-card" href="ochranaUdaju.html">
+      <div class="setting-info">
+        <i class="ti ti-lock" aria-hidden="true"></i>
+        <div>
+          <div class="setting-title">Ochrana osobních údajů</div>
+          <div class="setting-sub">Jaké údaje aplikace ukládá a kdo je vidí</div>
+        </div>
+      </div>
+      <i class="ti ti-chevron-right" aria-hidden="true"></i>
+    </a>
+    </div>
+
     <!-- Účet -->
     <a href="prihlasovaciObrazovka.html" class="btn-logout" id="logoutBtn">
       <i class="ti ti-logout" aria-hidden="true"></i> Odhlásit se
@@ -202,17 +217,6 @@
       </p>
 
       <form id="roleForm" novalidate>
-        <div class="field">
-          <label class="field-label" for="rolePosition">Jaká je vaše pozice?</label>
-          <select id="rolePosition" class="field-control">
-            <option>Školník / údržba</option>
-            <option>Správce IT</option>
-            <option>Vedení školy</option>
-            <option>Učitel</option>
-            <option>Jiné</option>
-          </select>
-        </div>
-
         <div class="field" id="roleReasonField">
           <label class="field-label" for="roleReason">Proč potřebujete přístup?</label>
           <textarea id="roleReason" class="field-control" maxlength="300"

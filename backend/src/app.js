@@ -3,30 +3,28 @@ const cors = require('cors');
 const helmet = require('helmet');
 require('dotenv').config();
 
+if (!process.env.JWT_SECRET) {
+  console.error('Chybí JWT_SECRET v souboru .env (viz .env.example).');
+  process.exit(1);
+}
+
 const db = require('./db');
 const authRoutes = require('./routes/authRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const { jePovolenyWeb, ApiChyba } = require('./utils/pomocne');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const reportRoutes = require('./routes/reportRoutes');
-
-const notificationRoutes = require('./routes/notificationRoutes');
-
-
-const allowedOrigins = [
-  'http://localhost:3000',
-  'http://localhost:5500',
-  'http://127.0.0.1:5500',
-  'https://getfixly.site',
-  'https://www.getfixly.site'
-];
-
 app.use(helmet());
 
+/* Odkud smí web volat API – seznam je v utils/pomocne.js (POVOLENE_WEBY),
+   další adresy jdou přidat v .env (CORS_ORIGINS) */
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    if (!origin || jePovolenyWeb(origin)) {
       callback(null, true);
     } else {
       callback(new Error('CORS blokován pro tuto doménu: ' + origin));
@@ -35,23 +33,49 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(express.json());
-
+// Větší limit kvůli fotkám závad (posílají se jako text)
+app.use(express.json({ limit: '8mb' }));
 
 
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api', adminRoutes);
 
 app.get('/api/ping', async (req, res) => {
-  try {
-    const result = await db.query('SELECT NOW()');
-    res.json({ message: 'Backend i Neon fungují!', dbTime: result.rows[0].now });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  const result = await db.query('SELECT NOW()');
+  res.json({ message: 'Backend i Neon fungují!', dbTime: result.rows[0].now });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server běží na portu ${PORT}`);
+// Neznámá adresa
+app.use((req, res) => {
+  res.status(404).json({ error: 'Tato adresa API neexistuje.' });
 });
+
+/* Chyby z controllerů – na jednom místě.
+   ApiChyba má vlastní kód a text pro uživatele, ostatní chyby
+   se zapíšou do konzole a uživatel dostane obecnou hlášku. */
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Posíláte příliš velká data (nejspíš fotku).' });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Neplatná data.' });
+  }
+  if (err instanceof ApiChyba || (err.status && err.status < 500)) {
+    return res.status(err.status).json({ error: err.message });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Chyba serveru. Zkuste to prosím znovu.' });
+});
+
+/* Server se spustí jen při `npm start` / `npm run dev`
+   (testy si app načtou bez spuštění) */
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server běží na portu ${PORT}`);
+  });
+}
+
+module.exports = app;

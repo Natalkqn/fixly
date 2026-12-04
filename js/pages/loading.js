@@ -11,7 +11,9 @@ const xMark = document.getElementById("xMark");
 let nextPage = "pages/uvodniObrazovka.html";
 try {
   const user = JSON.parse(localStorage.getItem("fixlyUser") || "{}");
-  if (user.loggedIn) nextPage = user.role === "spravce" ? "pages/spravceHlavni.html" : "pages/uzivatelHlavni.html";
+  /* S backendem musí mít uživatel i platný token (jinak ho pošle na úvod) */
+  const hasSession = !Fixly.config.apiUrl || !!Fixly.token.get();
+  if (user.loggedIn && hasSession) nextPage = user.role === "spravce" ? "pages/spravceHlavni.html" : "pages/uzivatelHlavni.html";
 } catch (e) {}
 const LOADING_DURATION = 6500;
 const SUCCESS_DISPLAY_TIME = 1500;

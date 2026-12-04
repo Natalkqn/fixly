@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var s = data.statistics();
@@ -10,15 +10,18 @@
   document.getElementById("subtitle").textContent = "Celkem " + s.total + " hlášení ve škole";
 
   /* ---------- Hlavní čísla ---------- */
+  /* Dokud není nic vyřešené, průměr ani míra potvrzení nedávají smysl → pomlčka */
   var avg = s.avgHours;
-  document.getElementById("kpiAvg").innerHTML = avg < 48
-    ? Math.round(avg) + "<small>hod.</small>"
-    : (avg / 24).toFixed(1).replace(".", ",") + "<small>dne</small>";
+  document.getElementById("kpiAvg").innerHTML = !s.resolvedTotal ? "–"
+    : avg < 48
+      ? Math.round(avg) + "<small>hod.</small>"
+      : (avg / 24).toFixed(1).replace(".", ",") + "<small>dne</small>";
 
   document.getElementById("kpiOpen").textContent = s.open;
   document.getElementById("kpiResolved").textContent = s.resolved30;
   document.getElementById("kpiOverdue").textContent = s.overdue;
-  document.getElementById("kpiConfirmed").innerHTML = Math.round(s.confirmedRate * 100) + "<small>%</small>";
+  document.getElementById("kpiConfirmed").innerHTML = !s.resolvedTotal ? "–"
+    : Math.round(s.confirmedRate * 100) + "<small>%</small>";
   if (s.overdue > 0) document.getElementById("kpiOverdueCard").classList.add("alert");
 
   /* ---------- Bublina s podrobnostmi ---------- */
@@ -65,10 +68,12 @@
   stack.innerHTML = STATES.filter(function (st) { return s.byStatus[st[0]] > 0; }).map(function (st) {
     var n = s.byStatus[st[0]];
     var pct = Math.round(n / counted * 100);
-    return '<button type="button" class="stack-seg s-' + st[0] + '" style="flex:' + n + '" ' +
+    return '<button type="button" class="stack-seg s-' + st[0] + '" data-n="' + n + '" ' +
       'aria-label="' + st[1] + ': ' + n + '" ' +
       'data-tip="<strong>' + st[1] + '</strong>' + n + ' ' + plural(n, "hlášení", "hlášení", "hlášení") + ' · ' + pct + ' %"></button>';
   }).join("");
+  /* Šířka dílku podle počtu hlášení */
+  stack.querySelectorAll(".stack-seg").forEach(function (seg) { seg.style.flex = seg.getAttribute("data-n"); });
   stack.setAttribute("aria-label", STATES.map(function (st) { return st[1] + " " + s.byStatus[st[0]]; }).join(", "));
 
   document.getElementById("statusLegend").innerHTML = STATES.map(function (st) {
@@ -93,7 +98,7 @@
         'aria-label="' + esc(r.name) + ': ' + r.count + ' hlášení, z toho ' + r.open + ' otevřených">' +
         '<span class="bar-name">' + esc(r.name) + '</span>' +
         '<span class="bar-val">' + r.count + (r.open ? ' <span>(' + r.open + ')</span>' : "") + '</span>' +
-        '<div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:0" data-w="' + w + '"></div></div>' +
+        '<div class="bar-track" aria-hidden="true"><div class="bar-fill" data-w="' + w + '"></div></div>' +
       '</li>';
     }).join("");
 
@@ -107,4 +112,4 @@
 
   renderBars("catBars", s.byCategory);
   renderBars("roomBars", s.byRoom);
-})();
+});

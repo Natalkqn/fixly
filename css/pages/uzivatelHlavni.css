@@ -306,3 +306,6 @@ h2 {
   font-size: 14px;
   color: var(--muted);
 }
+
+/* Dokud nedorazí text oznámení (načítání ze serveru), bublina se neukazuje */
+.notice-banner:has(.notice-title:empty) { display: none; }

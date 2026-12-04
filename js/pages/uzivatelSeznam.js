@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
 
@@ -130,4 +130,4 @@
   });
 
   render();
-})();
+});

@@ -1,4 +1,4 @@
-(function () {
+Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
   var params = new URLSearchParams(window.location.search);
@@ -137,23 +137,33 @@
     var btn = e.target.closest("[data-confirm]");
     if (!btn) return;
     if (btn.getAttribute("data-confirm") === "yes") {
-      report = data.confirmRepair(report.id, true);
-      renderAll();
-      Fixly.toast("Děkujeme za potvrzení!");
+      btn.disabled = true;
+      Fixly.after(data.confirmRepair(report.id, true), function (updated) {
+        if (!updated) return;
+        report = updated;
+        renderAll();
+        Fixly.toast("Děkujeme za potvrzení!");
+      }, function () { btn.disabled = false; });
     } else {
       reopenSheet.open();
     }
   });
 
-  document.getElementById("reopenForm").addEventListener("submit", function (e) {
+  var reopenForm = document.getElementById("reopenForm");
+  reopenForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var textInput = document.getElementById("reopenText");
     var text = textInput.value.trim();
-    report = data.confirmRepair(report.id, false, text);
-    textInput.value = "";
-    reopenSheet.close();
-    renderAll();
-    Fixly.toast("Hlášení bylo znovu otevřeno", "ti-refresh");
+    var btn = reopenForm.querySelector('[type="submit"]');
+    btn.disabled = true;
+    Fixly.after(data.confirmRepair(report.id, false, text), function (updated) {
+      if (!updated) return;
+      report = updated;
+      textInput.value = "";
+      reopenSheet.close();
+      renderAll();
+      Fixly.toast("Hlášení bylo znovu otevřeno", "ti-refresh");
+    }).then(function () { btn.disabled = false; });
   });
 
   /* ---------- Akce: upravit / stáhnout / mám to taky ---------- */
@@ -163,7 +173,7 @@
     if (report.mine && report.status === "nove") {
       box.innerHTML = '<div class="btn-row">' +
         '<button type="button" class="btn-outline danger" data-action="withdraw"><i class="ti ti-trash" aria-hidden="true"></i>Stáhnout</button>' +
-        '<a class="btn-outline" style="text-decoration:none" href="' + Fixly.pages.report + '?edit=' + report.id + '"><i class="ti ti-pencil" aria-hidden="true"></i>Upravit</a>' +
+        '<a class="btn-outline" href="' + Fixly.pages.report + '?edit=' + report.id + '"><i class="ti ti-pencil" aria-hidden="true"></i>Upravit</a>' +
       '</div>';
     } else if (!report.mine && data.isOpen(report)) {
       box.innerHTML = report.meToo
@@ -183,18 +193,20 @@
 
     if (action === "withdraw") {
       if (!confirm("Opravdu stáhnout toto hlášení? Tuto akci nelze vrátit.")) return;
-      data.withdrawReport(report.id);
-      Fixly.toast("Hlášení bylo staženo", "ti-trash");
-      setTimeout(function () { window.location.href = Fixly.pages.list; }, 900);
-    } else if (action === "metoo") {
-      data.addMeToo(report.id);
-      report = data.byId(report.id);
-      renderAll();
-      Fixly.toast("Přidáno – budeme vás informovat o opravě");
-    } else if (action === "unmetoo") {
-      data.removeMeToo(report.id);
-      report = data.byId(report.id);
-      renderAll();
+      btn.disabled = true;
+      Fixly.after(data.withdrawReport(report.id), function (ok) {
+        if (!ok) { btn.disabled = false; return; }
+        Fixly.toast("Hlášení bylo staženo", "ti-trash");
+        setTimeout(function () { window.location.href = Fixly.pages.list; }, 900);
+      }, function () { btn.disabled = false; });
+    } else if (action === "metoo" || action === "unmetoo") {
+      btn.disabled = true;
+      var result = action === "metoo" ? data.addMeToo(report.id) : data.removeMeToo(report.id);
+      Fixly.after(result, function () {
+        report = data.byId(report.id);
+        renderAll();
+        if (action === "metoo") Fixly.toast("Přidáno – budeme vás informovat o opravě");
+      }, function () { btn.disabled = false; });
     }
   });
 
@@ -210,7 +222,7 @@
     }
 
     listEl.innerHTML = comments.map(function (c) {
-      var author = c.byAdmin ? "Školník" : (c.mine ? "Vy" : c.author);
+      var author = c.mine ? "Vy" : (c.author || "Školník");
       return '<div class="comment-bubble' + (c.mine ? " mine" : "") + '">' +
         '<div class="comment-header">' +
           '<span class="comment-author">' + esc(author) + '</span>' +
@@ -230,11 +242,14 @@
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
 
-    data.addComment(report.id, text);
-    input.value = "";
-    fit();
-    renderComments();
-    Fixly.toast("Komentář odeslán");
+    var btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;   /* ať se komentář neodešle dvakrát */
+    Fixly.after(data.addComment(report.id, text), function () {
+      input.value = "";
+      fit();
+      renderComments();
+      Fixly.toast("Komentář odeslán");
+    }).then(function () { btn.disabled = false; });
   });
 
   function renderAll() {
@@ -248,4 +263,4 @@
   }
 
   renderAll();
-})();
+});
