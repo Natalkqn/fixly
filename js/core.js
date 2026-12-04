@@ -49,7 +49,7 @@
        localStorage.removeItem("fixlyApi")        → zpět automaticky
      Tlačítko „Ukázková data" (když backend neběží) přepne jen do zavření karty. */
   function apiUrl() {
-    var PRODUCTION_API = null;   /* např. "https://api.getfixly.site/api" */
+    var PRODUCTION_API = "https://api.getfixly.site/api";   /* backend na Vercelu */
     var forced = null;
     try { forced = sessionStorage.getItem("fixlyApi") || localStorage.getItem("fixlyApi"); } catch (e) {}
     if (forced === "demo") return null;
