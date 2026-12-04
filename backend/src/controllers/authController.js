@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
 const { ApiChyba, EMAIL_REGEX, SKOLNI_DOMENA, jeSkolniEmail, jePovolenyWeb, text, fotka } = require('../utils/pomocne');
-const { poslatObnovuHesla } = require('../utils/email');
+const { poslatObnovuHesla, poslatUvitani } = require('../utils/email');
 
 const SKOLNI_EMAIL_CHYBA = 'Použijte prosím školní e-mail končící na @' + SKOLNI_DOMENA + '.';
 
@@ -70,6 +70,13 @@ exports.register = async (req, res) => {
     [jmeno, email, hesloHash]
   );
   const u = novyUzivatel.rows[0];
+
+  // Uvítací e-mail – když se nepovede odeslat, registrace kvůli tomu neselže
+  try {
+    await poslatUvitani(u.email, u.jmeno, adresaWebu(req.body.web));
+  } catch (err) {
+    console.error('Uvítací e-mail se nepodařilo odeslat:', err.message);
+  }
 
   res.status(201).json({
     message: 'Registrace proběhla úspěšně.',

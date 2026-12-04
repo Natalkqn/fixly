@@ -118,7 +118,7 @@ registerBtn.addEventListener("click", function () {
     registerBtn.disabled = true;
     Fixly.api("/auth/register", {
       method: "POST",
-      body: { jmeno: fullname.value.trim(), email: email.value.trim().toLowerCase(), heslo: password.value }
+      body: { jmeno: fullname.value.trim(), email: email.value.trim().toLowerCase(), heslo: password.value, web: Fixly.root }
     }).then(function (res) {
       Fixly.saveSession(res.token, res.user);
       finish();

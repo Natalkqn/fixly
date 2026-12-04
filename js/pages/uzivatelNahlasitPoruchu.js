@@ -32,8 +32,12 @@ Fixly.ready(function () {
     rooms.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join("") +
     '<option value="' + OTHER + '">Jiné místo…</option>';
 
+  /* „Ostatní" je ve výběru vždy, a to na konci */
+  var categories = data.categoryList().filter(function (c) { return c.name.toLowerCase() !== "ostatní"; });
+  categories.push({ name: "Ostatní", hint: "" });
+
   categorySelect.innerHTML = '<option value="" disabled selected>Vyberte kategorii…</option>' +
-    data.categoryList().map(function (c) {
+    categories.map(function (c) {
       return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.hint ? " (" + esc(c.hint) + ")" : "") + '</option>';
     }).join("");
 

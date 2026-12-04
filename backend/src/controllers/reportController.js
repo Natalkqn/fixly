@@ -33,16 +33,23 @@ async function urcitMistnost(body) {
     : { mistnost_id: null, mistnost_vlastni: nazev };
 }
 
-/* Kategorie podle ID nebo názvu – musí existovat */
+/* Kategorie podle ID nebo názvu – musí existovat.
+   Výjimka: „Ostatní" je ve formuláři vždy, takže když v databázi chybí, založí se. */
 async function urcitKategorii(body) {
+  const nazev = body.kategorie_id ? '' : text(body.kategorie, 50, 'Kategorie');
   const r = body.kategorie_id
     ? await db.query('SELECT id FROM kategorie WHERE id = $1', [Number(body.kategorie_id)])
     : await db.query(
         'SELECT id FROM kategorie WHERE lower(nazev) = lower($1) ORDER BY aktivni DESC, id LIMIT 1',
-        [text(body.kategorie, 50, 'Kategorie')]
+        [nazev]
       );
-  if (r.rows.length === 0) throw new ApiChyba(400, 'Vyberte prosím kategorii.');
-  return r.rows[0].id;
+  if (r.rows.length > 0) return r.rows[0].id;
+
+  if (nazev.toLowerCase() === 'ostatní') {
+    const nova = await db.query("INSERT INTO kategorie (nazev) VALUES ('Ostatní') RETURNING id");
+    return nova.rows[0].id;
+  }
+  throw new ApiChyba(400, 'Vyberte prosím kategorii.');
 }
 
 /* Kontrola formuláře hlášení (nové i úprava) */
@@ -187,8 +194,8 @@ exports.updateHlaseni = async (req, res) => {
 // Nahlašovatel hlášení stáhne (jen dokud je „Nové")
 exports.withdrawHlaseni = async (req, res) => {
   const h = await najitHlaseni(req.params.id, req.uzivatel.id);
-  if (!h.je_moje) throw new ApiChyba(403, 'Stáhnout můžete jen své hlášení.');
-  if (h.stav !== 'nove') throw new ApiChyba(400, 'Hlášení už se řeší, nejde ho stáhnout.');
+  if (!h.je_moje) throw new ApiChyba(403, 'Zrušit můžete jen svou poruchu.');
+  if (h.stav !== 'nove') throw new ApiChyba(400, 'Porucha už se řeší, nejde ji zrušit.');
 
   await db.query('UPDATE hlaseni SET stazeno = TRUE, aktualizovano_at = NOW() WHERE id = $1', [h.id]);
   await db.query('UPDATE oznameni SET hlaseni_id = NULL WHERE hlaseni_id = $1', [h.id]);

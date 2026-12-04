@@ -172,7 +172,7 @@ Fixly.ready(function () {
 
     if (report.mine && report.status === "nove") {
       box.innerHTML = '<div class="btn-row">' +
-        '<button type="button" class="btn-outline danger" data-action="withdraw"><i class="ti ti-trash" aria-hidden="true"></i>Stáhnout</button>' +
+        '<button type="button" class="btn-outline danger" data-action="withdraw"><i class="ti ti-x" aria-hidden="true"></i>Zrušit poruchu</button>' +
         '<a class="btn-outline" href="' + Fixly.pages.report + '?edit=' + report.id + '"><i class="ti ti-pencil" aria-hidden="true"></i>Upravit</a>' +
       '</div>';
     } else if (!report.mine && data.isOpen(report)) {
@@ -192,11 +192,11 @@ Fixly.ready(function () {
     var action = btn.getAttribute("data-action");
 
     if (action === "withdraw") {
-      if (!confirm("Opravdu stáhnout toto hlášení? Tuto akci nelze vrátit.")) return;
+      if (!confirm("Opravdu zrušit tuto poruchu? Tuto akci nelze vrátit.")) return;
       btn.disabled = true;
       Fixly.after(data.withdrawReport(report.id), function (ok) {
         if (!ok) { btn.disabled = false; return; }
-        Fixly.toast("Hlášení bylo staženo", "ti-trash");
+        Fixly.toast("Porucha byla zrušena", "ti-x");
         setTimeout(function () { window.location.href = Fixly.pages.list; }, 900);
       }, function () { btn.disabled = false; });
     } else if (action === "metoo" || action === "unmetoo") {
