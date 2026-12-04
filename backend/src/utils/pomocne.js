@@ -75,6 +75,14 @@ function fotka(hodnota, maxBajtu) {
   return hodnota;
 }
 
+/* Víc fotek najednou (pole data URL), nejvýš maxPocet */
+function fotky(hodnota, maxBajtu, maxPocet) {
+  if (hodnota == null) return [];
+  if (!Array.isArray(hodnota)) throw new ApiChyba(400, 'Neplatné fotky.');
+  if (hodnota.length > maxPocet) throw new ApiChyba(400, 'Přiložit jde nejvýše ' + maxPocet + ' fotek.');
+  return hodnota.map((f) => fotka(f, maxBajtu)).filter(Boolean);
+}
+
 const EMAIL_REGEX = /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
 /* Registrovat se jde jen školním e-mailem. Doménu jde změnit v .env (SKOLNI_DOMENA),
@@ -106,5 +114,5 @@ function jePovolenyWeb(origin) {
 module.exports = {
   jePovolenyWeb,
   ROLE_SPRAVCU, STAVY, PRIORITY, EMAIL_REGEX, SKOLNI_DOMENA, jeSkolniEmail,
-  jeSpravce, ApiChyba, esc, zkratit, formatDen, lidi, ciselneId, text, fotka
+  jeSpravce, ApiChyba, esc, zkratit, formatDen, lidi, ciselneId, text, fotka, fotky
 };

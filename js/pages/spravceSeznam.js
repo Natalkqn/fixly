@@ -158,4 +158,5 @@ Fixly.ready(function () {
 
   renderCats();
   render();
+  Fixly.onRefresh(function () { renderCats(); render(); });   /* nové hlášení se objeví samo */
 });

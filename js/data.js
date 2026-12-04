@@ -357,6 +357,7 @@
           resolvedAt: null, photo: null, mine: false
         }, r, edits[r.id] || {});
         if (!out.author) out.author = out.mine ? userName : "Neznámý uživatel";
+        if (!out.photos) out.photos = out.photo ? [out.photo] : [];
         out.meToo = meToo.indexOf(out.id) !== -1;
         return out;
       }).filter(function (r) { return !r.withdrawn; });
@@ -384,7 +385,8 @@
         room: form.room,
         category: form.category,
         description: form.description || "",
-        photo: form.photo || null,
+        photos: form.photos || [],
+        photo: (form.photos || [])[0] || null,
         status: "nove",
         priority: "stredni",
         assignedTo: null,
@@ -406,7 +408,8 @@
       if (!r || !r.mine || r.status !== "nove") return false;
       var ok = saveEdit(id, {
         title: form.title, room: form.room, category: form.category,
-        description: form.description || "", photo: form.photo || null
+        description: form.description || "",
+        photos: form.photos || [], photo: (form.photos || [])[0] || null
       });
       if (ok) addHistory(id, ["Nahlašovatel upravil hlášení"]);
       return ok;

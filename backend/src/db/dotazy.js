@@ -30,13 +30,15 @@ async function seznamHlaseni(uzivatelId) {
   return r.rows;
 }
 
-/* Jedno hlášení (nebo null). sFotkou = přidá i fotku. */
+/* Jedno hlášení (nebo null). sFotkou = přidá i fotky (foto = první, fotky = všechny). */
 async function jednoHlaseni(id, uzivatelId, sFotkou) {
   const r = await db.query(HLASENI_SELECT + ' AND h.id = $2', [uzivatelId, id]);
   const hlaseni = r.rows[0] || null;
   if (hlaseni && sFotkou) {
-    const f = await db.query('SELECT foto FROM hlaseni WHERE id = $1', [id]);
-    hlaseni.foto = f.rows[0].foto;
+    const f = await db.query('SELECT foto, fotky FROM hlaseni WHERE id = $1', [id]);
+    const { foto, fotky } = f.rows[0];
+    hlaseni.fotky = fotky && fotky.length ? fotky : (foto ? [foto] : []);
+    hlaseni.foto = hlaseni.fotky[0] || null;
   }
   return hlaseni;
 }

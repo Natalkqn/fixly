@@ -40,6 +40,8 @@ Fixly.ready(function () {
 Fixly.ready(function () {
   var data = Fixly.data;
   var esc = Fixly.esc;
+
+  function renderNews() {
   var done = data.reports()
     .filter(function (r) { return r.status === "vyreseno" && r.resolvedAt; })
     .sort(function (a, b) { return new Date(b.resolvedAt) - new Date(a.resolvedAt); })
@@ -56,6 +58,17 @@ Fixly.ready(function () {
         '</a>';
       }).join("")
     : '<p class="news-empty">Zatím tu nic není.</p>';
+  }
+
+  renderNews();
+
+  /* Živé aktualizace – opravené závady a čísla se změní samy */
+  Fixly.onRefresh(function () {
+    renderNews();
+    var stats = data.stats();
+    document.getElementById("statTotal").textContent = String(stats.total);
+    document.getElementById("statActive").textContent = String(stats.active);
+  });
 });
 
 /* Přepínač světlého a tmavého režimu (měsíček ↔ sluníčko) */

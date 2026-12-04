@@ -67,18 +67,14 @@
       <div class="form-group" id="photoGroup">
         <label for="photo">Fotografie závady (nepovinné)</label>
 
-        <div class="file-upload-box" id="uploadBox">
-          <input type="file" id="photo" accept="image/*">
-          <i class="ti ti-camera file-upload-icon" aria-hidden="true"></i>
-          <p class="file-upload-text">Vyfotit nebo přiložit fotku</p>
-          <p class="file-upload-subtext">JPG nebo PNG, fotku před odesláním zmenšíme</p>
-        </div>
+        <!-- Náhledy přiložených fotek (vykreslí js) -->
+        <div class="photo-grid" id="photoGrid"></div>
 
-        <div class="photo-preview" id="photoPreview">
-          <img alt="Náhled přiložené fotky" id="photoImg">
-          <button type="button" class="photo-remove" id="photoRemove">
-            <i class="ti ti-trash" aria-hidden="true"></i> Odebrat
-          </button>
+        <div class="file-upload-box" id="uploadBox">
+          <input type="file" id="photo" accept="image/*" multiple>
+          <i class="ti ti-camera file-upload-icon" aria-hidden="true"></i>
+          <p class="file-upload-text" id="uploadText">Vyfotit nebo přiložit fotky</p>
+          <p class="file-upload-subtext" id="uploadSubtext">JPG nebo PNG, nejvýš 5 fotek – před odesláním je zmenšíme</p>
         </div>
 
         <div class="error-msg"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>

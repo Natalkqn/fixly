@@ -2,10 +2,22 @@ const db = require('../db');
 const dotazy = require('../db/dotazy');
 const { upozornitSpravce, upozornitZajemce, upozornit } = require('../utils/upozorneni');
 const {
-  ApiChyba, STAVY, PRIORITY, jeSpravce, esc, zkratit, formatDen, lidi, ciselneId, text, fotka
+  ApiChyba, STAVY, PRIORITY, jeSpravce, esc, zkratit, formatDen, lidi, ciselneId, text, fotka, fotky
 } = require('../utils/pomocne');
 
-const MAX_FOTKA = 3 * 1024 * 1024;     // fotka závady (web ji zmenší na ~200 kB)
+const MAX_FOTKA = 3 * 1024 * 1024;     // jedna fotka závady (web ji zmenší na ~200 kB)
+const MAX_FOTEK = 5;                   // kolik fotek jde přiložit k jednomu hlášení
+
+/* Fotky z formuláře: nově pole `fotky`, starší web posílá jednu `foto`.
+   Vrací pole, nebo null, když požadavek fotky vůbec neobsahuje (= neměnit). */
+function fotkyZFormulare(body) {
+  if ('fotky' in body) return fotky(body.fotky, MAX_FOTKA, MAX_FOTEK);
+  if ('foto' in body) {
+    const f = fotka(body.foto, MAX_FOTKA);
+    return f ? [f] : [];
+  }
+  return null;
+}
 const nazevTag = (titulek) => '<strong>' + esc(titulek) + '</strong>';
 const jeOtevrene = (h) => h.stav === 'nove' || h.stav === 'v_reseni';
 
@@ -149,13 +161,15 @@ exports.getDetail = async (req, res) => {
 // Nové hlášení
 exports.createHlaseni = async (req, res) => {
   const u = await udajeZFormulare(req.body);
-  const foto = fotka(req.body.foto, MAX_FOTKA);
+  const seznamFotek = fotkyZFormulare(req.body) || [];
 
+  // Sloupec foto = první fotka (podle něj se pozná „má fotku“), fotky = všechny
   const noveHlaseni = await db.query(
-    `INSERT INTO hlaseni (uzivatel_id, mistnost_id, mistnost_vlastni, kategorie_id, titulek, popis, foto, stav)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'nove')
+    `INSERT INTO hlaseni (uzivatel_id, mistnost_id, mistnost_vlastni, kategorie_id, titulek, popis, foto, fotky, stav)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'nove')
      RETURNING id`,
-    [req.uzivatel.id, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, u.titulek, u.popis, foto]
+    [req.uzivatel.id, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, u.titulek, u.popis,
+     seznamFotek[0] || null, seznamFotek.length ? seznamFotek : null]
   );
   const hlaseni = await dotazy.jednoHlaseni(noveHlaseni.rows[0].id, req.uzivatel.id, false);
 
@@ -177,14 +191,18 @@ exports.updateHlaseni = async (req, res) => {
   if (h.stav !== 'nove') throw new ApiChyba(400, 'Hlášení už se řeší, nejde ho upravit.');
 
   const u = await udajeZFormulare(req.body);
-  const zmenitFoto = 'foto' in req.body;
-  const foto = zmenitFoto ? fotka(req.body.foto, MAX_FOTKA) : null;
+  const seznamFotek = fotkyZFormulare(req.body);
+  const zmenitFoto = seznamFotek !== null;
+  const prvni = zmenitFoto ? seznamFotek[0] || null : null;
+  const vsechny = zmenitFoto && seznamFotek.length ? seznamFotek : null;
 
   await db.query(
     `UPDATE hlaseni SET titulek = $2, popis = $3, mistnost_id = $4, mistnost_vlastni = $5, kategorie_id = $6,
-            foto = CASE WHEN $7 THEN $8 ELSE foto END, aktualizovano_at = NOW()
+            foto = CASE WHEN $7 THEN $8 ELSE foto END,
+            fotky = CASE WHEN $7 THEN $9::text[] ELSE fotky END,
+            aktualizovano_at = NOW()
      WHERE id = $1`,
-    [h.id, u.titulek, u.popis, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, zmenitFoto, foto]
+    [h.id, u.titulek, u.popis, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, zmenitFoto, prvni, vsechny]
   );
   await dotazy.zapsatHistorii(h.id, 'Nahlašovatel upravil hlášení');
 

@@ -79,7 +79,8 @@ ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS mistnost_vlastni  TEXT;            
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS priorita          TEXT NOT NULL DEFAULT 'stredni';  -- nizka / stredni / vysoka
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS prirazeno         TEXT;                       -- jméno správce nebo „Externí firma“
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS planovano         DATE;                       -- plánovaný termín opravy
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS foto              TEXT;                       -- fotka závady jako data URL (JPEG)
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS foto              TEXT;                       -- první fotka závady jako data URL (JPEG)
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS fotky             TEXT[];                     -- všechny fotky závady (nejvýš 5)
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS vyreseno_at       TIMESTAMPTZ;
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS potvrzeno         BOOLEAN;                    -- nahlašovatel potvrdil opravu
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS znovu_otevreno    BOOLEAN NOT NULL DEFAULT FALSE;
@@ -229,6 +230,10 @@ BEGIN
   ALTER TABLE hlaseni ADD CONSTRAINT hlaseni_priorita_check
     CHECK (priorita IN ('nizka', 'stredni', 'vysoka'));
 END $$;
+
+
+-- Starší hlášení s jednou fotkou → pole fotek
+UPDATE hlaseni SET fotky = ARRAY[foto] WHERE foto IS NOT NULL AND fotky IS NULL;
 
 
 -- =========================================================

@@ -7,6 +7,9 @@ const { autentizovat, jenSpravce } = require('../middlewares/authMiddleware');
 // Všechna data pro stránku aplikace najednou
 router.get('/bootstrap', autentizovat, bootstrapController.bootstrap);
 
+// Živé aktualizace – otisk posledních změn (web se ptá každých pár sekund)
+router.get('/verze', autentizovat, bootstrapController.verze);
+
 // Správci
 router.get('/spravci', autentizovat, jenSpravce, adminController.getSpravci);
 router.delete('/spravci/:id', autentizovat, jenSpravce, adminController.odebratSpravce);

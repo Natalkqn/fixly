@@ -92,4 +92,5 @@ Fixly.ready(function () {
   });
 
   render();
+  Fixly.onRefresh(render);   /* nové oznámení se objeví samo */
 });

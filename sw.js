@@ -6,7 +6,7 @@
    Když změníš soubory aplikace, zvyš číslo verze níže,
    aby si telefony stáhly novou verzi.
    ========================================================= */
-const VERSION = "fixly-v12";
+const VERSION = "fixly-v13";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",
@@ -56,7 +56,8 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Stránky: nejdřív síť (ať je vždy aktuální), bez signálu z mezipaměti.
+/* Stránky: hned z mezipaměti (rychlé přepínání) a na pozadí se stáhne
+   aktuální verze pro příště. Co v mezipaměti není, jde ze sítě.
    Ostatní soubory (styly, skripty, písma, ikony): nejdřív mezipaměť.
    Data z backendu (/api/…) se neukládají nikdy – musí být vždy čerstvá. */
 self.addEventListener("fetch", (event) => {
@@ -65,14 +66,21 @@ self.addEventListener("fetch", (event) => {
   if (new URL(req.url).pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
+    const network = fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(VERSION).then((cache) => cache.put(req, copy));
+      }
+      return res;
+    });
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((cache) => cache.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html")))
+      caches.match(req, { ignoreSearch: true }).then((hit) => {
+        if (hit) {
+          event.waitUntil(network.catch(() => {}));
+          return hit;
+        }
+        return network.catch(() => caches.match("index.html"));
+      })
     );
     return;
   }

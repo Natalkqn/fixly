@@ -11,12 +11,12 @@ Fixly.ready(function () {
   var description = document.getElementById("description");
   var fileInput = document.getElementById("photo");
   var uploadBox = document.getElementById("uploadBox");
-  var preview = document.getElementById("photoPreview");
-  var previewImg = document.getElementById("photoImg");
+  var photoGrid = document.getElementById("photoGrid");
   var similarBox = document.getElementById("similarBox");
   var submitBtn = document.getElementById("submitBtn");
 
-  var photo = null;   /* zmenšená fotka jako data URL */
+  var MAX_PHOTOS = 5;
+  var photos = [];   /* zmenšené fotky jako data URL */
 
   /* ---------- Režim úprav: uzivatelNahlasitPoruchu.html?edit=5 ---------- */
   var editId = Number(new URLSearchParams(window.location.search).get("edit")) || null;
@@ -68,29 +68,63 @@ Fixly.ready(function () {
   otherRoom.addEventListener("input", function () { clearError("roomGroup"); });
   categorySelect.addEventListener("change", function () { clearError("categoryGroup"); showSimilar(); });
 
-  /* ---------- Fotka ---------- */
-  function showPhoto(src) {
-    photo = src;
-    previewImg.src = src || "";
-    preview.classList.toggle("show", !!src);
-    uploadBox.style.display = src ? "none" : "";
+  /* ---------- Fotky (až 5) ---------- */
+  function renderPhotos() {
+    photoGrid.innerHTML = photos.map(function (src, i) {
+      return '<div class="photo-thumb">' +
+        '<button type="button" class="photo-thumb-img" data-open="' + i + '" aria-label="Zobrazit fotku ' + (i + 1) + '">' +
+          '<img src="' + esc(src) + '" alt="">' +
+        '</button>' +
+        '<button type="button" class="photo-thumb-remove" data-remove="' + i + '" aria-label="Odebrat fotku ' + (i + 1) + '">' +
+          '<i class="ti ti-x" aria-hidden="true"></i>' +
+        '</button>' +
+      '</div>';
+    }).join("");
+    photoGrid.classList.toggle("show", photos.length > 0);
+
+    var full = photos.length >= MAX_PHOTOS;
+    uploadBox.style.display = full ? "none" : "";
+    document.getElementById("uploadText").textContent = photos.length ? "Přidat další fotku" : "Vyfotit nebo přiložit fotky";
+    document.getElementById("uploadSubtext").textContent = photos.length
+      ? "Ještě můžete přidat " + (MAX_PHOTOS - photos.length) + " z " + MAX_PHOTOS
+      : "JPG nebo PNG, nejvýš " + MAX_PHOTOS + " fotek – před odesláním je zmenšíme";
   }
 
-  fileInput.addEventListener("change", function () {
-    var file = fileInput.files[0];
-    clearError("photoGroup");
-    if (!file) return;
-    Fixly.compressImage(file, 1200, function (url, err) {
-      fileInput.value = "";
-      if (!url) {
-        setError("photoGroup", err === "type" ? "Vyberte prosím obrázek (JPG nebo PNG)." : "Fotku se nepodařilo načíst, zkuste jinou.");
-        return;
-      }
-      showPhoto(url);
-    });
+  photoGrid.addEventListener("click", function (e) {
+    var remove = e.target.closest("[data-remove]");
+    if (remove) {
+      photos.splice(Number(remove.getAttribute("data-remove")), 1);
+      renderPhotos();
+      return;
+    }
+    var open = e.target.closest("[data-open]");
+    if (open) Fixly.lightbox(photos[Number(open.getAttribute("data-open"))]);
   });
 
-  document.getElementById("photoRemove").addEventListener("click", function () { showPhoto(null); });
+  fileInput.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(fileInput.files || []);
+    fileInput.value = "";
+    clearError("photoGroup");
+    if (!files.length) return;
+
+    var free = MAX_PHOTOS - photos.length;
+    if (files.length > free) {
+      setError("photoGroup", "Přiložit jde nejvýš " + MAX_PHOTOS + " fotek, přidali jsme jen prvních " + free + ".");
+      files = files.slice(0, free);
+    }
+
+    /* Zmenšujeme jednu po druhé, ať se telefon nezadýchá */
+    (function next() {
+      var file = files.shift();
+      if (!file) { renderPhotos(); return; }
+      Fixly.compressImage(file, 1200, function (url, err) {
+        if (url) photos.push(url);
+        else setError("photoGroup", err === "type" ? "Vyberte prosím obrázek (JPG nebo PNG)." : "Některou fotku se nepodařilo načíst, zkuste jinou.");
+        renderPhotos();
+        next();
+      });
+    })();
+  });
 
   /* ---------- „Mám to taky" – nabídne podobná otevřená hlášení ---------- */
   var simTimer = null;
@@ -160,8 +194,9 @@ Fixly.ready(function () {
     }
     categorySelect.value = editing.category;
     description.value = editing.description || "";
-    showPhoto(editing.photo || null);
+    photos = (editing.photos || (editing.photo ? [editing.photo] : [])).slice(0, MAX_PHOTOS);
   }
+  renderPhotos();
 
   /* ---------- Odeslání ---------- */
   form.addEventListener("submit", function (e) {
@@ -191,7 +226,7 @@ Fixly.ready(function () {
       room: room,
       category: categorySelect.value,
       description: description.value.trim(),
-      photo: photo
+      photos: photos.slice()
     };
 
     var result = editing ? data.editOwnReport(editing.id, values) : data.addReport(values);
@@ -199,7 +234,7 @@ Fixly.ready(function () {
     Fixly.after(result, function (ok) {
       if (!ok) {
         submitBtn.disabled = false;
-        Fixly.toast("Nepodařilo se uložit. Zkuste fotku odebrat a odeslat znovu.", "ti-alert-triangle");
+        Fixly.toast("Nepodařilo se uložit. Zkuste některou fotku odebrat a odeslat znovu.", "ti-alert-triangle");
         return;
       }
 

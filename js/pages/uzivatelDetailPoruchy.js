@@ -39,11 +39,7 @@ Fixly.ready(function () {
     desc.textContent = report.description || "";
     desc.style.display = report.description ? "" : "none";
 
-    document.getElementById("photoBox").innerHTML = report.photo
-      ? '<button type="button" class="report-photo" id="photoBtn" aria-label="Zobrazit fotku přes celou obrazovku"><img src="' + esc(report.photo) + '" alt="Fotka závady"></button>'
-      : "";
-    var photoBtn = document.getElementById("photoBtn");
-    if (photoBtn) photoBtn.addEventListener("click", function () { Fixly.lightbox(report.photo); });
+    Fixly.renderPhotos(document.getElementById("photoBox"), report.photos || (report.photo ? [report.photo] : []));
 
     var tags = [];
     if (report.supporters) {
@@ -263,4 +259,15 @@ Fixly.ready(function () {
   }
 
   renderAll();
+
+  /* Živé aktualizace – nový komentář nebo změna stavu se ukáže bez obnovení stránky
+     (rozepsaný komentář v políčku zůstane) */
+  Fixly.onRefresh(function () {
+    var fresh = data.byId(report.id);
+    if (!fresh) { window.location.href = Fixly.pages.list; return; }   /* hlášení mezitím zmizelo */
+    var stick = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 40;
+    report = fresh;
+    renderAll();
+    if (stick) listEl.scrollTop = listEl.scrollHeight;
+  });
 });

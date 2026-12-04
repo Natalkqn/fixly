@@ -130,4 +130,5 @@ Fixly.ready(function () {
   });
 
   render();
+  Fixly.onRefresh(render);   /* změny stavů se ukážou samy */
 });

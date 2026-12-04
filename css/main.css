@@ -192,6 +192,121 @@ html[data-theme="dark"] select.field-control {
   object-fit: cover;
 }
 
+/* Preloader – kostra stránky při načítání dat ze serveru (vkládá js/core.js) */
+html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  overflow: hidden;
+  background: var(--bg);
+  transition: opacity 0.25s ease;
+}
+
+.page-loader.hide { opacity: 0; pointer-events: none; }
+
+.sk-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 0;
+}
+
+.sk-card {
+  margin-bottom: 14px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.sk-row { display: flex; align-items: center; gap: 14px; }
+.sk-card .sk-row { margin-bottom: 16px; }
+.sk-head { margin-bottom: 22px; }
+.sk-col { flex: 1; min-width: 0; }
+
+/* Šedý blok s přelévajícím se leskem */
+.sk {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--line) 0%, var(--surface-unread) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  opacity: 0.55;
+  animation: sk-shimmer 1.3s ease-in-out infinite;
+}
+
+.sk-circle { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; }
+.sk-line { height: 11px; margin-bottom: 9px; }
+.sk-line:last-child { margin-bottom: 0; }
+.sk-line.thick { height: 18px; }
+.sk-line.w30 { width: 30%; }
+.sk-line.w40 { width: 40%; }
+.sk-line.w50 { width: 50%; }
+.sk-line.w70 { width: 70%; }
+.sk-line.w80 { width: 80%; }
+.sk-line.w95 { width: 95%; }
+
+@keyframes sk-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (min-width: 1024px) {
+  .sk-page { max-width: 900px; padding-top: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+}
+
+/* Víc fotek u detailu – první velká, další jako řada náhledů pod ní */
+.report-photos-more {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.report-photos-more .report-photo {
+  margin-top: 0;
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+
+.report-photos-more .report-photo img {
+  height: 100%;
+  max-height: none;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lightbox-nav.prev { left: 12px; }
+.lightbox-nav.next { right: 12px; }
+.lightbox-nav[hidden] { display: none; }
+
+.lightbox-count {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+}
+
 .lightbox {
   position: fixed;
   inset: 0;

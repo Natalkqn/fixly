@@ -116,7 +116,61 @@
     if (isReady) return;
     isReady = true;
     readyQueue.splice(0).forEach(function (fn) { fn(); });
+    Fixly.loader.hide();
   };
+
+  /* ---------- Preloader – kostra stránky (šedé bloky a řádky) ----------
+     Ukáže se, když data ze serveru ještě nejsou (při načtení z mezipaměti
+     se vůbec nevolá). Prázdná stránka pod ní se mezitím schová, ať nebliká.
+     Schová se ve Fixly.setReady. */
+  function skeletonCard(avatar, lines) {
+    var html = '<div class="sk-card">';
+    if (avatar) {
+      html += '<div class="sk-row"><div class="sk sk-circle"></div>' +
+              '<div class="sk-col"><div class="sk sk-line w40"></div><div class="sk sk-line w70"></div></div></div>';
+    }
+    for (var i = 0; i < lines; i++) html += '<div class="sk sk-line ' + (i % 2 ? "w80" : "w95") + '"></div>';
+    return html + '</div>';
+  }
+
+  Fixly.loader = {
+    show: function () {
+      if (isReady) return;
+      root.classList.add("fixly-loading");
+      function add() {
+        if (isReady || document.getElementById("fixlyLoader")) return;
+        var el = document.createElement("div");
+        el.id = "fixlyLoader";
+        el.className = "page-loader";
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-label", "Načítání");
+        el.innerHTML =
+          '<div class="sk-page" aria-hidden="true">' +
+            '<div class="sk-row sk-head"><div class="sk sk-circle"></div>' +
+              '<div class="sk-col"><div class="sk sk-line w30"></div><div class="sk sk-line w50 thick"></div></div></div>' +
+            '<div class="sk-card"><div class="sk sk-line w95"></div><div class="sk sk-line w80"></div></div>' +
+            skeletonCard(true, 2) +
+            skeletonCard(true, 2) +
+            skeletonCard(true, 1) +
+          '</div>';
+        document.body.appendChild(el);
+      }
+      if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
+    },
+    hide: function () {
+      root.classList.remove("fixly-loading");
+      var el = document.getElementById("fixlyLoader");
+      if (!el) return;
+      el.classList.add("hide");
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+    }
+  };
+
+  /* Živé aktualizace: stránka tu zaregistruje funkci, která ji překreslí,
+     když ze serveru přijdou nová data (viz js/server.js). Stránka bez ní
+     se při změně jen tiše obnoví. */
+  Fixly.refreshHooks = [];
+  Fixly.onRefresh = function (fn) { Fixly.refreshHooks.push(fn); };
 
   /* Výsledek akce – funguje s obyčejnou hodnotou (ukázkový režim) i s Promise (backend).
      Když se akce nepovede, ukáže hlášku a done se nezavolá. */
@@ -130,6 +184,7 @@
   /* Server neodpovídá (nebo vrátil chybu) – nabídne zkusit znovu.
      Na vlastním počítači navíc nabídne přepnutí na ukázková data. */
   Fixly.serverDown = function (message) {
+    Fixly.loader.hide();
     if (document.getElementById("fixlyServerDown")) return;
     var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
@@ -292,8 +347,12 @@
     reader.readAsDataURL(file);
   };
 
-  /* ---------- Fotka přes celou obrazovku ---------- */
-  Fixly.lightbox = function (src) {
+  /* ---------- Fotka přes celou obrazovku ----------
+     Fixly.lightbox(src) – jedna fotka
+     Fixly.lightbox(seznamFotek, index) – víc fotek, listuje se šipkami / klávesami / švihnutím */
+  var lb = { list: [], index: 0 };
+
+  Fixly.lightbox = function (src, index) {
     var box = document.getElementById("fixlyLightbox");
     if (!box) {
       box = document.createElement("div");
@@ -301,15 +360,68 @@
       box.className = "lightbox";
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-label", "Fotka závady");
-      box.innerHTML = '<img alt="Fotka závady"><button type="button" class="lightbox-close" aria-label="Zavřít">' +
-                      '<i class="ti ti-x" aria-hidden="true"></i></button>';
-      box.addEventListener("click", function () { box.classList.remove("open"); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("open"); });
+      box.innerHTML = '<img alt="Fotka závady">' +
+        '<button type="button" class="lightbox-nav prev" aria-label="Předchozí fotka"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>' +
+        '<button type="button" class="lightbox-nav next" aria-label="Další fotka"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>' +
+        '<div class="lightbox-count" aria-live="polite"></div>' +
+        '<button type="button" class="lightbox-close" aria-label="Zavřít"><i class="ti ti-x" aria-hidden="true"></i></button>';
+
+      var close = function () { box.classList.remove("open"); };
+      box.addEventListener("click", close);
+      box.querySelector(".prev").addEventListener("click", function (e) { e.stopPropagation(); show(lb.index - 1); });
+      box.querySelector(".next").addEventListener("click", function (e) { e.stopPropagation(); show(lb.index + 1); });
+      box.querySelector("img").addEventListener("click", function (e) { if (lb.list.length > 1) e.stopPropagation(); });
+      document.addEventListener("keydown", function (e) {
+        if (!box.classList.contains("open")) return;
+        if (e.key === "Escape") close();
+        else if (e.key === "ArrowLeft") show(lb.index - 1);
+        else if (e.key === "ArrowRight") show(lb.index + 1);
+      });
+
+      /* Švihnutí prstem do strany */
+      var startX = null;
+      box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener("touchend", function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 50) show(lb.index + (dx < 0 ? 1 : -1));
+      });
+
       document.body.appendChild(box);
     }
-    box.querySelector("img").src = src;
+
+    function show(i) {
+      var n = lb.list.length;
+      lb.index = (i + n) % n;
+      box.querySelector("img").src = lb.list[lb.index];
+      box.querySelector(".lightbox-count").textContent = n > 1 ? (lb.index + 1) + " / " + n : "";
+      box.querySelector(".prev").hidden = n < 2;
+      box.querySelector(".next").hidden = n < 2;
+    }
+
+    lb.list = Array.isArray(src) ? src : [src];
+    show(index || 0);
     box.classList.add("open");
-    box.querySelector("button").focus();
+    box.querySelector(".lightbox-close").focus();
+  };
+
+  /* Fotky v detailu hlášení: první velká, ostatní jako náhledy pod ní */
+  Fixly.renderPhotos = function (box, photos) {
+    photos = photos || [];
+    var esc = Fixly.esc;
+    var btn = function (src, i) {
+      return '<button type="button" class="report-photo" data-photo="' + i + '" aria-label="Zobrazit fotku ' + (i + 1) +
+             ' přes celou obrazovku"><img src="' + esc(src) + '" alt="Fotka závady ' + (i + 1) + '"></button>';
+    };
+    box.innerHTML = photos.length
+      ? btn(photos[0], 0) +
+        (photos.length > 1 ? '<div class="report-photos-more">' + photos.slice(1).map(function (s, i) { return btn(s, i + 1); }).join("") + '</div>' : "")
+      : "";
+    box.onclick = function (e) {
+      var b = e.target.closest("[data-photo]");
+      if (b) Fixly.lightbox(photos, Number(b.getAttribute("data-photo")));
+    };
   };
 
   /* ---------- Avatar s iniciálami ----------
