@@ -44,7 +44,22 @@ Fixly.ready(function () {
   function R(x1, y1, x2, y2) { return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]; }
 
   var ROOM_PLANS = {
-    hlavni: {}, vez: {}, telocvicna: {},
+    hlavni: {}, vez: {},
+    telocvicna: {
+      0: [   /* podle nákresu */
+        { name: "chodba", type: "corridor", pts: R(5, 0, 8.4, 26.5) },
+        { name: "TV šatny 4", label: "šatny 4", pts: R(0, 0, 5, 3.2) },
+        { name: "WC TV muži", label: "WC M", pts: R(0, 3.2, 5, 6.8) },
+        { name: "TV šatny 3", label: "šatny 3", pts: R(0, 6.8, 5, 9.9) },
+        { name: "kabinet TV", label: "kabinet", pts: R(0, 9.9, 5, 13) },
+        { name: "TV šatny 2", label: "šatny 2", pts: R(0, 13, 5, 16.3) },
+        { name: "WC TV ženy", label: "WC Ž", pts: R(0, 16.3, 5, 19) },
+        { name: "TV šatny 1", label: "šatny 1", pts: R(0, 19, 5, 22.4) },
+        { name: "TV sklad (míče, pálky)", label: "sklad", pts: R(0, 22.4, 5, 26.5) },
+        { name: "TV posilovna", label: "posilovna", pts: R(8.4, 0, 24.2, 6.6) },
+        { name: "TV", label: "tělocvična", pts: R(8.4, 6.6, 27.2, 37.3) }
+      ]
+    },
     /* koridor je celý jedna chodba – jedna místnost přes celý obrys budovy */
     /* labelAt = kam dát popisek (zlomek šířky a výšky budovy) – doprostřed rovné části chodby */
     koridor: { 0: [{ name: "koridor", outline: true, vertical: true, labelAt: [0.87, 0.4] }] },
