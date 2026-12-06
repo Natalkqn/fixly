@@ -278,6 +278,16 @@ Fixly.ready(function () {
     var order = function (r) { return { void: 0, corridor: 1, stairs: 2 }[r.type] === undefined ? 3 : { void: 0, corridor: 1, stairs: 2 }[r.type]; };
     var sorted = plan.slice().sort(function (p, q) { return order(p) - order(q); });
 
+    /* Všechny popisky v plánku mají STEJNOU velikost písma.
+       Když se nápis do úzkého a vysokého místa nevejde vodorovně, otočí se svisle. */
+    var S = fs * 0.8;
+    function label(text, c, w, h) {
+      var tw = text.length * S * 0.6;   /* přibližná šířka textu */
+      var vertical = tw > w * 0.92 && h > w && tw <= h * 0.95;
+      return '<text x="' + c[0] + '" y="' + (c[1] + S * 0.35) + '" font-size="' + S + '"' +
+        (vertical ? ' transform="rotate(-90 ' + c[0] + ' ' + c[1] + ')"' : "") + '>' + esc(text) + '</text>';
+    }
+
     layer.innerHTML = defs + sorted.map(function (r) {
       var pts = r.pts.map(function (p) { return [b.box.x + p[0], b.box.y + p[1]]; });
       var poly = pts.map(function (p) { return p.join(","); }).join(" ");
@@ -287,23 +297,21 @@ Fixly.ready(function () {
 
       if (r.type) {
         /* chodba / schody / část bez tohoto patra – jen pro orientaci */
-        var small = Math.min(fs * 0.75, w / 6, h * 0.5);
         var text = r.type === "stairs" ? "schody" : r.type === "void" ? r.name : "";
         return '<g class="plan-' + r.type + '">' +
           '<polygon points="' + poly + '" vector-effect="non-scaling-stroke"' + (r.type === "stairs" ? ' fill="url(#stairsHatch)"' : "") + '></polygon>' +
-          (text ? '<text x="' + c[0] + '" y="' + (c[1] + small * 0.35) + '" font-size="' + small + '">' + esc(text) + '</text>' : "") +
+          (text ? label(text, c, w, h) : "") +
         '</g>';
       }
 
       var n = openByRoom[r.name] ? openByRoom[r.name].length : 0;
-      var label = r.label || r.name;   /* malé místnosti mají v plánku kratší popisek */
-      var size = Math.min(fs, w / Math.max(label.length * 0.6, 1), h * 0.35);
+      /* r.label = kratší popisek pro malé místnosti */
       return '<g class="plan-room' + (n ? " has-open" : "") + '" data-room="' + esc(r.name) + '" tabindex="0" role="button" ' +
           'aria-label="' + esc(r.name) + (n ? ", " + faultsText(n) : "") + '">' +
         '<polygon points="' + poly + '" vector-effect="non-scaling-stroke"></polygon>' +
-        '<text x="' + c[0] + '" y="' + (c[1] + size * 0.35) + '" font-size="' + size + '">' + esc(label) + '</text>' +
-        (n ? '<g class="plan-count"><circle cx="' + c[0] + '" cy="' + (c[1] + size * 1.6) + '" r="' + size * 0.7 + '"></circle>' +
-             '<text x="' + c[0] + '" y="' + (c[1] + size * 1.85) + '" font-size="' + size * 0.8 + '">' + n + '</text></g>' : "") +
+        label(r.label || r.name, c, w, h) +
+        (n ? '<g class="plan-count"><circle cx="' + c[0] + '" cy="' + (c[1] + S * 1.6) + '" r="' + S * 0.7 + '"></circle>' +
+             '<text x="' + c[0] + '" y="' + (c[1] + S * 1.85) + '" font-size="' + S * 0.8 + '">' + n + '</text></g>' : "") +
       '</g>';
     }).join("");
   }
