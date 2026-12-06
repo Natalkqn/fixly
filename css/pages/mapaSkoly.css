@@ -125,12 +125,17 @@
 .plan-corridor polygon { fill: var(--surface); stroke: none; }
 .plan-stairs polygon { stroke: var(--line); stroke-width: 1px; }
 .hatch { stroke: var(--muted); stroke-width: 0.12; opacity: 0.55; }
-.plan-corridor, .plan-stairs { pointer-events: none; }
+.plan-corridor, .plan-stairs, .plan-void { pointer-events: none; }
 
-.plan-stairs text { fill: var(--muted) !important; font-weight: 500 !important; font-style: italic; }
+/* Část budovy, kde tohle patro není (např. jen přízemní křídlo) */
+.plan-void polygon { fill: var(--bg); stroke: var(--line); stroke-width: 1px; stroke-dasharray: 4 3; opacity: 0.7; }
+
+.plan-stairs text,
+.plan-void text { fill: var(--muted) !important; font-weight: 500 !important; font-style: italic; }
 
 .plan-room text,
 .plan-stairs text,
+.plan-void text,
 .plan-empty {
   font-family: Inter, Arial, sans-serif;
   font-weight: 600;

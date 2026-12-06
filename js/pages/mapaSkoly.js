@@ -56,6 +56,20 @@ Fixly.ready(function () {
         { name: "kabinet školka", label: "kabinet", pts: [[12.4,44.9],[18.2,44.9],[18.3,52.1],[12.5,52.2]] },
         { name: "125", pts: [[18.2,44.9],[30.1,45],[30.1,51.2],[18.2,51.2]] },
         { name: "INFO", pts: [[36.1,42.4],[49.8,42.4],[50,52.1],[44.2,52.2],[44.2,51.2],[36.1,51.2]] }
+      ],
+      2: [   /* podle nákresu (2. patro) – západní křídlo a střed nad šatnami jsou jen přízemní */
+        { name: "jen přízemí", type: "void", pts: [[2.7,0],[20.1,5.5],[25.8,6.8],[26.1,4],[30.9,4.9],[30.7,8.2],[31.2,8.3],[30.9,15.7],[25.1,16.1],[0,8.5]] },
+        { name: "jen přízemí", type: "void", pts: [[25.1,16.1],[36.1,15.1],[36.6,20],[36.6,39.5],[35.7,39.5],[35.9,42.4],[26.4,42.4],[26.4,39.5],[25.5,39.5]] },
+        { name: "chodba", type: "corridor", pts: [[31.2,8.3],[36.3,9.6],[39,9.7],[39,11.1],[48,11.1],[48,15],[36.1,15.1],[30.9,15.7]] },
+        { name: "chodba", type: "corridor", pts: [[26.4,42.4],[44.1,42.4],[44.2,51.2],[18.1,51.2],[18,47.1],[26.5,47.1]] },
+        { name: "schody", type: "stairs", pts: [[31.4,8.4],[33.8,9.1],[33.9,14.5],[31.3,14.3]] },
+        { name: "schody", type: "stairs", pts: [[30.1,45],[36.1,45],[36.1,51.2],[30.1,51.2]] },
+        { name: "218", pts: [[36.1,15.1],[41.8,15.1],[41.8,20.1],[36.6,20]] },
+        { name: "217", pts: [[41.8,15.1],[48,15],[48,20.1],[41.8,20.1]] },
+        { name: "psycholožka", label: "psych.", pts: [[48,11.1],[53.3,11.2],[53.4,20.1],[48,20.1]] },
+        { name: "P208", pts: [[12.4,42.4],[18,42.4],[18.1,51.2],[18.2,51.2],[18.3,52.1],[12.5,52.2]] },
+        { name: "P209", pts: [[18,42.4],[26.4,42.4],[26.5,47.1],[18,47.1]] },
+        { name: "FF-P", pts: [[44.1,42.4],[49.8,42.4],[50,52.1],[44.2,52.2]] }
       ]
     }
   };
@@ -256,7 +270,7 @@ Fixly.ready(function () {
       '<line x1="0" y1="0" x2="0" y2="0.9" class="hatch"></line></pattern></defs>';
 
     /* chodby dospod, pak schody, nahoru místnosti */
-    var order = function (r) { return r.type === "corridor" ? 0 : r.type === "stairs" ? 1 : 2; };
+    var order = function (r) { return { void: 0, corridor: 1, stairs: 2 }[r.type] === undefined ? 3 : { void: 0, corridor: 1, stairs: 2 }[r.type]; };
     var sorted = plan.slice().sort(function (p, q) { return order(p) - order(q); });
 
     layer.innerHTML = defs + sorted.map(function (r) {
@@ -267,11 +281,12 @@ Fixly.ready(function () {
       var c = polyCenter(pts);
 
       if (r.type) {
-        /* chodba / schody – jen pro orientaci */
+        /* chodba / schody / část bez tohoto patra – jen pro orientaci */
         var small = Math.min(fs * 0.75, w / 6, h * 0.5);
+        var text = r.type === "stairs" ? "schody" : r.type === "void" ? r.name : "";
         return '<g class="plan-' + r.type + '">' +
           '<polygon points="' + poly + '" vector-effect="non-scaling-stroke"' + (r.type === "stairs" ? ' fill="url(#stairsHatch)"' : "") + '></polygon>' +
-          (r.type === "stairs" ? '<text x="' + c[0] + '" y="' + (c[1] + small * 0.35) + '" font-size="' + small + '">schody</text>' : "") +
+          (text ? '<text x="' + c[0] + '" y="' + (c[1] + small * 0.35) + '" font-size="' + small + '">' + esc(text) + '</text>' : "") +
         '</g>';
       }
 
@@ -467,6 +482,8 @@ Fixly.ready(function () {
   Fixly.onRefresh(renderAll);   /* nové závady se na mapě ukážou samy */
 
   /* mapaSkoly.html?budova=skolka → rovnou přiblížit na budovu */
-  var startKey = new URLSearchParams(window.location.search).get("budova");
+  var startParams = new URLSearchParams(window.location.search);
+  var startKey = startParams.get("budova");
+  if (startParams.get("patro") !== null) currentFloor = Number(startParams.get("patro")) || 0;   /* &patro=2 */
   if (startKey && byKey(startKey)) selectBuilding(startKey);
 });
