@@ -44,7 +44,10 @@ Fixly.ready(function () {
   function R(x1, y1, x2, y2) { return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]; }
 
   var ROOM_PLANS = {
-    hlavni: {}, vez: {}, telocvicna: {}, koridor: {},
+    hlavni: {}, vez: {}, telocvicna: {},
+    /* koridor je celý jedna chodba – jedna místnost přes celý obrys budovy */
+    /* labelAt = kam dát popisek (zlomek šířky a výšky budovy) – doprostřed rovné části chodby */
+    koridor: { 0: [{ name: "koridor", outline: true, vertical: true, labelAt: [0.87, 0.4] }] },
     skolka: {
       0: [   /* podle nákresu (přízemí) */
         { name: "chodba", type: "corridor", pts: [[15.2,3.9],[20.1,5.5],[25.8,6.8],[30.9,8.2],[36.3,9.7],[39,9.7],[39,11.1],[53.3,11.1],[53.3,12.9],[36.5,12.9],[36.5,21],[25.2,21],[25.2,16.3],[12.5,12.4]] },
@@ -281,19 +284,24 @@ Fixly.ready(function () {
     /* Všechny popisky v plánku mají STEJNOU velikost písma.
        Když se nápis do úzkého a vysokého místa nevejde vodorovně, otočí se svisle. */
     var S = fs * 0.8;
-    function label(text, c, w, h) {
+    function label(text, c, w, h, forceVertical) {
       var tw = text.length * S * 0.6;   /* přibližná šířka textu */
-      var vertical = tw > w * 0.92 && h > w && tw <= h * 0.95;
+      var vertical = forceVertical || (tw > w * 0.92 && h > w && tw <= h * 0.95);
       return '<text x="' + c[0] + '" y="' + (c[1] + S * 0.35) + '" font-size="' + S + '"' +
         (vertical ? ' transform="rotate(-90 ' + c[0] + ' ' + c[1] + ')"' : "") + '>' + esc(text) + '</text>';
     }
 
     layer.innerHTML = defs + sorted.map(function (r) {
-      var pts = r.pts.map(function (p) { return [b.box.x + p[0], b.box.y + p[1]]; });
+      /* outline: místnost = celý obrys budovy (např. koridor) */
+      var pts = r.outline
+        ? points(b.shape).map(function (p) { return rotate(p, b.angle, b.c); })
+        : r.pts.map(function (p) { return [b.box.x + p[0], b.box.y + p[1]]; });
       var poly = pts.map(function (p) { return p.join(","); }).join(" ");
       var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
       var w = Math.max.apply(null, xs) - Math.min.apply(null, xs), h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
-      var c = polyCenter(pts);
+      var c = r.labelAt
+        ? [Math.min.apply(null, xs) + w * r.labelAt[0], Math.min.apply(null, ys) + h * r.labelAt[1]]
+        : polyCenter(pts);
 
       if (r.type) {
         /* chodba / schody / část bez tohoto patra – jen pro orientaci */
@@ -309,9 +317,13 @@ Fixly.ready(function () {
       return '<g class="plan-room' + (n ? " has-open" : "") + '" data-room="' + esc(r.name) + '" tabindex="0" role="button" ' +
           'aria-label="' + esc(r.name) + (n ? ", " + faultsText(n) : "") + '">' +
         '<polygon points="' + poly + '" vector-effect="non-scaling-stroke"></polygon>' +
-        label(r.label || r.name, c, w, h) +
-        (n ? '<g class="plan-count"><circle cx="' + c[0] + '" cy="' + (c[1] + S * 1.6) + '" r="' + S * 0.7 + '"></circle>' +
-             '<text x="' + c[0] + '" y="' + (c[1] + S * 1.85) + '" font-size="' + S * 0.8 + '">' + n + '</text></g>' : "") +
+        label(r.label || r.name, c, w, h, r.vertical) +
+        /* počet závad pod popiskem (u svislého popisku pod jeho koncem) */
+        (n ? (function () {
+          var cy = c[1] + (r.vertical ? (r.label || r.name).length * S * 0.32 + S * 1.1 : S * 1.6);
+          return '<g class="plan-count"><circle cx="' + c[0] + '" cy="' + cy + '" r="' + S * 0.7 + '"></circle>' +
+                 '<text x="' + c[0] + '" y="' + (cy + S * 0.25) + '" font-size="' + S * 0.8 + '">' + n + '</text></g>';
+        })() : "") +
       '</g>';
     }).join("");
   }
