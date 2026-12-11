@@ -12,7 +12,7 @@ const HLASENI_SELECT = `
     h.vytvoreno_at, h.aktualizovano_at, h.vyreseno_at,
     h.potvrzeno, h.znovu_otevreno, h.slouceno_do, h.uzivatel_id,
     u.jmeno AS autor_jmeno,
-    COALESCE(m.nazev, h.mistnost_vlastni, '') AS mistnost_nazev,
+    COALESCE(mistnost_popisek(m.id), h.mistnost_vlastni, '') AS mistnost_nazev,
     COALESCE(k.nazev, '') AS kategorie_nazev,
     h.mistnost_id, h.kategorie_id,
     (h.foto IS NOT NULL) AS ma_foto,
@@ -110,7 +110,11 @@ async function oznameni(uzivatelId) {
 }
 
 async function mistnosti() {
-  const r = await db.query('SELECT id, nazev FROM mistnosti WHERE aktivni ORDER BY nazev ASC');
+  const r = await db.query(
+    `SELECT id, nazev, budova, patro, mistnost_popisek(id) AS popisek
+     FROM mistnosti WHERE aktivni
+     ORDER BY budova NULLS LAST, patro NULLS FIRST, nazev ASC`
+  );
   return r.rows;
 }
 

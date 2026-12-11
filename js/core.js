@@ -589,6 +589,8 @@
       ["notifications", P.notifications, "ti-bell", "Oznámení"],
       ["settings", P.settings, "ti-settings", "Nastavení"]
     ];
+    /* Správce: místnosti a kategorie */
+    if (isAdmin) defs.splice(2, 0, ["catalog", "spravceKatalog.html", "ti-building", "Místnosti a kategorie"]);
 
     var html = '<svg class="bg-svg" aria-hidden="true"><path id="navPath"></path></svg>' +
                '<div class="nav-bubble" id="navBubble" aria-hidden="true"></div>';
@@ -745,6 +747,7 @@
       ["list", P.list, isAdmin ? "ti-clipboard-list" : "ti-layout-list", isAdmin ? "Všechna hlášení" : "Přehled hlášení"]
     ];
     if (isAdmin) defs.push(["stats", "spravceStatistiky.html", "ti-chart-bar", "Statistiky"]);
+    if (isAdmin) defs.push(["catalog", "spravceKatalog.html", "ti-building", "Místnosti a kategorie"]);
     defs.push(["notifications", P.notifications, "ti-bell", "Oznámení"]);
     defs.push(["settings", P.settings, "ti-settings", "Nastavení"]);
 

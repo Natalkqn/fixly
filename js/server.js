@@ -331,6 +331,7 @@
     return {
       titulek: form.title,
       mistnost: form.room,
+      mistnost_id: form.roomId || undefined,
       kategorie: form.category,
       popis: form.description || "",
       fotky: form.photos || (form.photo ? [form.photo] : [])
@@ -387,7 +388,14 @@
     },
 
     rooms: function () {
-      return cache.rooms.map(function (m) { return m.nazev; });
+      return cache.rooms.map(function (m) { return m.popisek || m.nazev; });
+    },
+
+    /* Místnosti i s budovou a patrem (výběr budova → patro → místnost) */
+    roomList: function () {
+      return cache.rooms.map(function (m) {
+        return { id: m.id, label: m.popisek || m.nazev, name: m.nazev, building: m.budova || "", floor: m.patro || "" };
+      });
     },
 
     categoryList: function () {
@@ -506,12 +514,13 @@
     },
 
     /* ---------- Místnosti a kategorie ---------- */
-    addRoom: function (name) {
-      return sendAndReload("POST", "/reports/mistnosti", { nazev: name }).then(function () { return true; });
+    addRoom: function (name, building, floor) {
+      return sendAndReload("POST", "/reports/mistnosti", { nazev: name, budova: building || "", patro: floor || "" })
+        .then(function () { return true; });
     },
 
     removeRoom: function (name) {
-      var room = cache.rooms.filter(function (m) { return m.nazev === name; })[0];
+      var room = cache.rooms.filter(function (m) { return (m.popisek || m.nazev) === name; })[0];
       if (!room) return Promise.resolve(true);
       return sendAndReload("DELETE", "/reports/mistnosti/" + room.id).then(function () { return true; });
     },

@@ -37,8 +37,11 @@ async function urcitMistnost(body) {
   }
   const nazev = text(body.mistnost, 50, 'Místo');
   if (!nazev) throw new ApiChyba(400, 'Vyberte prosím místnost.');
+  // Název může být i s budovou a patrem: „WC muži (VOŠ, 2. patro)"
   const r = await db.query(
-    'SELECT id FROM mistnosti WHERE lower(nazev) = lower($1) ORDER BY aktivni DESC, id LIMIT 1', [nazev]
+    `SELECT id FROM mistnosti
+     WHERE lower(mistnost_popisek(id)) = lower($1) OR lower(nazev) = lower($1)
+     ORDER BY (lower(mistnost_popisek(id)) = lower($1)) DESC, aktivni DESC, id LIMIT 1`, [nazev]
   );
   return r.rows.length
     ? { mistnost_id: r.rows[0].id, mistnost_vlastni: null }
@@ -90,15 +93,22 @@ exports.getKategorie = async (req, res) => {
 exports.addMistnost = async (req, res) => {
   const nazev = text(req.body.nazev, 50, 'Název místnosti');
   if (!nazev) throw new ApiChyba(400, 'Napište název místnosti.');
+  const budova = text(req.body.budova, 40, 'Budova') || null;
+  const patro = budova ? (text(req.body.patro, 30, 'Patro') || null) : null;
 
-  const stejna = await db.query('SELECT id, aktivni FROM mistnosti WHERE lower(nazev) = lower($1)', [nazev]);
+  // Stejný název smí být v jiné budově nebo na jiném patře (např. „WC muži")
+  const stejna = await db.query(
+    `SELECT id, aktivni FROM mistnosti
+     WHERE lower(nazev) = lower($1) AND budova IS NOT DISTINCT FROM $2 AND patro IS NOT DISTINCT FROM $3`,
+    [nazev, budova, patro]
+  );
   if (stejna.rows.some((m) => m.aktivni)) throw new ApiChyba(400, 'Tato místnost už v seznamu je.');
 
   // Dříve smazanou místnost jen znovu zapneme
   if (stejna.rows.length) {
     await db.query('UPDATE mistnosti SET aktivni = TRUE, nazev = $2 WHERE id = $1', [stejna.rows[0].id, nazev]);
   } else {
-    await db.query('INSERT INTO mistnosti (nazev) VALUES ($1)', [nazev]);
+    await db.query('INSERT INTO mistnosti (nazev, budova, patro) VALUES ($1, $2, $3)', [nazev, budova, patro]);
   }
   res.status(201).json(await dotazy.mistnosti());
 };

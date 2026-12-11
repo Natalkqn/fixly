@@ -23,6 +23,51 @@
 
 .other-room { margin-top: 10px; }
 
+/* Výběr budovy → patro → místnost */
+.building-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.building-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.building-btn i { font-size: 20px; color: var(--accent-ink); }
+
+.building-btn:hover { border-color: var(--primary); }
+
+.building-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.building-btn.active i { color: #fff; }
+
+.building-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.floor-select { margin-bottom: 10px; }
+
 /* Chybové hlášky – stejně jako u přihlášení */
 .error-msg {
   display: none;

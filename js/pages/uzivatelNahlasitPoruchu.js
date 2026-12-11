@@ -6,6 +6,8 @@ Fixly.ready(function () {
   var form = document.getElementById("reportForm");
   var titleInput = document.getElementById("title");
   var roomSelect = document.getElementById("room");
+  var floorSelect = document.getElementById("floor");
+  var buildingPicker = document.getElementById("buildingPicker");
   var otherRoom = document.getElementById("otherRoom");
   var categorySelect = document.getElementById("category");
   var description = document.getElementById("description");
@@ -26,11 +28,103 @@ Fixly.ready(function () {
   document.getElementById("backBtn").setAttribute("href",
     editing ? Fixly.pages.detail + "?id=" + editing.id : Fixly.pages.home);
 
-  /* ---------- Místnosti a kategorie z nastavení správce ---------- */
-  var rooms = data.rooms();
-  roomSelect.innerHTML = '<option value="" disabled selected>Vyberte místnost…</option>' +
-    rooms.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join("") +
-    '<option value="' + OTHER + '">Jiné místo…</option>';
+  /* ---------- Místnosti: budova → patro → místnost ---------- */
+  var BUILDINGS = ["Hlavní budova", "VOŠ", "Školka"];
+  var roomList = data.roomList ? data.roomList() : data.rooms().map(function (r) {
+    return { label: r, name: r, building: "", floor: "" };
+  });
+
+  roomList.forEach(function (r) {
+    if (r.building && BUILDINGS.indexOf(r.building) === -1) BUILDINGS.push(r.building);
+  });
+  var building = "";
+
+  function byName(a, b) { return a.name.localeCompare(b.name, "cs", { numeric: true }); }
+
+  /* Budova, která ještě nemá zařazené místnosti, zatím nabízí ty nezařazené */
+  function roomsIn(b) {
+    var own = roomList.filter(function (r) { return r.building === b; });
+    return own.length ? own : roomList.filter(function (r) { return !r.building; });
+  }
+
+  function floorsIn(b) {
+    var floors = [];
+    roomsIn(b).forEach(function (r) { if (r.floor && floors.indexOf(r.floor) === -1) floors.push(r.floor); });
+    return floors.sort(function (x, y) { return x.localeCompare(y, "cs", { numeric: true }); });
+  }
+
+  function fillRooms(list, placeholder) {
+    var keep = roomSelect.value;
+    roomSelect.innerHTML = '<option value="" disabled selected>' + placeholder + '</option>' +
+      list.slice().sort(byName).map(function (r) {
+        return '<option value="' + esc(r.label) + '">' + esc(r.name) + '</option>';
+      }).join("") +
+      '<option value="' + OTHER + '">Jiné místo…</option>';
+    if (keep === OTHER) roomSelect.value = OTHER;
+  }
+
+  function renderBuildings() {
+    buildingPicker.innerHTML = BUILDINGS.map(function (b) {
+      var on = b === building;
+      return '<button type="button" class="building-btn' + (on ? " active" : "") + '" role="radio" aria-checked="' + on +
+        '" data-building="' + esc(b) + '"><i class="ti ' + (b === "Školka" ? "ti-horse-toy" : "ti-building") +
+        '" aria-hidden="true"></i>' + esc(b) + '</button>';
+    }).join("");
+  }
+
+  function selectBuilding(b, floor) {
+    building = b;
+    renderBuildings();
+    var floors = floorsIn(b);
+    floorSelect.hidden = floors.length === 0;
+    if (floors.length) {
+      floorSelect.innerHTML = '<option value="" disabled selected>Vyberte patro…</option>' +
+        floors.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join("");
+      if (floor) floorSelect.value = floor;
+      selectFloor(floorSelect.value);
+    } else {
+      fillRooms(roomsIn(b), "Vyberte místnost…");
+    }
+  }
+
+  function selectFloor(floor) {
+    if (!floor) { fillRooms([], "Nejdřív vyberte patro"); return; }
+    fillRooms(roomsIn(building).filter(function (r) { return r.floor === floor; }), "Vyberte místnost…");
+  }
+
+  /* Nastaví budovu, patro i místnost podle názvu (úprava hlášení, odkaz s ?mistnost=) */
+  function selectRoomLabel(label) {
+    var r = roomList.filter(function (x) { return x.label === label; })[0] ||
+            roomList.filter(function (x) { return x.name === label; })[0];
+    if (r) {
+      selectBuilding(r.building || BUILDINGS[0], r.floor);
+      roomSelect.value = r.label;
+      return true;
+    }
+    return false;
+  }
+
+  function selectedRoomId() {
+    var r = roomList.filter(function (x) { return x.label === roomSelect.value; })[0];
+    return r && r.id ? r.id : null;
+  }
+
+  renderBuildings();
+  fillRooms([], "Nejdřív vyberte budovu");
+
+  buildingPicker.addEventListener("click", function (e) {
+    var btn = e.target.closest(".building-btn");
+    if (!btn) return;
+    selectBuilding(btn.getAttribute("data-building"));
+    clearError("roomGroup");
+    showSimilar();
+  });
+
+  floorSelect.addEventListener("change", function () {
+    selectFloor(floorSelect.value);
+    clearError("roomGroup");
+    showSimilar();
+  });
 
   /* „Ostatní" je ve výběru vždy, a to na konci */
   var categories = data.categoryList().filter(function (c) { return c.name.toLowerCase() !== "ostatní"; });
@@ -44,9 +138,7 @@ Fixly.ready(function () {
   /* uzivatelNahlasitPoruchu.html?mistnost=217 → místnost je předvyplněná */
   var presetRoom = new URLSearchParams(window.location.search).get("mistnost");
   if (presetRoom && !editing) {
-    if (rooms.indexOf(presetRoom) !== -1) {
-      roomSelect.value = presetRoom;
-    } else {
+    if (!selectRoomLabel(presetRoom)) {
       roomSelect.value = OTHER;
       otherRoom.hidden = false;
       otherRoom.value = presetRoom;
@@ -196,9 +288,7 @@ Fixly.ready(function () {
     document.getElementById("successTitle").textContent = "Změny byly uloženy";
 
     titleInput.value = editing.title;
-    if (rooms.indexOf(editing.room) !== -1) {
-      roomSelect.value = editing.room;
-    } else {
+    if (!selectRoomLabel(editing.room)) {
       roomSelect.value = OTHER;
       otherRoom.hidden = false;
       otherRoom.value = editing.room;
@@ -222,7 +312,12 @@ Fixly.ready(function () {
     if (!title) { setError("titleGroup", "Napište prosím, co je potřeba opravit."); valid = false; }
     else if (title.length < 4) { setError("titleGroup", "Popište závadu alespoň pár slovy."); valid = false; }
 
-    if (!roomSelect.value) { setError("roomGroup", "Vyberte prosím místnost."); valid = false; }
+    if (!roomSelect.value) {
+      setError("roomGroup", !building ? "Vyberte prosím budovu a místnost."
+        : (!floorSelect.hidden && !floorSelect.value) ? "Vyberte prosím patro a místnost."
+        : "Vyberte prosím místnost.");
+      valid = false;
+    }
     else if (!room) { setError("roomGroup", "Napište prosím, kde se závada nachází."); valid = false; }
 
     if (!categorySelect.value) { setError("categoryGroup", "Vyberte prosím kategorii."); valid = false; }
@@ -238,6 +333,7 @@ Fixly.ready(function () {
     var values = {
       title: title,
       room: room,
+      roomId: roomSelect.value === OTHER ? null : selectedRoomId(),
       category: categorySelect.value,
       description: description.value.trim(),
       photos: photos.slice()

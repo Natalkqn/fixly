@@ -50,6 +50,12 @@ CREATE TABLE IF NOT EXISTS mistnosti (
   nazev  TEXT NOT NULL
 );
 ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS aktivni BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS budova  TEXT;   -- např. „VOŠ" (prázdné = zatím nezařazená)
+ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS patro   TEXT;   -- např. „2. patro"
+-- Stejný název smí být v jiné budově / na jiném patře (např. „WC muži")
+ALTER TABLE mistnosti DROP CONSTRAINT IF EXISTS mistnosti_nazev_key;
+CREATE UNIQUE INDEX IF NOT EXISTS mistnosti_misto_nazev_idx
+  ON mistnosti (COALESCE(budova, ''), COALESCE(patro, ''), nazev);
 
 CREATE TABLE IF NOT EXISTS kategorie (
   id     SERIAL PRIMARY KEY,
@@ -266,6 +272,75 @@ SELECT nazev FROM (VALUES
   ('šatny hlavní'), ('šatny VOŠ')
 ) AS v(nazev)
 WHERE NOT EXISTS (SELECT 1 FROM mistnosti);
+
+-- =========================================================
+-- Rozdělení místností: budova → patro → místnost
+-- Zatím VOŠ. Stejně pojmenovaná nezařazená místnost (např. „204V")
+-- se jen zařadí, takže stará hlášení zůstanou u ní.
+-- Smazanou místnost (aktivni = false) znovu nepřidá.
+-- =========================================================
+DO $$
+DECLARE
+  r     RECORD;
+  m_id  INTEGER;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('VOŠ', '1. patro', 'jídelna',     'jídelna'),
+    ('VOŠ', '1. patro', 'aula',        'aula'),
+    ('VOŠ', '1. patro', 'VOŠ WC ženy', NULL),
+    ('VOŠ', '1. patro', 'VOŠ šatny',   'šatny VOŠ'),
+    ('VOŠ', '2. patro', '204V',        '204V'),
+    ('VOŠ', '2. patro', '205V',        '205V'),
+    ('VOŠ', '2. patro', '207V',        '207V'),
+    ('VOŠ', '2. patro', '208V',        '208V'),
+    ('VOŠ', '2. patro', '209V',        '209V'),
+    ('VOŠ', '2. patro', 'WC muži',     NULL),
+    ('VOŠ', '2. patro', 'WC učitelé',  NULL),
+    ('VOŠ', '3. patro', '304V',        '304V'),
+    ('VOŠ', '3. patro', '305V',        '305V'),
+    ('VOŠ', '3. patro', '306V',        '306V'),
+    ('VOŠ', '3. patro', '309V',        '309V'),
+    ('VOŠ', '3. patro', '310V',        '310V'),
+    ('VOŠ', '3. patro', 'WC muži',     NULL),
+    ('VOŠ', '3. patro', 'WC učitelé',  NULL),
+    ('VOŠ', '4. patro', '404V',        '404V'),
+    ('VOŠ', '4. patro', '405V',        '405V'),
+    ('VOŠ', '4. patro', '409V',        '409V'),
+    ('VOŠ', '4. patro', 'ATE',         'ATE')
+  ) AS v(budova, patro, nazev, stary_nazev)
+  LOOP
+    CONTINUE WHEN EXISTS (
+      SELECT 1 FROM mistnosti
+      WHERE budova = r.budova AND patro = r.patro AND lower(nazev) = lower(r.nazev)
+    );
+    m_id := NULL;
+    IF r.stary_nazev IS NOT NULL THEN
+      SELECT id INTO m_id FROM mistnosti
+      WHERE budova IS NULL AND lower(nazev) = lower(r.stary_nazev)
+      ORDER BY aktivni DESC, id LIMIT 1;
+    END IF;
+    IF m_id IS NOT NULL THEN
+      UPDATE mistnosti SET budova = r.budova, patro = r.patro, nazev = r.nazev, aktivni = TRUE WHERE id = m_id;
+    ELSE
+      INSERT INTO mistnosti (nazev, budova, patro) VALUES (r.nazev, r.budova, r.patro);
+    END IF;
+  END LOOP;
+END $$;
+
+-- Název místnosti pro zobrazení. Když je stejný název víckrát (např. „WC muži"
+-- na 2. i 3. patře), přidá se budova a patro: „WC muži (VOŠ, 2. patro)".
+CREATE OR REPLACE FUNCTION mistnost_popisek(m_id INTEGER) RETURNS TEXT
+LANGUAGE sql STABLE AS $$
+  SELECT CASE
+    WHEN m.budova IS NOT NULL AND EXISTS (
+      SELECT 1 FROM mistnosti x
+      WHERE x.id <> m.id AND x.aktivni AND lower(x.nazev) = lower(m.nazev)
+    )
+    THEN m.nazev || ' (' || m.budova || COALESCE(', ' || m.patro, '') || ')'
+    ELSE m.nazev
+  END
+  FROM mistnosti m WHERE m.id = m_id
+$$;
 
 INSERT INTO kategorie (nazev, napoveda)
 SELECT nazev, napoveda FROM (VALUES

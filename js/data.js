@@ -86,6 +86,41 @@
     "šatny hlavní", "šatny VOŠ"
   ];
 
+  /* Rozdělení místností: budova → patro → místnost (zatím VOŠ).
+     [patro, [místnosti], původní názvy, které se tím zařadí] */
+  var BUILDING_ROOMS = {
+    "VOŠ": [
+      ["1. patro", ["jídelna", "aula", "VOŠ WC ženy", "VOŠ šatny"]],
+      ["2. patro", ["204V", "205V", "207V", "208V", "209V", "WC muži", "WC učitelé"]],
+      ["3. patro", ["304V", "305V", "306V", "309V", "310V", "WC muži", "WC učitelé"]],
+      ["4. patro", ["404V", "405V", "409V", "ATE"]]
+    ]
+  };
+  var MOVED_ROOMS = ["jídelna", "aula", "šatny VOŠ", "204V", "205V", "207V", "208V", "209V",
+    "304V", "305V", "306V", "309V", "310V", "404V", "405V", "409V", "ATE"];
+
+  var BASE_ROOM_LIST = BASE_ROOMS
+    .filter(function (n) { return MOVED_ROOMS.indexOf(n) === -1; })
+    .map(function (n) { return { name: n, building: "", floor: "" }; });
+  Object.keys(BUILDING_ROOMS).forEach(function (b) {
+    BUILDING_ROOMS[b].forEach(function (f) {
+      f[1].forEach(function (n) { BASE_ROOM_LIST.push({ name: n, building: b, floor: f[0] }); });
+    });
+  });
+
+  /* Stejný název víckrát (např. „WC muži") → „WC muži (VOŠ, 2. patro)" */
+  function roomLabels(list) {
+    return list.map(function (r) {
+      var dup = r.building && list.some(function (x) {
+        return x !== r && x.name.toLowerCase() === r.name.toLowerCase();
+      });
+      return {
+        label: dup ? r.name + " (" + r.building + (r.floor ? ", " + r.floor : "") + ")" : r.name,
+        name: r.name, building: r.building || "", floor: r.floor || ""
+      };
+    });
+  }
+
   var BASE_CATEGORIES = [
     { name: "IT a technika", hint: "projektory, PC, Wi-Fi" },
     { name: "Nábytek", hint: "židle, stoly, rolety" },
@@ -711,11 +746,18 @@
 
     /* ---------- Místnosti a kategorie ---------- */
     rooms: function () {
-      return read("fixlyRooms", null) || BASE_ROOMS.slice();
+      return this.roomList().map(function (r) { return r.label; });
+    },
+
+    roomList: function () {
+      var list = read("fixlyRoomList", null) || BASE_ROOM_LIST.map(function (r) { return Object.assign({}, r); });
+      return roomLabels(list);
     },
 
     saveRooms: function (list) {
-      return write("fixlyRooms", list);
+      return write("fixlyRoomList", list.map(function (r) {
+        return { name: r.name, building: r.building || "", floor: r.floor || "" };
+      }));
     },
 
     categoryList: function () {
@@ -726,15 +768,15 @@
       return write("fixlyCategories", list);
     },
 
-    addRoom: function (name) {
-      var rooms = this.rooms();
-      rooms.push(name);
-      rooms.sort(function (a, b) { return a.localeCompare(b, "cs", { numeric: true }); });
+    addRoom: function (name, building, floor) {
+      var rooms = this.roomList();
+      rooms.push({ name: name, building: building || "", floor: building ? (floor || "") : "" });
+      rooms.sort(function (a, b) { return a.name.localeCompare(b.name, "cs", { numeric: true }); });
       return this.saveRooms(rooms);
     },
 
-    removeRoom: function (name) {
-      return this.saveRooms(this.rooms().filter(function (r) { return r !== name; }));
+    removeRoom: function (label) {
+      return this.saveRooms(this.roomList().filter(function (r) { return r.label !== label; }));
     },
 
     /* „Ostatní" necháme vždy na konci */

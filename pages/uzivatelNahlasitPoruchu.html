@@ -45,6 +45,8 @@
 
       <div class="form-group" id="roomGroup">
         <label for="room">Kde se závada nachází? *</label>
+        <div class="building-picker" id="buildingPicker" role="radiogroup" aria-label="Budova"></div>
+        <select id="floor" class="field-control floor-select" aria-label="Patro" hidden></select>
         <select id="room" class="field-control"></select>
         <input type="text" id="otherRoom" class="field-control other-room" placeholder="Napište místo, např. Šatna u tělocvičny" maxlength="50" hidden>
         <div class="error-msg"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>

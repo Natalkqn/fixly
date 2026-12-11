@@ -50,6 +50,11 @@
 
     <form class="add-form" id="roomForm" novalidate>
       <div class="add-row">
+        <select id="roomBuilding" class="field-control" aria-label="Budova nové místnosti"></select>
+        <input type="text" id="roomFloor" class="field-control" maxlength="30" placeholder="Patro, např. 2. patro" aria-label="Patro nové místnosti" list="floorOptions">
+        <datalist id="floorOptions"></datalist>
+      </div>
+      <div class="add-row">
         <input type="text" id="roomInput" class="field-control" maxlength="50" placeholder="Nová místnost" aria-label="Název nové místnosti">
         <button type="submit" class="btn-add"><i class="ti ti-plus" aria-hidden="true"></i>Přidat</button>
       </div>
@@ -74,7 +79,7 @@
 
   </main>
 
-  <nav class="nav" id="nav" data-active="settings"></nav>
+  <nav class="nav" id="nav" data-active="catalog"></nav>
 
   <script src="../js/pages/spravceKatalog.js"></script>
 

@@ -124,3 +124,24 @@ h1 { font-size: 20px; }
 .btn-add:hover { background: var(--primary-dark); }
 
 .add-form .field-control { background: var(--surface); }
+
+/* Nadpis skupiny místností (budova · patro) */
+.room-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 6px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.room-group-title:first-child { border-top: none; padding-top: 10px; }
+.room-group-title i { font-size: 16px; color: var(--accent-ink); }
+.room-group-title .count { margin-left: auto; }
+.room-group-title + .item { border-top: none; }
+
+.add-row .field-control:disabled { opacity: 0.55; }

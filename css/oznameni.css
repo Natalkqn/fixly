@@ -4,6 +4,21 @@
 
 .header-row { margin-bottom: 12px; }
 
+/* Barvy bublin: nepřečtené výrazně bílé s proužkem, přečtené lehce zašedlé */
+:root {
+  --notif-unread-bg: #ffffff;
+  --notif-read-bg: #f4f2ee;
+  --notif-border: rgba(65, 54, 40, 0.10);
+  --notif-read-ink: #55595f;
+}
+
+html[data-theme="dark"] {
+  --notif-unread-bg: #30353d;
+  --notif-read-bg: #23262b;
+  --notif-border: rgba(255, 255, 255, 0.08);
+  --notif-read-ink: #b9c1c8;
+}
+
 .notif-toolbar {
   display: flex;
   gap: 8px;
@@ -57,9 +72,11 @@
 
 .notif-item {
   position: relative;
-  background: var(--surface);
+  overflow: hidden;
+  background: var(--notif-read-bg);
+  border: 1px solid var(--notif-border);
   border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(65, 54, 40, 0.05);
+  box-shadow: 0 2px 8px rgba(65, 54, 40, 0.05);
   transition: transform 0.2s ease, opacity 0.25s ease, background-color 0.3s ease, box-shadow 0.2s ease;
 }
 
@@ -68,7 +85,28 @@
   box-shadow: 0 12px 28px rgba(65, 54, 40, 0.09);
 }
 
-.notif-item.unread { background: var(--surface-unread); }
+/* Přečtené: tlumený text a ikona */
+.notif-item:not(.unread) .notif-text { color: var(--notif-read-ink); }
+.notif-item:not(.unread) .notif-icon { filter: grayscale(0.6); opacity: 0.75; }
+
+/* Nepřečtené: bílá bublina, stín a barevný proužek vlevo */
+.notif-item.unread {
+  background: var(--notif-unread-bg);
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(65, 54, 40, 0.11);
+}
+
+.notif-item.unread::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--primary);
+}
+
+html[data-theme="dark"] .notif-item.unread::before { background: var(--accent-ink); }
 
 .notif-item.removing {
   opacity: 0;
@@ -108,7 +146,7 @@
   height: 11px;
   border-radius: 50%;
   background: var(--red);
-  border: 2px solid var(--surface-unread);
+  border: 2px solid var(--notif-unread-bg);
 }
 
 .notif-icon.orange { background: rgba(217, 119, 6, 0.12);  color: var(--orange); }
