@@ -61,6 +61,21 @@
         <div class="error-msg"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>
       </div>
 
+      <div class="form-group" id="priorityGroup">
+        <label id="priorityLabel">Jak moc to spěchá?</label>
+        <div class="priority-picker" role="radiogroup" aria-labelledby="priorityLabel">
+          <button type="button" class="priority-btn nizka" role="radio" aria-checked="false" data-priority="nizka">
+            <i class="ti ti-flag" aria-hidden="true"></i><span>Nízká</span><small>počká to</small>
+          </button>
+          <button type="button" class="priority-btn stredni active" role="radio" aria-checked="true" data-priority="stredni">
+            <i class="ti ti-flag" aria-hidden="true"></i><span>Střední</span><small>běžná závada</small>
+          </button>
+          <button type="button" class="priority-btn vysoka" role="radio" aria-checked="false" data-priority="vysoka">
+            <i class="ti ti-flag" aria-hidden="true"></i><span>Vysoká</span><small>brání výuce</small>
+          </button>
+        </div>
+      </div>
+
       <div class="form-group" id="descGroup">
         <label for="description">Bližší popis závady</label>
         <textarea id="description" class="field-control textarea-control" maxlength="1000" placeholder="Popište podrobněji, v čem spočívá problém…"></textarea>

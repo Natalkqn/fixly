@@ -422,7 +422,7 @@
         photos: form.photos || [],
         photo: (form.photos || [])[0] || null,
         status: "nove",
-        priority: "stredni",
+        priority: form.priority || "stredni",
         assignedTo: null,
         mine: true,
         date: new Date().toISOString()
@@ -442,6 +442,7 @@
       if (!r || !r.mine || r.status !== "nove") return false;
       var ok = saveEdit(id, {
         title: form.title, room: form.room, category: form.category,
+        priority: form.priority || r.priority,
         description: form.description || "",
         photos: form.photos || [], photo: (form.photos || [])[0] || null
       });

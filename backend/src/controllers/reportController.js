@@ -74,7 +74,13 @@ async function udajeZFormulare(body) {
   const popis = text(body.popis, 2000, 'Popis');
   const mistnost = await urcitMistnost(body);
   const kategorie_id = await urcitKategorii(body);
-  return { titulek, popis: popis || null, kategorie_id, ...mistnost };
+  // Priorita od nahlašovatele (nepovinná, správce ji může změnit)
+  let priorita = null;
+  if (body.priorita != null && body.priorita !== '') {
+    if (!Object.prototype.hasOwnProperty.call(PRIORITY, body.priorita)) throw new ApiChyba(400, 'Neplatná priorita.');
+    priorita = body.priorita;
+  }
+  return { titulek, popis: popis || null, kategorie_id, priorita, ...mistnost };
 }
 
 
@@ -175,17 +181,18 @@ exports.createHlaseni = async (req, res) => {
 
   // Sloupec foto = první fotka (podle něj se pozná „má fotku“), fotky = všechny
   const noveHlaseni = await db.query(
-    `INSERT INTO hlaseni (uzivatel_id, mistnost_id, mistnost_vlastni, kategorie_id, titulek, popis, foto, fotky, stav)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'nove')
+    `INSERT INTO hlaseni (uzivatel_id, mistnost_id, mistnost_vlastni, kategorie_id, titulek, popis, foto, fotky, stav, priorita)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'nove', COALESCE($9, 'stredni'))
      RETURNING id`,
     [req.uzivatel.id, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, u.titulek, u.popis,
-     seznamFotek[0] || null, seznamFotek.length ? seznamFotek : null]
+     seznamFotek[0] || null, seznamFotek.length ? seznamFotek : null, u.priorita]
   );
   const hlaseni = await dotazy.jednoHlaseni(noveHlaseni.rows[0].id, req.uzivatel.id, false);
 
   await upozornitSpravce({
     typ: 'new', hlaseniId: hlaseni.id, krome: req.uzivatel.id,
-    text: 'Nové hlášení ' + nazevTag(hlaseni.titulek) + ' · ' + esc(hlaseni.mistnost_nazev)
+    text: 'Nové hlášení ' + nazevTag(hlaseni.titulek) + ' · ' + esc(hlaseni.mistnost_nazev) +
+      (hlaseni.priorita === 'vysoka' ? ' · <strong>vysoká priorita</strong>' : '')
   });
 
   res.status(201).json({
@@ -210,9 +217,10 @@ exports.updateHlaseni = async (req, res) => {
     `UPDATE hlaseni SET titulek = $2, popis = $3, mistnost_id = $4, mistnost_vlastni = $5, kategorie_id = $6,
             foto = CASE WHEN $7 THEN $8 ELSE foto END,
             fotky = CASE WHEN $7 THEN $9::text[] ELSE fotky END,
+            priorita = COALESCE($10, priorita),
             aktualizovano_at = NOW()
      WHERE id = $1`,
-    [h.id, u.titulek, u.popis, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, zmenitFoto, prvni, vsechny]
+    [h.id, u.titulek, u.popis, u.mistnost_id, u.mistnost_vlastni, u.kategorie_id, zmenitFoto, prvni, vsechny, u.priorita]
   );
   await dotazy.zapsatHistorii(h.id, 'Nahlašovatel upravil hlášení');
 

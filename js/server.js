@@ -58,6 +58,8 @@
       title: r.titulek,
       description: r.popis || "",
       room: r.mistnost_nazev,
+      building: r.mistnost_budova || "",
+      floor: r.mistnost_patro || "",
       category: r.kategorie_nazev,
       status: r.stav === "v_reseni" ? "reseni" : r.stav,
       priority: r.priorita || "stredni",
@@ -332,6 +334,7 @@
       titulek: form.title,
       mistnost: form.room,
       mistnost_id: form.roomId || undefined,
+      priorita: form.priority || undefined,
       kategorie: form.category,
       popis: form.description || "",
       fotky: form.photos || (form.photo ? [form.photo] : [])

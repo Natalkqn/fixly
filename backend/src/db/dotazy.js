@@ -13,6 +13,7 @@ const HLASENI_SELECT = `
     h.potvrzeno, h.znovu_otevreno, h.slouceno_do, h.uzivatel_id,
     u.jmeno AS autor_jmeno,
     COALESCE(mistnost_popisek(m.id), h.mistnost_vlastni, '') AS mistnost_nazev,
+    m.budova AS mistnost_budova, m.patro AS mistnost_patro,
     COALESCE(k.nazev, '') AS kategorie_nazev,
     h.mistnost_id, h.kategorie_id,
     (h.foto IS NOT NULL) AS ma_foto,

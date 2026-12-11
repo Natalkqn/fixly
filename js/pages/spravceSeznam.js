@@ -35,6 +35,7 @@ Fixly.ready(function () {
   var currentFilter = "all";
   var currentSort = "newest";
   var currentCat = "all";
+  var placeFilter = null;   /* budova a patro – vytvoří se níž */
   var query = "";
 
   /* Odkaz z hlavní stránky: spravceSeznam.html?stav=nove */
@@ -56,7 +57,7 @@ Fixly.ready(function () {
       return '<button type="button" class="filter-chip' + (c === currentCat ? " active" : "") +
              '" data-cat="' + esc(c) + '">' + (c === "all" ? "Všechny" : esc(c)) + '</button>';
     }).join("");
-    filterBtn.classList.toggle("active", currentCat !== "all");
+    filterBtn.classList.toggle("active", currentCat !== "all" || (placeFilter && placeFilter.active()));
   }
 
   function render() {
@@ -68,6 +69,7 @@ Fixly.ready(function () {
     var visible = all.filter(function (r) {
       if (!matchStatus(r, currentFilter)) return false;
       if (currentCat !== "all" && r.category !== currentCat) return false;
+      if (!placeFilter.matches(r)) return false;
       if (q && (r.title + " " + r.room + " " + r.author + " " + r.category).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
@@ -155,6 +157,8 @@ Fixly.ready(function () {
     render();
     sheet.close();
   });
+
+  placeFilter = Fixly.placeFilter(document.getElementById("placeFilter"), function () { renderCats(); render(); });
 
   renderCats();
   render();

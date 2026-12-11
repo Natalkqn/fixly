@@ -192,6 +192,25 @@ html[data-theme="dark"] select.field-control {
   object-fit: cover;
 }
 
+/* Filtr podle budovy a patra (seznamy hlášení) */
+.place-filter { margin-bottom: 8px; }
+
+.place-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 4px 0 10px;
+}
+
+.place-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 /* Preloader – kostra stránky při načítání dat ze serveru (vkládá js/core.js) */
 html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
 

@@ -58,7 +58,7 @@ Fixly.ready(function () {
     var visible = all.filter(function (r) {
       var ownerOk = currentTab === "all" || isMine(r);
       var textOk = !query || (r.title + " " + r.room + " " + r.category).toLowerCase().indexOf(query) !== -1;
-      return ownerOk && statusOk(r) && textOk;
+      return ownerOk && statusOk(r) && textOk && placeFilter.matches(r);
     });
 
     visible.sort(function (a, b) {
@@ -127,6 +127,11 @@ Fixly.ready(function () {
       render();
       closeModal();
     });
+  });
+
+  var placeFilter = Fixly.placeFilter(document.getElementById("placeFilter"), function () {
+    openBtn.classList.toggle("active", placeFilter.active());
+    render();
   });
 
   render();

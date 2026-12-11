@@ -17,6 +17,21 @@ Fixly.ready(function () {
   var similarBox = document.getElementById("similarBox");
   var submitBtn = document.getElementById("submitBtn");
 
+  /* ---------- Priorita (nepovinná, výchozí střední) ---------- */
+  var priority = "stredni";
+  var priorityBtns = document.querySelectorAll(".priority-btn");
+  function setPriority(p) {
+    priority = p;
+    priorityBtns.forEach(function (b) {
+      var on = b.getAttribute("data-priority") === p;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", String(on));
+    });
+  }
+  priorityBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setPriority(b.getAttribute("data-priority")); });
+  });
+
   var MAX_PHOTOS = 5;
   var photos = [];   /* zmenšené fotky jako data URL */
 
@@ -288,6 +303,7 @@ Fixly.ready(function () {
     document.getElementById("successTitle").textContent = "Změny byly uloženy";
 
     titleInput.value = editing.title;
+    setPriority(editing.priority || "stredni");
     if (!selectRoomLabel(editing.room)) {
       roomSelect.value = OTHER;
       otherRoom.hidden = false;
@@ -334,6 +350,7 @@ Fixly.ready(function () {
       title: title,
       room: room,
       roomId: roomSelect.value === OTHER ? null : selectedRoomId(),
+      priority: priority,
       category: categorySelect.value,
       description: description.value.trim(),
       photos: photos.slice()

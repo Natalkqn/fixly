@@ -19,6 +19,12 @@
   transition: all 0.2s ease;
 }
 
+.icon-btn-filter.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
 .icon-btn-filter:hover {
   transform: translateY(-1px);
   background: var(--primary);

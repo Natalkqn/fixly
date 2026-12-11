@@ -313,6 +313,80 @@
     return { open: open, close: close };
   };
 
+  /* ---------- Filtr podle budovy a patra (seznamy hlášení) ----------
+     Fixly.placeFilter(element, onChange) vykreslí volbu budovy a patra
+     a vrátí { matches(report), active() }. Nabízí jen budovy, které už
+     mají zařazené místnosti. */
+  Fixly.BUILDINGS = ["Hlavní budova", "VOŠ", "Školka"];
+
+  Fixly.placeFilter = function (el, onChange) {
+    var data = Fixly.data;
+    var rooms = data.roomList ? data.roomList() : [];
+    var byLabel = {};
+    rooms.forEach(function (r) { byLabel[r.label] = r; });
+
+    var buildings = [];
+    Fixly.BUILDINGS.concat(rooms.map(function (r) { return r.building; })).forEach(function (b) {
+      if (b && buildings.indexOf(b) === -1 && rooms.some(function (r) { return r.building === b; })) buildings.push(b);
+    });
+    var state = { building: "", floor: "" };
+
+    function place(r) {
+      if (r.building !== undefined && r.building !== "") return { building: r.building, floor: r.floor || "" };
+      var m = byLabel[r.room];
+      return m ? { building: m.building, floor: m.floor } : { building: "", floor: "" };
+    }
+
+    function floorsOf(b) {
+      var f = [];
+      rooms.forEach(function (r) { if (r.building === b && r.floor && f.indexOf(r.floor) === -1) f.push(r.floor); });
+      return f.sort(function (x, y) { return x.localeCompare(y, "cs", { numeric: true }); });
+    }
+
+    function chip(kind, value, label, on) {
+      return '<button type="button" class="filter-chip place-chip' + (on ? " active" : "") + '" data-' + kind + '="' +
+        Fixly.esc(value) + '" aria-pressed="' + on + '">' + Fixly.esc(label) + '</button>';
+    }
+
+    function render() {
+      if (!buildings.length) { el.innerHTML = ""; el.hidden = true; return; }
+      el.hidden = false;
+      var html = '<div class="place-label">Budova</div><div class="place-chips">' +
+        chip("building", "", "Všechny", !state.building) +
+        buildings.map(function (b) { return chip("building", b, b, state.building === b); }).join("") + '</div>';
+      var floors = state.building ? floorsOf(state.building) : [];
+      if (floors.length) {
+        html += '<div class="place-label">Patro</div><div class="place-chips">' +
+          chip("floor", "", "Všechna", !state.floor) +
+          floors.map(function (f) { return chip("floor", f, f, state.floor === f); }).join("") + '</div>';
+      }
+      el.innerHTML = html;
+    }
+
+    el.addEventListener("click", function (e) {
+      var btn = e.target.closest(".place-chip");
+      if (!btn) return;
+      if (btn.hasAttribute("data-building")) {
+        state.building = btn.getAttribute("data-building");
+        state.floor = "";
+      } else {
+        state.floor = btn.getAttribute("data-floor");
+      }
+      render();
+      if (onChange) onChange();
+    });
+
+    render();
+    return {
+      matches: function (r) {
+        if (!state.building) return true;
+        var p = place(r);
+        return p.building === state.building && (!state.floor || p.floor === state.floor);
+      },
+      active: function () { return !!state.building; }
+    };
+  };
+
   /* ---------- Textové pole, které roste s textem ---------- */
   Fixly.autosize = function (textarea) {
     function fit() {
