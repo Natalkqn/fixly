@@ -12,6 +12,7 @@ Node.js + Express 5 + PostgreSQL (Neon). Přihlášení přes JWT token.
    ```bash
    npm install          # stáhne knihovny (jen poprvé)
    npm run db:migrate   # vytvoří / aktualizuje tabulky (podle schema.sql)
+   npm run db:testdata -- --ano   # (nepovinné) testovací účty a hlášení, heslo Test1234
    npm run dev          # spustí server na http://localhost:5000
    ```
 
