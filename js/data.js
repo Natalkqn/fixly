@@ -90,14 +90,13 @@
      [patro, [místnosti], původní názvy, které se tím zařadí] */
   var BUILDING_ROOMS = {
     "VOŠ": [
-      ["1. patro", ["jídelna", "aula", "VOŠ WC ženy", "VOŠ šatny"]],
-      ["2. patro", ["204V", "205V", "207V", "208V", "209V", "WC muži", "WC učitelé"]],
-      ["3. patro", ["304V", "305V", "306V", "309V", "310V", "WC muži", "WC učitelé"]],
-      ["4. patro", ["404V", "405V", "409V", "ATE"]]
+      ["1. patro", ["127 WC zaměstnanci", "123 WC zaměstnanci", "122 WC zaměstnanci", "114V", "117V", "118V", "119V", "120V", "121V", "jídelna", "111 školník", "110 rozvodna", "WC dívky", "šatna", "chodba"]],
+      ["2. patro", ["204V", "205V", "207V", "208V", "209V", "211V", "212V", "223 TV", "aula", "222 WC zaměstnanci", "213 WC muži", "chodba"]],
+      ["3. patro", ["304V", "305V", "306V", "308V", "309V", "310V", "320 WC zaměstnanci", "312 WC muži", "319 úklid", "chodba"]],
+      ["4. patro", ["404V", "405V", "406V", "408V", "409V", "410V", "411V", "ATE", "WC", "chodba"]]
     ]
   };
-  var MOVED_ROOMS = ["jídelna", "aula", "šatny VOŠ", "204V", "205V", "207V", "208V", "209V",
-    "304V", "305V", "306V", "309V", "310V", "404V", "405V", "409V", "ATE"];
+  var MOVED_ROOMS = ["204V", "205V", "207V", "208V", "209V", "304V", "305V", "306V", "309V", "310V", "404V", "405V", "409V", "ATE", "aula", "jídelna", "šatny VOŠ"];
 
   var BASE_ROOM_LIST = BASE_ROOMS
     .filter(function (n) { return MOVED_ROOMS.indexOf(n) === -1; })

@@ -275,7 +275,7 @@ WHERE NOT EXISTS (SELECT 1 FROM mistnosti);
 
 -- =========================================================
 -- Rozdělení místností: budova → patro → místnost
--- Zatím VOŠ. Stejně pojmenovaná nezařazená místnost (např. „204V")
+-- Zatím VOŠ (podle obchůzky školy). Stejně pojmenovaná nezařazená místnost (např. „204V")
 -- se jen zařadí, takže stará hlášení zůstanou u ní.
 -- Smazanou místnost (aktivni = false) znovu nepřidá.
 -- =========================================================
@@ -285,28 +285,53 @@ DECLARE
   m_id  INTEGER;
 BEGIN
   FOR r IN SELECT * FROM (VALUES
-    ('VOŠ', '1. patro', 'jídelna',     'jídelna'),
-    ('VOŠ', '1. patro', 'aula',        'aula'),
-    ('VOŠ', '1. patro', 'VOŠ WC ženy', NULL),
-    ('VOŠ', '1. patro', 'VOŠ šatny',   'šatny VOŠ'),
-    ('VOŠ', '2. patro', '204V',        '204V'),
-    ('VOŠ', '2. patro', '205V',        '205V'),
-    ('VOŠ', '2. patro', '207V',        '207V'),
-    ('VOŠ', '2. patro', '208V',        '208V'),
-    ('VOŠ', '2. patro', '209V',        '209V'),
-    ('VOŠ', '2. patro', 'WC muži',     NULL),
-    ('VOŠ', '2. patro', 'WC učitelé',  NULL),
-    ('VOŠ', '3. patro', '304V',        '304V'),
-    ('VOŠ', '3. patro', '305V',        '305V'),
-    ('VOŠ', '3. patro', '306V',        '306V'),
-    ('VOŠ', '3. patro', '309V',        '309V'),
-    ('VOŠ', '3. patro', '310V',        '310V'),
-    ('VOŠ', '3. patro', 'WC muži',     NULL),
-    ('VOŠ', '3. patro', 'WC učitelé',  NULL),
-    ('VOŠ', '4. patro', '404V',        '404V'),
-    ('VOŠ', '4. patro', '405V',        '405V'),
-    ('VOŠ', '4. patro', '409V',        '409V'),
-    ('VOŠ', '4. patro', 'ATE',         'ATE')
+    ('VOŠ', '1. patro', '127 WC zaměstnanci', NULL),
+    ('VOŠ', '1. patro', '123 WC zaměstnanci', NULL),
+    ('VOŠ', '1. patro', '122 WC zaměstnanci', NULL),
+    ('VOŠ', '1. patro', '114V', NULL),
+    ('VOŠ', '1. patro', '117V', NULL),
+    ('VOŠ', '1. patro', '118V', NULL),
+    ('VOŠ', '1. patro', '119V', NULL),
+    ('VOŠ', '1. patro', '120V', NULL),
+    ('VOŠ', '1. patro', '121V', NULL),
+    ('VOŠ', '1. patro', 'jídelna', 'jídelna'),
+    ('VOŠ', '1. patro', '111 školník', NULL),
+    ('VOŠ', '1. patro', '110 rozvodna', NULL),
+    ('VOŠ', '1. patro', 'WC dívky', NULL),
+    ('VOŠ', '1. patro', 'šatna', 'šatny VOŠ'),
+    ('VOŠ', '1. patro', 'chodba', NULL),
+    ('VOŠ', '2. patro', '204V', '204V'),
+    ('VOŠ', '2. patro', '205V', '205V'),
+    ('VOŠ', '2. patro', '207V', '207V'),
+    ('VOŠ', '2. patro', '208V', '208V'),
+    ('VOŠ', '2. patro', '209V', '209V'),
+    ('VOŠ', '2. patro', '211V', NULL),
+    ('VOŠ', '2. patro', '212V', NULL),
+    ('VOŠ', '2. patro', '223 TV', NULL),
+    ('VOŠ', '2. patro', 'aula', 'aula'),
+    ('VOŠ', '2. patro', '222 WC zaměstnanci', NULL),
+    ('VOŠ', '2. patro', '213 WC muži', NULL),
+    ('VOŠ', '2. patro', 'chodba', NULL),
+    ('VOŠ', '3. patro', '304V', '304V'),
+    ('VOŠ', '3. patro', '305V', '305V'),
+    ('VOŠ', '3. patro', '306V', '306V'),
+    ('VOŠ', '3. patro', '308V', NULL),
+    ('VOŠ', '3. patro', '309V', '309V'),
+    ('VOŠ', '3. patro', '310V', '310V'),
+    ('VOŠ', '3. patro', '320 WC zaměstnanci', NULL),
+    ('VOŠ', '3. patro', '312 WC muži', NULL),
+    ('VOŠ', '3. patro', '319 úklid', NULL),
+    ('VOŠ', '3. patro', 'chodba', NULL),
+    ('VOŠ', '4. patro', '404V', '404V'),
+    ('VOŠ', '4. patro', '405V', '405V'),
+    ('VOŠ', '4. patro', '406V', NULL),
+    ('VOŠ', '4. patro', '408V', NULL),
+    ('VOŠ', '4. patro', '409V', '409V'),
+    ('VOŠ', '4. patro', '410V', NULL),
+    ('VOŠ', '4. patro', '411V', NULL),
+    ('VOŠ', '4. patro', 'ATE', 'ATE'),
+    ('VOŠ', '4. patro', 'WC', NULL),
+    ('VOŠ', '4. patro', 'chodba', NULL)
   ) AS v(budova, patro, nazev, stary_nazev)
   LOOP
     CONTINUE WHEN EXISTS (
