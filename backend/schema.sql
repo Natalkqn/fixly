@@ -275,7 +275,7 @@ WHERE NOT EXISTS (SELECT 1 FROM mistnosti);
 
 -- =========================================================
 -- Rozdělení místností: budova → patro → místnost
--- Zatím VOŠ (podle obchůzky školy). Stejně pojmenovaná nezařazená místnost (např. „204V")
+-- VOŠ a Školka (podle obchůzky školy). Stejně pojmenovaná nezařazená místnost (např. „204V")
 -- se jen zařadí, takže stará hlášení zůstanou u ní.
 -- Smazanou místnost (aktivni = false) znovu nepřidá.
 -- =========================================================
@@ -331,7 +331,25 @@ BEGIN
     ('VOŠ', '4. patro', '411V', NULL),
     ('VOŠ', '4. patro', 'ATE', 'ATE'),
     ('VOŠ', '4. patro', 'WC', NULL),
-    ('VOŠ', '4. patro', 'chodba', NULL)
+    ('VOŠ', '4. patro', 'chodba', NULL),
+    ('Školka', '1. patro', '1C', NULL),
+    ('Školka', '1. patro', '101', NULL),
+    ('Školka', '1. patro', '129', NULL),
+    ('Školka', '1. patro', '149', NULL),
+    ('Školka', '1. patro', '150', NULL),
+    ('Školka', '1. patro', '151', NULL),
+    ('Školka', '1. patro', 'Info', NULL),
+    ('Školka', '1. patro', 'Šatna', 'šatny školka'),
+    ('Školka', '2. patro', '201', NULL),
+    ('Školka', '2. patro', '202', NULL),
+    ('Školka', '2. patro', '203', NULL),
+    ('Školka', '2. patro', '204', NULL),
+    ('Školka', '2. patro', '205', NULL),
+    ('Školka', '2. patro', '207', NULL),
+    ('Školka', '2. patro', '208', NULL),
+    ('Školka', '2. patro', '209', NULL),
+    ('Školka', '2. patro', '216', NULL),
+    ('Školka', '2. patro', '217', NULL)
   ) AS v(budova, patro, nazev, stary_nazev)
   LOOP
     CONTINUE WHEN EXISTS (
