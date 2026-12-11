@@ -125,23 +125,41 @@ h1 { font-size: 20px; }
 
 .add-form .field-control { background: var(--surface); }
 
-/* Nadpis skupiny místností (budova · patro) */
-.room-group-title {
+/* Rozbalovací skupiny místností: budova → patro */
+#roomList { padding: 4px 12px; }
+
+.room-group { border-top: 1px solid var(--line); }
+.room-group:first-child { border-top: none; }
+
+.room-group > summary {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px 0 6px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
+  gap: 10px;
+  min-height: 52px;
+  list-style: none;
+  cursor: pointer;
   font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.room-group-title:first-child { border-top: none; padding-top: 10px; }
-.room-group-title i { font-size: 16px; color: var(--accent-ink); }
-.room-group-title .count { margin-left: auto; }
-.room-group-title + .item { border-top: none; }
+.room-group > summary::-webkit-details-marker { display: none; }
+.room-group > summary > .ti:first-child { font-size: 19px; color: var(--accent-ink); }
+.room-group > summary .group-name { flex: 1; min-width: 0; }
+.room-group > summary .count { color: var(--muted); }
+.group-arrow { color: var(--muted); font-size: 18px; transition: transform 0.2s ease; }
+.room-group[open] > summary .group-arrow { transform: rotate(180deg); }
+.room-group > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+
+.building-group > summary { font-size: 16px; }
+.building-group > .group-body { padding: 0 0 8px 14px; }
+
+.floor-group > summary { min-height: 46px; font-size: 14px; font-weight: 600; }
+.floor-group > .group-body { padding: 0 0 10px 12px; border-left: 2px solid var(--line); margin-left: 8px; }
+
+.group-empty { font-size: 13px; color: var(--muted); padding: 8px 0; }
+
+.floor-add { display: flex; gap: 8px; margin-top: 8px; }
+.floor-add .field-control { flex: 1; min-width: 0; background: var(--surface); }
+
+.add-hint { font-size: 13px; color: var(--muted); margin: 4px 4px 8px; }
 
 .add-row .field-control:disabled { opacity: 0.55; }

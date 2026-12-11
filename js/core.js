@@ -318,6 +318,12 @@
      a vrátí { matches(report), active() }. Nabízí jen budovy, které už
      mají zařazené místnosti. */
   Fixly.BUILDINGS = ["Hlavní budova", "VOŠ", "Školka"];
+  /* Patra, která správa místností nabízí i bez místností */
+  Fixly.BUILDING_FLOORS = {
+    "Hlavní budova": ["1. patro", "2. patro", "3. patro"],
+    "VOŠ": ["1. patro", "2. patro", "3. patro", "4. patro"],
+    "Školka": ["1. patro", "2. patro"]
+  };
 
   Fixly.placeFilter = function (el, onChange) {
     var data = Fixly.data;

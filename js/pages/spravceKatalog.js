@@ -38,7 +38,7 @@ Fixly.ready(function () {
     var b = roomBuilding.value;
     roomFloor.disabled = !b;
     if (!b) roomFloor.value = "";
-    var floors = [];
+    var floors = ((Fixly.BUILDING_FLOORS || {})[b] || []).slice();
     allRooms().forEach(function (r) { if (r.building === b && r.floor && floors.indexOf(r.floor) === -1) floors.push(r.floor); });
     document.getElementById("floorOptions").innerHTML = floors.sort(cmp).map(function (f) {
       return '<option value="' + esc(f) + '">';
@@ -47,39 +47,94 @@ Fixly.ready(function () {
 
   roomBuilding.addEventListener("change", renderFloorOptions);
 
+  /* Které skupiny jsou rozbalené (zůstanou i po přidání nebo smazání) */
+  var openGroups = {};
+  roomList.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (d.tagName === "DETAILS") openGroups[d.getAttribute("data-key")] = d.open;
+  }, true);
+
+  function roomItem(it) {
+    var used = usage("room", it.r.label);
+    return '<div class="item">' +
+      '<i class="ti ti-door" aria-hidden="true"></i>' +
+      '<div class="item-main"><div class="item-name">' + esc(it.r.name) + '</div></div>' +
+      (used ? '<span class="item-used">' + used + '× nahlášeno</span>' : "") +
+      '<button type="button" class="btn-del" data-index="' + it.i + '" aria-label="Smazat místnost ' + esc(it.r.label) + '"><i class="ti ti-trash" aria-hidden="true"></i></button>' +
+    '</div>';
+  }
+
+  function group(key, cls, icon, title, count, inner) {
+    return '<details class="room-group ' + cls + '" data-key="' + esc(key) + '"' + (openGroups[key] ? " open" : "") + '>' +
+      '<summary><i class="ti ' + icon + '" aria-hidden="true"></i><span class="group-name">' + esc(title) + '</span>' +
+        '<span class="count">' + count + '</span><i class="ti ti-chevron-down group-arrow" aria-hidden="true"></i></summary>' +
+      '<div class="group-body">' + inner + '</div></details>';
+  }
+
   function renderRooms() {
     var rooms = allRooms();
     document.getElementById("roomCount").textContent = rooms.length;
+    var FLOORS = Fixly.BUILDING_FLOORS || {};
 
-    /* skupiny: budova · patro (nezařazené na konci) */
-    var groups = {};
-    var order = [];
-    rooms.forEach(function (r, i) {
-      var key = r.building ? r.building + (r.floor ? " · " + r.floor : "") : "Nezařazené místnosti";
-      if (!groups[key]) { groups[key] = []; order.push({ key: key, b: r.building, f: r.floor }); }
-      groups[key].push({ r: r, i: i });
-    });
-    order.sort(function (x, y) {
-      var bx = x.b ? BUILDINGS.indexOf(x.b) : 99, by = y.b ? BUILDINGS.indexOf(y.b) : 99;
-      if (bx === -1) bx = 50;
-      if (by === -1) by = 50;
-      return bx - by || cmp(x.b || "", y.b || "") || cmp(x.f || "", y.f || "");
-    });
+    /* budovy: pevné pořadí, pak další z databáze */
+    var buildings = BUILDINGS.slice();
+    rooms.forEach(function (r) { if (r.building && buildings.indexOf(r.building) === -1) buildings.push(r.building); });
 
-    roomList.innerHTML = order.map(function (g) {
-      return '<div class="room-group-title"><i class="ti ' + (g.b ? "ti-building" : "ti-dots") + '" aria-hidden="true"></i>' + esc(g.key) +
-          '<span class="count">' + groups[g.key].length + '</span></div>' +
-        groups[g.key].sort(function (x, y) { return cmp(x.r.name, y.r.name); }).map(function (it) {
-          var used = usage("room", it.r.label);
-          return '<div class="item">' +
-            '<i class="ti ti-door" aria-hidden="true"></i>' +
-            '<div class="item-main"><div class="item-name">' + esc(it.r.name) + '</div></div>' +
-            (used ? '<span class="item-used">' + used + '× nahlášeno</span>' : "") +
-            '<button type="button" class="btn-del" data-index="' + it.i + '" aria-label="Smazat místnost ' + esc(it.r.label) + '"><i class="ti ti-trash" aria-hidden="true"></i></button>' +
-          '</div>';
-        }).join("");
+    var html = buildings.map(function (b) {
+      var floors = (FLOORS[b] || []).slice();
+      rooms.forEach(function (r) { if (r.building === b && floors.indexOf(r.floor || "") === -1) floors.push(r.floor || ""); });
+      floors.sort(cmp);
+      var inB = rooms.filter(function (r) { return r.building === b; }).length;
+
+      var inner = floors.map(function (f) {
+        var items = [];
+        rooms.forEach(function (r, i) { if (r.building === b && (r.floor || "") === f) items.push({ r: r, i: i }); });
+        items.sort(function (x, y) { return cmp(x.r.name, y.r.name); });
+        var key = b + "|" + f;
+        return group(key, "floor-group", "ti-stairs", f || "Bez patra", items.length,
+          (items.length ? items.map(roomItem).join("") : '<p class="group-empty">Zatím tu nejsou žádné místnosti.</p>') +
+          '<form class="floor-add" data-building="' + esc(b) + '" data-floor="' + esc(f) + '" novalidate>' +
+            '<input type="text" class="field-control" maxlength="50" placeholder="Nová místnost" aria-label="Nová místnost – ' + esc(b + ", " + (f || "bez patra")) + '">' +
+            '<button type="submit" class="btn-add"><i class="ti ti-plus" aria-hidden="true"></i>Přidat</button>' +
+          '</form>');
+      }).join("");
+      return group(b, "building-group", b === "Školka" ? "ti-horse-toy" : "ti-building", b, inB, inner);
     }).join("");
+
+    var loose = [];
+    rooms.forEach(function (r, i) { if (!r.building) loose.push({ r: r, i: i }); });
+    if (loose.length) {
+      loose.sort(function (x, y) { return cmp(x.r.name, y.r.name); });
+      html += group("nezarazene", "building-group", "ti-dots", "Nezařazené místnosti", loose.length, loose.map(roomItem).join(""));
+    }
+    roomList.innerHTML = html;
   }
+
+  function addRoom(name, building, floor, done) {
+    var rooms = allRooms();
+    if (rooms.some(function (r) { return same(r.name, name) && r.building === building && same(r.floor, floor); })) {
+      Fixly.toast("Tato místnost už v seznamu je", "ti-alert-triangle");
+      return;
+    }
+    if (building) { openGroups[building] = true; openGroups[building + "|" + floor] = true; }
+    Fixly.after(data.addRoom(name, building, floor), function () {
+      renderRooms();
+      renderBuildingSelect();
+      Fixly.toast("Místnost přidána");
+      if (done) done();
+    });
+  }
+
+  /* Přidání místnosti přímo v patře */
+  roomList.addEventListener("submit", function (e) {
+    var f = e.target.closest(".floor-add");
+    if (!f) return;
+    e.preventDefault();
+    var input = f.querySelector("input");
+    var name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    addRoom(name, f.getAttribute("data-building"), f.getAttribute("data-floor"));
+  });
 
   roomList.addEventListener("click", function (e) {
     var btn = e.target.closest(".btn-del");
@@ -94,23 +149,13 @@ Fixly.ready(function () {
     });
   });
 
+  /* Přidání jinam (jiná budova, nové patro, bez budovy) */
   document.getElementById("roomForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var name = roomInput.value.trim();
     if (!name) { roomInput.focus(); return; }
     var building = roomBuilding.value;
-    var floor = building ? roomFloor.value.trim() : "";
-    var rooms = allRooms();
-    if (rooms.some(function (r) { return same(r.name, name) && r.building === building && same(r.floor, floor); })) {
-      Fixly.toast("Tato místnost už v seznamu je", "ti-alert-triangle");
-      return;
-    }
-    Fixly.after(data.addRoom(name, building, floor), function () {
-      roomInput.value = "";
-      renderRooms();
-      renderBuildingSelect();
-      Fixly.toast("Místnost přidána");
-    });
+    addRoom(name, building, building ? roomFloor.value.trim() : "", function () { roomInput.value = ""; });
   });
 
   /* ---------- Kategorie ---------- */
