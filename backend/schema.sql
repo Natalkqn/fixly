@@ -362,7 +362,7 @@ BEGIN
     ('Hlavní budova', '3. patro', '358', '358'),
     ('Hlavní budova', '3. patro', '364', '364'),
     ('Hlavní budova', '3. patro', '365', NULL),
-    ('Hlavní budova', '3. patro', '367 kabinet', NULL),
+    ('Hlavní budova', '3. patro', '367', NULL),
     ('Hlavní budova', '3. patro', '2.C', NULL),
     ('Hlavní budova', '3. patro', '2.D', NULL),
     ('Hlavní budova', '3. patro', '2.E', NULL),

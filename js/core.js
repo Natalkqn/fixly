@@ -380,7 +380,7 @@
         schools.map(function (s) { return chip("school", s.name, s.name, state.school === s.name); }).join(""));
       var sch = schools.filter(function (s) { return s.name === state.school; })[0];
       if (sch && sch.buildings.length > 1) {
-        html += row("Budova", chip("building", "", "Všechny", !state.building) +
+        html += row("Budova " + Fixly.esc(state.school), chip("building", "", "Všechny", !state.building) +
           sch.buildings.map(function (b) { return chip("building", b, b, state.building === b); }).join(""));
       }
       var floors = state.building ? floorsOf(state.building) : [];

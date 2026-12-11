@@ -36,6 +36,46 @@
 .pick-row.parts { grid-template-columns: repeat(3, 1fr); }
 .pick-row.parts .building-btn { min-height: 56px; font-size: 12px; }
 
+/* Rámeček s budovami OA – šipka ukazuje na tlačítko OA */
+.parts-box {
+  position: relative;
+  margin-top: 6px;
+  padding: 8px 10px 10px;
+  border: 1.5px solid var(--primary);
+  border-radius: 16px;
+  background: var(--parts-bg);
+}
+
+:root { --parts-bg: #e4e1d8; }
+html[data-theme="dark"] { --parts-bg: #23282d; }
+
+.parts-box::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc((100% - 16px) / 6 * (2 * var(--arrow-col, 0) + 1) + 8px * var(--arrow-col, 0) - 7px);
+  width: 14px;
+  height: 14px;
+  border-left: 1.5px solid var(--primary);
+  border-top: 1.5px solid var(--primary);
+  transform: rotate(45deg);
+  background-color: var(--parts-bg);
+}
+
+.parts-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.parts-title i { font-size: 15px; }
+
 .building-btn {
   display: flex;
   flex-direction: column;

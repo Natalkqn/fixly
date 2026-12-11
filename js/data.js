@@ -102,7 +102,7 @@
     "Hlavní budova": [
       ["1. patro", ["101–108 vedení", "108 sborovna", "113", "114", "116 školník", "recepce", "vestibul", "papírnictví", "šatny", "WC zaměstnanci", "chodba"]],
       ["2. patro", ["243", "248", "254", "255", "1.E", "2.A", "2.B", "spisovna", "WC ženy", "chodba"]],
-      ["3. patro", ["358", "364", "365", "367 kabinet", "2.C", "2.D", "2.E", "spisovna", "WC muži", "chodba"]]
+      ["3. patro", ["358", "364", "365", "367", "2.C", "2.D", "2.E", "spisovna", "WC muži", "chodba"]]
     ],
     "Pavilon": [
       ["1. patro", ["WC muži", "sklad", "1.A", "1.B", "125", "126", "128", "1.D", "tělocvična", "chodba"]],

@@ -92,8 +92,12 @@ Fixly.ready(function () {
       Fixly.SCHOOLS.map(function (s) { return pickBtn("school", s.name, s.name === school); }).join("") + '</div>';
     var current = Fixly.SCHOOLS.filter(function (s) { return s.name === school; })[0];
     if (current && current.buildings.length > 1) {
-      html += '<div class="pick-row parts" role="radiogroup" aria-label="Budova ' + esc(school) + '">' +
-        current.buildings.map(function (b) { return pickBtn("building", b, b === building); }).join("") + '</div>';
+      /* budovy OA v rámečku pod tlačítkem OA, ať je vidět, že k OA patří */
+      var col = Fixly.SCHOOLS.indexOf(current);
+      html += '<div class="parts-box" style="--arrow-col:' + col + '">' +
+        '<div class="parts-title"><i class="ti ti-corner-down-right" aria-hidden="true"></i>Budovy ' + esc(school) + '</div>' +
+        '<div class="pick-row parts" role="radiogroup" aria-label="Budova ' + esc(school) + '">' +
+        current.buildings.map(function (b) { return pickBtn("building", b, b === building); }).join("") + '</div></div>';
     }
     buildingPicker.innerHTML = html;
   }
