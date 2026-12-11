@@ -84,21 +84,24 @@ Fixly.ready(function () {
       var floors = (FLOORS[b] || []).slice();
       rooms.forEach(function (r) { if (r.building === b && floors.indexOf(r.floor || "") === -1) floors.push(r.floor || ""); });
       floors.sort(cmp);
+      if (!floors.length) floors = [""];
       return floors.map(function (f) {
         var items = [];
         rooms.forEach(function (r, i) { if (r.building === b && (r.floor || "") === f) items.push({ r: r, i: i }); });
         items.sort(function (x, y) { return cmp(x.r.name, y.r.name); });
         var key = b + "|" + f;
-        return group(key, "floor-group", "ti-stairs", f || "Bez patra", items.length,
-          (items.length ? items.map(roomItem).join("") : '<p class="group-empty">Zatím tu nejsou žádné místnosti.</p>') +
+        var body = (items.length ? items.map(roomItem).join("") : '<p class="group-empty">Zatím tu nejsou žádné místnosti.</p>') +
           '<form class="floor-add" data-building="' + esc(b) + '" data-floor="' + esc(f) + '" novalidate>' +
             '<input type="text" class="field-control" maxlength="50" placeholder="Nová místnost" aria-label="Nová místnost – ' + esc(b + ", " + (f || "bez patra")) + '">' +
             '<button type="submit" class="btn-add"><i class="ti ti-plus" aria-hidden="true"></i>Přidat</button>' +
-          '</form>');
+          '</form>';
+        /* budova bez pater (Ostatní) → místnosti rovnou, bez skupiny patra */
+        if (!f && floors.length === 1) return body;
+        return group(key, "floor-group", "ti-stairs", f || "Bez patra", items.length, body);
       }).join("");
     }
     function countIn(b) { return rooms.filter(function (r) { return r.building === b; }).length; }
-    var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion" };
+    var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion", "Ostatní": "ti-dots" };
 
     /* škola (OA, VOŠ) → budova → patro; VOŠ je sama budovou, takže rovnou patra */
     var html = Fixly.SCHOOLS.map(function (sch) {

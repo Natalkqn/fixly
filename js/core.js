@@ -320,9 +320,10 @@
   /* Škola → budova: OA má tři budovy, VOŠ je sama budovou */
   Fixly.SCHOOLS = [
     { name: "OA", buildings: ["Školka", "Hlavní budova", "Pavilon"] },
-    { name: "VOŠ", buildings: ["VOŠ"] }
+    { name: "VOŠ", buildings: ["VOŠ"] },
+    { name: "Ostatní", buildings: ["Ostatní"] }   /* např. koridor mezi budovami, bez pater */
   ];
-  Fixly.BUILDINGS = ["Školka", "Hlavní budova", "Pavilon", "VOŠ"];
+  Fixly.BUILDINGS = ["Školka", "Hlavní budova", "Pavilon", "VOŠ", "Ostatní"];
   Fixly.schoolOf = function (building) {
     for (var i = 0; i < Fixly.SCHOOLS.length; i++) {
       if (Fixly.SCHOOLS[i].buildings.indexOf(building) !== -1) return Fixly.SCHOOLS[i].name;

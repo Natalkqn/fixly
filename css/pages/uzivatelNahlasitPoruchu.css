@@ -32,7 +32,7 @@
 }
 
 .pick-row { display: grid; gap: 8px; }
-.pick-row.schools { grid-template-columns: repeat(2, 1fr); }
+.pick-row.schools { grid-template-columns: repeat(3, 1fr); }
 .pick-row.parts { grid-template-columns: repeat(3, 1fr); }
 .pick-row.parts .building-btn { min-height: 56px; font-size: 12px; }
 

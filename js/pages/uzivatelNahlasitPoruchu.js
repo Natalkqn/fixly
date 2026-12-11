@@ -79,7 +79,7 @@ Fixly.ready(function () {
     if (keep === OTHER) roomSelect.value = OTHER;
   }
 
-  var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion" };
+  var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion", "Ostatní": "ti-dots" };
 
   function pickBtn(kind, value, on, label) {
     return '<button type="button" class="building-btn' + (on ? " active" : "") + '" role="radio" aria-checked="' + on +

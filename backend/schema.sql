@@ -257,21 +257,7 @@ CREATE INDEX IF NOT EXISTS obnova_uzivatel_idx    ON obnova_hesla (uzivatel_id);
 -- =========================================================
 -- Výchozí místnosti a kategorie (jen do prázdné databáze)
 -- =========================================================
-INSERT INTO mistnosti (nazev)
-SELECT nazev FROM (VALUES
-  ('125'), ('126'), ('1A-P'), ('1B-P'), ('1C-P'), ('1D-P'), ('1E-P'), ('204V'),
-  ('205V'), ('207V'), ('208V'), ('209V'), ('217'), ('218'), ('254'), ('2A-P'),
-  ('2B-P'), ('2C'), ('2D'), ('2E-P'), ('304V'), ('305V'), ('306V'), ('309V'),
-  ('310V'), ('358'), ('364'), ('3A-P'), ('3B-P'), ('3C'), ('3D-P'), ('3E-P'),
-  ('404V'), ('405V'), ('409V'), ('4A-P'), ('4B-P'), ('4C-P'), ('4D-P'), ('ATE'),
-  ('aula'), ('FF-P'), ('INFO'), ('P128'), ('P129'), ('P149'), ('P208'), ('P209'),
-  ('P344'), ('P8/9'), ('TV1'), ('TV2'), ('TV3'), ('TV-P'), ('TV-S'), ('VOŠ1'),
-  ('VOŠ2'), ('VOŠ3'), ('vestibul'), ('koridor'), ('recepce'), ('sekretariát'), ('WC hlavní přízemí'), ('WC hlavní 1.patro'),
-  ('WC hlavní 2. patro'), ('WC zaměstnanci'), ('WC věž 1.patro'), ('WC věž 2.patro'), ('WC TV'), ('WC školka'), ('kabinet hlavní přízemí'), ('kabinet věž 1.patro'),
-  ('kabinet věž 2.patro'), ('kabinet hlavní 1.patro'), ('kabinet hlavní 2.patro'), ('kabinet TV'), ('kabinet školka'), ('jídelna'), ('WC VOŠ'), ('šatny školka'),
-  ('šatny hlavní'), ('šatny VOŠ')
-) AS v(nazev)
-WHERE NOT EXISTS (SELECT 1 FROM mistnosti);
+-- Místnosti vkládá blok níž (škola → budova → patro).
 
 -- =========================================================
 -- Rozdělení místností: budova → patro → místnost
@@ -405,12 +391,21 @@ BEGIN
     ('Pavilon', '3. patro', '4.C', NULL),
     ('Pavilon', '3. patro', '4.D', NULL),
     ('Pavilon', '3. patro', '339', NULL),
-    ('Pavilon', '3. patro', '344', NULL)
+    ('Pavilon', '3. patro', '344', NULL),
+    ('Ostatní', NULL, 'koridor', 'koridor'),
+    ('Školka', '1. patro', 'chodba', NULL),
+    ('Školka', '2. patro', 'chodba', NULL),
+    ('Hlavní budova', '1. patro', 'chodba', NULL),
+    ('Hlavní budova', '2. patro', 'chodba', NULL),
+    ('Hlavní budova', '3. patro', 'chodba', NULL),
+    ('Pavilon', '1. patro', 'chodba', NULL),
+    ('Pavilon', '2. patro', 'chodba', NULL),
+    ('Pavilon', '3. patro', 'chodba', NULL)
   ) AS v(budova, patro, nazev, stary_nazev)
   LOOP
     CONTINUE WHEN EXISTS (
       SELECT 1 FROM mistnosti
-      WHERE budova = r.budova AND patro = r.patro AND lower(nazev) = lower(r.nazev)
+      WHERE budova = r.budova AND patro IS NOT DISTINCT FROM r.patro AND lower(nazev) = lower(r.nazev)
     );
     m_id := NULL;
     IF r.stary_nazev IS NOT NULL THEN
