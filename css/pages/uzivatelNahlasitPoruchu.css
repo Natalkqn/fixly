@@ -25,11 +25,16 @@
 
 /* Výběr budovy → patro → místnost */
 .building-picker {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   margin-bottom: 10px;
 }
+
+.pick-row { display: grid; gap: 8px; }
+.pick-row.schools { grid-template-columns: repeat(2, 1fr); }
+.pick-row.parts { grid-template-columns: repeat(3, 1fr); }
+.pick-row.parts .building-btn { min-height: 56px; font-size: 12px; }
 
 .building-btn {
   display: flex;

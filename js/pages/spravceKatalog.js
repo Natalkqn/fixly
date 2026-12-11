@@ -14,7 +14,7 @@ Fixly.ready(function () {
   var roomInput = document.getElementById("roomInput");
   var roomBuilding = document.getElementById("roomBuilding");
   var roomFloor = document.getElementById("roomFloor");
-  var BUILDINGS = ["Hlavní budova", "VOŠ", "Školka"];
+  var BUILDINGS = Fixly.BUILDINGS.slice();
 
   function allRooms() {
     return data.roomList ? data.roomList() : data.rooms().map(function (r) {
@@ -80,13 +80,11 @@ Fixly.ready(function () {
     var buildings = BUILDINGS.slice();
     rooms.forEach(function (r) { if (r.building && buildings.indexOf(r.building) === -1) buildings.push(r.building); });
 
-    var html = buildings.map(function (b) {
+    function buildingInner(b) {
       var floors = (FLOORS[b] || []).slice();
       rooms.forEach(function (r) { if (r.building === b && floors.indexOf(r.floor || "") === -1) floors.push(r.floor || ""); });
       floors.sort(cmp);
-      var inB = rooms.filter(function (r) { return r.building === b; }).length;
-
-      var inner = floors.map(function (f) {
+      return floors.map(function (f) {
         var items = [];
         rooms.forEach(function (r, i) { if (r.building === b && (r.floor || "") === f) items.push({ r: r, i: i }); });
         items.sort(function (x, y) { return cmp(x.r.name, y.r.name); });
@@ -98,7 +96,25 @@ Fixly.ready(function () {
             '<button type="submit" class="btn-add"><i class="ti ti-plus" aria-hidden="true"></i>Přidat</button>' +
           '</form>');
       }).join("");
-      return group(b, "building-group", b === "Školka" ? "ti-horse-toy" : "ti-building", b, inB, inner);
+    }
+    function countIn(b) { return rooms.filter(function (r) { return r.building === b; }).length; }
+    var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion" };
+
+    /* škola (OA, VOŠ) → budova → patro; VOŠ je sama budovou, takže rovnou patra */
+    var html = Fixly.SCHOOLS.map(function (sch) {
+      var total = sch.buildings.reduce(function (n, b) { return n + countIn(b); }, 0);
+      var inner = sch.buildings.length === 1
+        ? buildingInner(sch.buildings[0])
+        : sch.buildings.map(function (b) {
+            return group(b, "building-group part-group", ICONS[b] || "ti-building", b, countIn(b), buildingInner(b));
+          }).join("");
+      var key = sch.buildings.length === 1 ? sch.buildings[0] : "skola|" + sch.name;
+      return group(key, "building-group", ICONS[sch.name] || "ti-building", sch.name, total, inner);
+    }).join("");
+
+    /* budovy z databáze, které nejsou v OA ani VOŠ */
+    html += buildings.filter(function (b) { return !Fixly.schoolOf(b); }).map(function (b) {
+      return group(b, "building-group", "ti-building", b, countIn(b), buildingInner(b));
     }).join("");
 
     var loose = [];
@@ -116,7 +132,11 @@ Fixly.ready(function () {
       Fixly.toast("Tato místnost už v seznamu je", "ti-alert-triangle");
       return;
     }
-    if (building) { openGroups[building] = true; openGroups[building + "|" + floor] = true; }
+    if (building) {
+      openGroups[building] = true;
+      openGroups[building + "|" + floor] = true;
+      if (Fixly.schoolOf(building)) openGroups["skola|" + Fixly.schoolOf(building)] = true;
+    }
     Fixly.after(data.addRoom(name, building, floor), function () {
       renderRooms();
       renderBuildingSelect();

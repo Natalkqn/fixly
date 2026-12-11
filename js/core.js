@@ -317,12 +317,24 @@
      Fixly.placeFilter(element, onChange) vykreslí volbu budovy a patra
      a vrátí { matches(report), active() }. Nabízí jen budovy, které už
      mají zařazené místnosti. */
-  Fixly.BUILDINGS = ["Hlavní budova", "VOŠ", "Školka"];
+  /* Škola → budova: OA má tři budovy, VOŠ je sama budovou */
+  Fixly.SCHOOLS = [
+    { name: "OA", buildings: ["Školka", "Hlavní budova", "Pavilon"] },
+    { name: "VOŠ", buildings: ["VOŠ"] }
+  ];
+  Fixly.BUILDINGS = ["Školka", "Hlavní budova", "Pavilon", "VOŠ"];
+  Fixly.schoolOf = function (building) {
+    for (var i = 0; i < Fixly.SCHOOLS.length; i++) {
+      if (Fixly.SCHOOLS[i].buildings.indexOf(building) !== -1) return Fixly.SCHOOLS[i].name;
+    }
+    return "";
+  };
   /* Patra, která správa místností nabízí i bez místností */
   Fixly.BUILDING_FLOORS = {
+    "Školka": ["1. patro", "2. patro", "3. patro"],
     "Hlavní budova": ["1. patro", "2. patro", "3. patro"],
-    "VOŠ": ["1. patro", "2. patro", "3. patro", "4. patro"],
-    "Školka": ["1. patro", "2. patro"]
+    "Pavilon": ["1. patro", "2. patro", "3. patro"],
+    "VOŠ": ["1. patro", "2. patro", "3. patro", "4. patro"]
   };
 
   Fixly.placeFilter = function (el, onChange) {
@@ -331,11 +343,13 @@
     var byLabel = {};
     rooms.forEach(function (r) { byLabel[r.label] = r; });
 
-    var buildings = [];
-    Fixly.BUILDINGS.concat(rooms.map(function (r) { return r.building; })).forEach(function (b) {
-      if (b && buildings.indexOf(b) === -1 && rooms.some(function (r) { return r.building === b; })) buildings.push(b);
-    });
-    var state = { building: "", floor: "" };
+    function hasRooms(b) { return rooms.some(function (r) { return r.building === b; }); }
+    /* nabízí jen školy a budovy, které už mají zařazené místnosti */
+    var schools = Fixly.SCHOOLS.map(function (s) {
+      return { name: s.name, buildings: s.buildings.filter(hasRooms) };
+    }).filter(function (s) { return s.buildings.length; });
+
+    var state = { school: "", building: "", floor: "" };
 
     function place(r) {
       if (r.building !== undefined && r.building !== "") return { building: r.building, floor: r.floor || "" };
@@ -354,17 +368,24 @@
         Fixly.esc(value) + '" aria-pressed="' + on + '">' + Fixly.esc(label) + '</button>';
     }
 
+    function row(title, html) {
+      return '<div class="place-label">' + title + '</div><div class="place-chips">' + html + '</div>';
+    }
+
     function render() {
-      if (!buildings.length) { el.innerHTML = ""; el.hidden = true; return; }
+      if (!schools.length) { el.innerHTML = ""; el.hidden = true; return; }
       el.hidden = false;
-      var html = '<div class="place-label">Budova</div><div class="place-chips">' +
-        chip("building", "", "Všechny", !state.building) +
-        buildings.map(function (b) { return chip("building", b, b, state.building === b); }).join("") + '</div>';
+      var html = row("Škola", chip("school", "", "Všechno", !state.school) +
+        schools.map(function (s) { return chip("school", s.name, s.name, state.school === s.name); }).join(""));
+      var sch = schools.filter(function (s) { return s.name === state.school; })[0];
+      if (sch && sch.buildings.length > 1) {
+        html += row("Budova", chip("building", "", "Všechny", !state.building) +
+          sch.buildings.map(function (b) { return chip("building", b, b, state.building === b); }).join(""));
+      }
       var floors = state.building ? floorsOf(state.building) : [];
       if (floors.length) {
-        html += '<div class="place-label">Patro</div><div class="place-chips">' +
-          chip("floor", "", "Všechna", !state.floor) +
-          floors.map(function (f) { return chip("floor", f, f, state.floor === f); }).join("") + '</div>';
+        html += row("Patro", chip("floor", "", "Všechna", !state.floor) +
+          floors.map(function (f) { return chip("floor", f, f, state.floor === f); }).join(""));
       }
       el.innerHTML = html;
     }
@@ -372,7 +393,12 @@
     el.addEventListener("click", function (e) {
       var btn = e.target.closest(".place-chip");
       if (!btn) return;
-      if (btn.hasAttribute("data-building")) {
+      if (btn.hasAttribute("data-school")) {
+        state.school = btn.getAttribute("data-school");
+        var sch = schools.filter(function (s) { return s.name === state.school; })[0];
+        state.building = sch && sch.buildings.length === 1 ? sch.buildings[0] : "";
+        state.floor = "";
+      } else if (btn.hasAttribute("data-building")) {
         state.building = btn.getAttribute("data-building");
         state.floor = "";
       } else {
@@ -385,11 +411,12 @@
     render();
     return {
       matches: function (r) {
-        if (!state.building) return true;
+        if (!state.school) return true;
         var p = place(r);
-        return p.building === state.building && (!state.floor || p.floor === state.floor);
+        if (state.building) return p.building === state.building && (!state.floor || p.floor === state.floor);
+        return Fixly.schoolOf(p.building) === state.school;
       },
-      active: function () { return !!state.building; }
+      active: function () { return !!state.school; }
     };
   };
 

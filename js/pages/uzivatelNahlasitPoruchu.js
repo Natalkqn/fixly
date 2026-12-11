@@ -43,8 +43,8 @@ Fixly.ready(function () {
   document.getElementById("backBtn").setAttribute("href",
     editing ? Fixly.pages.detail + "?id=" + editing.id : Fixly.pages.home);
 
-  /* ---------- Místnosti: budova → patro → místnost ---------- */
-  var BUILDINGS = ["Hlavní budova", "VOŠ", "Školka"];
+  /* ---------- Místnosti: škola (OA / VOŠ) → budova → patro → místnost ---------- */
+  var BUILDINGS = Fixly.BUILDINGS.slice();
   var roomList = data.roomList ? data.roomList() : data.rooms().map(function (r) {
     return { label: r, name: r, building: "", floor: "" };
   });
@@ -53,6 +53,7 @@ Fixly.ready(function () {
     if (r.building && BUILDINGS.indexOf(r.building) === -1) BUILDINGS.push(r.building);
   });
   var building = "";
+  var school = "";
 
   function byName(a, b) { return a.name.localeCompare(b.name, "cs", { numeric: true }); }
 
@@ -78,17 +79,38 @@ Fixly.ready(function () {
     if (keep === OTHER) roomSelect.value = OTHER;
   }
 
+  var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion" };
+
+  function pickBtn(kind, value, on, label) {
+    return '<button type="button" class="building-btn' + (on ? " active" : "") + '" role="radio" aria-checked="' + on +
+      '" data-' + kind + '="' + esc(value) + '"><i class="ti ' + (ICONS[value] || "ti-building") +
+      '" aria-hidden="true"></i>' + esc(label || value) + '</button>';
+  }
+
   function renderBuildings() {
-    buildingPicker.innerHTML = BUILDINGS.map(function (b) {
-      var on = b === building;
-      return '<button type="button" class="building-btn' + (on ? " active" : "") + '" role="radio" aria-checked="' + on +
-        '" data-building="' + esc(b) + '"><i class="ti ' + (b === "Školka" ? "ti-horse-toy" : "ti-building") +
-        '" aria-hidden="true"></i>' + esc(b) + '</button>';
-    }).join("");
+    var html = '<div class="pick-row schools" role="radiogroup" aria-label="Škola">' +
+      Fixly.SCHOOLS.map(function (s) { return pickBtn("school", s.name, s.name === school); }).join("") + '</div>';
+    var current = Fixly.SCHOOLS.filter(function (s) { return s.name === school; })[0];
+    if (current && current.buildings.length > 1) {
+      html += '<div class="pick-row parts" role="radiogroup" aria-label="Budova ' + esc(school) + '">' +
+        current.buildings.map(function (b) { return pickBtn("building", b, b === building); }).join("") + '</div>';
+    }
+    buildingPicker.innerHTML = html;
+  }
+
+  function selectSchool(s) {
+    var sch = Fixly.SCHOOLS.filter(function (x) { return x.name === s; })[0];
+    if (sch && sch.buildings.length === 1) { selectBuilding(sch.buildings[0]); return; }
+    school = s;
+    building = "";
+    renderBuildings();
+    floorSelect.hidden = true;
+    fillRooms([], "Nejdřív vyberte budovu " + s);
   }
 
   function selectBuilding(b, floor) {
     building = b;
+    school = Fixly.schoolOf(b) || "OA";
     renderBuildings();
     var floors = floorsIn(b);
     floorSelect.hidden = floors.length === 0;
@@ -112,7 +134,7 @@ Fixly.ready(function () {
     var r = roomList.filter(function (x) { return x.label === label; })[0] ||
             roomList.filter(function (x) { return x.name === label; })[0];
     if (r) {
-      selectBuilding(r.building || BUILDINGS[0], r.floor);
+      selectBuilding(r.building || "Hlavní budova", r.floor);
       roomSelect.value = r.label;
       return true;
     }
@@ -125,12 +147,13 @@ Fixly.ready(function () {
   }
 
   renderBuildings();
-  fillRooms([], "Nejdřív vyberte budovu");
+  fillRooms([], "Nejdřív vyberte OA nebo VOŠ");
 
   buildingPicker.addEventListener("click", function (e) {
     var btn = e.target.closest(".building-btn");
     if (!btn) return;
-    selectBuilding(btn.getAttribute("data-building"));
+    if (btn.hasAttribute("data-school")) selectSchool(btn.getAttribute("data-school"));
+    else selectBuilding(btn.getAttribute("data-building"));
     clearError("roomGroup");
     showSimilar();
   });
@@ -329,7 +352,8 @@ Fixly.ready(function () {
     else if (title.length < 4) { setError("titleGroup", "Popište závadu alespoň pár slovy."); valid = false; }
 
     if (!roomSelect.value) {
-      setError("roomGroup", !building ? "Vyberte prosím budovu a místnost."
+      setError("roomGroup", !school ? "Vyberte prosím OA nebo VOŠ a místnost."
+        : !building ? "Vyberte prosím budovu a místnost."
         : (!floorSelect.hidden && !floorSelect.value) ? "Vyberte prosím patro a místnost."
         : "Vyberte prosím místnost.");
       valid = false;
