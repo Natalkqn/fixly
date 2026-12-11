@@ -744,7 +744,6 @@
       ["home", P.home, "ti-home", "Domů"],
       ["list", P.list, isAdmin ? "ti-clipboard-list" : "ti-layout-list", isAdmin ? "Všechna hlášení" : "Přehled hlášení"]
     ];
-    defs.push(["map", "mapaSkoly.html", "ti-map-2", "Mapa školy"]);
     if (isAdmin) defs.push(["stats", "spravceStatistiky.html", "ti-chart-bar", "Statistiky"]);
     defs.push(["notifications", P.notifications, "ti-bell", "Oznámení"]);
     defs.push(["settings", P.settings, "ti-settings", "Nastavení"]);
