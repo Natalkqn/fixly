@@ -43,7 +43,7 @@ Fixly.ready(function () {
     badge.textContent = data.statusLabel[report.status];
 
     document.getElementById("reportTitle").textContent = report.title;
-    document.getElementById("reportRoom").textContent = report.room;
+    document.getElementById("reportRoom").textContent = Fixly.roomText(report);
     document.getElementById("reportCategory").textContent = report.category;
     document.getElementById("reportAuthor").textContent = report.author;
     document.getElementById("reportDate").textContent = data.when(report);

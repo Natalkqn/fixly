@@ -339,6 +339,27 @@
     "VOŠ": ["1. patro", "2. patro", "3. patro", "4. patro"]
   };
 
+  /* Místnost i s umístěním: „4.D (OA, Pavilon, 3. patro)" */
+  Fixly.roomText = function (report) {
+    var data = Fixly.data;
+    var name = report.room || "";
+    var building = report.building || "";
+    var floor = report.floor || "";
+    if (!building) {
+      var rooms = data.roomList ? data.roomList() : [];
+      for (var i = 0; i < rooms.length; i++) {
+        if (rooms[i].label === name) { building = rooms[i].building; floor = rooms[i].floor; name = rooms[i].name; break; }
+      }
+    }
+    if (!building) return name;
+    var school = Fixly.schoolOf(building);
+    var parts = [];
+    if (school && school !== building) parts.push(school);
+    parts.push(building);
+    if (floor) parts.push(floor);
+    return name + " (" + parts.join(", ") + ")";
+  };
+
   Fixly.placeFilter = function (el, onChange) {
     var data = Fixly.data;
     var rooms = data.roomList ? data.roomList() : [];

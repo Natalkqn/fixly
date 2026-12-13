@@ -30,8 +30,10 @@ Fixly.ready(function () {
     badge.className = "status-badge " + report.status;
     badge.textContent = data.statusLabel[report.status];
 
-    document.getElementById("reportRoom").textContent = report.room;
+    document.getElementById("reportRoom").textContent = Fixly.roomText(report);
     document.getElementById("reportCategory").textContent = report.category;
+    document.getElementById("reportPriority").textContent =
+      "Priorita: " + (data.priorityLabel[report.priority] || data.priorityLabel.stredni).toLowerCase();
     document.getElementById("reportDate").textContent =
       data.when(report) + (report.mine ? "" : " · " + report.author);
 
