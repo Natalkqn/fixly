@@ -8,4 +8,3 @@
 | `04_Dratene_modely/` | drátěné modely z Figmy – mobil (13 obrazovek) a počítač (4 obrazovky) |
 | `04_Dratene_modely/jednotlive_obrazovky_PNG/` | každá obrazovka zvlášť jako obrázek |
 | `04_Dratene_modely/zdrojove_soubory_SVG/` | stejné obrazovky jako SVG pro import do Figmy |
-| `05_Ostatni_navrhy/` | starší návrh loga |
