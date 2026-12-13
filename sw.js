@@ -6,7 +6,7 @@
    Když změníš soubory aplikace, zvyš číslo verze níže,
    aby si telefony stáhly novou verzi.
    ========================================================= */
-const VERSION = "fixly-v36";
+const VERSION = "fixly-v37";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",

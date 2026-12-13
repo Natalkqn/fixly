@@ -273,6 +273,8 @@ Fixly.ready(function () {
   if (isAdmin) {
     document.getElementById("roleSectionLabel").textContent = "Žádosti o roli správce";
     document.getElementById("adminOnly").hidden = false;
+    document.getElementById("adminsGroup").hidden = false;
+    document.getElementById("contactsGroup").hidden = true;   /* správce má seznam správců */
   }
 
   renderRole();
@@ -296,7 +298,9 @@ Fixly.ready(function () {
       '</div>';
     }).join("");
 
-    adminsCard.innerHTML = rows;
+    adminsCard.innerHTML = rows +
+      '<p class="admins-note"><i class="ti ti-info-circle" aria-hidden="true"></i>' +
+      'Jméno, pozici, e-mail a telefon správců vidí uživatelé v Nastavení v části Kontakty a pomoc.</p>';
   }
 
   if (isAdmin) {
@@ -312,12 +316,12 @@ Fixly.ready(function () {
     });
   }
 
-  /* ---------- Kontakty a pomoc (pro všechny) ---------- */
+  /* ---------- Kontakty a pomoc (pro běžné uživatele) ---------- */
   var contactsCard = document.getElementById("contactsCard");
 
   function renderContacts() {
     var people = data.contacts();
-    var intro = '<p class="contacts-intro">Nevíte si rady s hlášením nebo spěchá oprava? Obraťte se na správce:</p>';
+    var intro = '<p class="contacts-intro">Potřebujete poradit nebo spěchá oprava? Ozvěte se správcům.</p>';
 
     if (!people.length) {
       contactsCard.innerHTML = intro + '<p class="contacts-empty">Zatím tu není žádný správce.</p>';
@@ -327,24 +331,28 @@ Fixly.ready(function () {
     contactsCard.innerHTML = intro + people.map(function (p) {
       var links = "";
       if (p.email) {
-        links += '<a class="contact-btn" href="mailto:' + esc(p.email) + '" aria-label="Napsat e-mail: ' + esc(p.name) + '">' +
-          '<i class="ti ti-mail" aria-hidden="true"></i></a>';
+        links += '<a class="contact-link" href="mailto:' + esc(p.email) + '" title="Napsat e-mail">' +
+          '<i class="ti ti-mail" aria-hidden="true"></i><span>' + esc(p.email) + '</span></a>';
       }
       if (p.phone) {
-        links += '<a class="contact-btn" href="tel:' + esc(p.phone.replace(/[^\d+]/g, "")) + '" aria-label="Zavolat: ' + esc(p.name) + '">' +
-          '<i class="ti ti-phone" aria-hidden="true"></i></a>';
+        links += '<a class="contact-link" href="tel:' + esc(p.phone.replace(/[^\d+]/g, "")) + '" title="Zavolat">' +
+          '<i class="ti ti-phone" aria-hidden="true"></i><span>' + esc(p.phone) + '</span></a>';
       }
-      return '<div class="admin-row contact-row">' +
+      return '<div class="contact-row">' +
         '<div class="admin-avatar">' + esc(Fixly.initials(p.name)) + '</div>' +
-        '<div class="admin-info"><div class="admin-name">' + esc(p.name) + '</div>' +
-        '<div class="admin-meta">' + esc([p.position, p.email, p.phone].filter(Boolean).join(" · ")) + '</div></div>' +
-        (links ? '<div class="contact-actions">' + links + '</div>' : "") +
+        '<div class="contact-body">' +
+          '<div class="admin-name">' + esc(p.name) + '</div>' +
+          '<div class="contact-position">' + esc(p.position) + '</div>' +
+          (links ? '<div class="contact-links">' + links + '</div>' : "") +
+        '</div>' +
       '</div>';
     }).join("");
   }
 
-  renderContacts();
-  Fixly.onRefresh(renderContacts);
+  if (!isAdmin) {
+    renderContacts();
+    Fixly.onRefresh(renderContacts);
+  }
   document.getElementById("phoneHint").hidden = !isAdmin;
 
   /* Odkaz z oznámení: uzivatelNastaveni.html#zadosti */

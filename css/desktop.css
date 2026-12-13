@@ -512,7 +512,10 @@
 
   .pg-settings .page > * { grid-column: 1 / -1; }
 
-  .pg-settings #adminOnly:not([hidden]) { display: contents; }
+  .pg-settings .settings-group[hidden] { display: none; }
+
+  /* Odkazy (Místnosti a kategorie, Ochrana údajů) pod sebou v pravém sloupci */
+  .pg-settings .settings-links .link-card { margin-bottom: 0; }
 
   .pg-settings .settings-group {
     grid-column: auto;

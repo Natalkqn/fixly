@@ -156,14 +156,20 @@
     <section class="card" id="roleCard"></section>
     </div>
 
-    <!-- Jen pro správce: správci a místnosti/kategorie -->
-    <div id="adminOnly" hidden>
-      <div class="settings-group">
-      <div class="section-label">Správci</div>
-      <section class="card" id="adminsCard"></section>
-      </div>
+    <!-- Lidé: správce vidí seznam správců (může je odebrat), uživatel kontakty na ně -->
+    <div class="settings-group" id="adminsGroup" hidden>
+    <div class="section-label">Správci</div>
+    <section class="card" id="adminsCard"></section>
+    </div>
 
-      <div class="settings-group">
+    <div class="settings-group" id="contactsGroup">
+    <div class="section-label">Kontakty a pomoc</div>
+    <section class="card" id="contactsCard"></section>
+    </div>
+
+    <!-- Odkazy (na počítači pod sebou v pravém sloupci) -->
+    <div class="settings-group settings-links">
+    <div id="adminOnly" hidden>
       <div class="section-label">Formulář nahlášení</div>
       <a class="card link-card" href="spravceKatalog.html">
         <div class="setting-info">
@@ -175,17 +181,8 @@
         </div>
         <i class="ti ti-chevron-right" aria-hidden="true"></i>
       </a>
-      </div>
     </div>
 
-    <!-- Kontakty na správce (pro všechny) -->
-    <div class="settings-group">
-    <div class="section-label">Kontakty a pomoc</div>
-    <section class="card" id="contactsCard"></section>
-    </div>
-
-    <!-- Informace pro všechny -->
-    <div class="settings-group">
     <div class="section-label">Informace</div>
     <a class="card link-card" href="ochranaUdaju.html">
       <div class="setting-info">
