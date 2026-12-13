@@ -264,7 +264,31 @@
     });
   }
 
+  /* Oznámení, která uživatel otevřel, ale server to ještě nemusel stihnout uložit
+     (detail hlášení si stáhne data dřív, než doběhne „přečteno“). Dokud server
+     nepotvrdí, že jsou přečtená, ukazujeme je jako přečtená. */
+  var READ_KEY = "fixlyReadIds";
+
+  function rememberRead(ids) {
+    var all = (storeGet(READ_KEY) || []).concat(ids);
+    storeSet(READ_KEY, all.filter(function (id, i) { return all.indexOf(id) === i; }));
+  }
+
+  function applyLocalReads(b) {
+    var ids = storeGet(READ_KEY) || [];
+    if (!ids.length || !b.oznameni) return;
+    var waiting = [];
+    b.oznameni.forEach(function (n) {
+      if (ids.indexOf(n.id) !== -1 && !n.precteno) {
+        n.precteno = true;
+        waiting.push(n.id);
+      }
+    });
+    storeSet(READ_KEY, waiting);
+  }
+
   function apply(b) {
+    applyLocalReads(b);
     raw = b;
     cache = {
         user: mapUser(b.uzivatel),
@@ -274,6 +298,7 @@
         notifications: b.oznameni,
         announcement: b.skolniOznameni,
         admins: b.spravci,
+        contacts: b.kontakty || [],
         requests: b.zadosti,
         detail: b.detail
       };
@@ -413,6 +438,13 @@
           email: a.email,
           position: a.pozice || "Správce"
         };
+      });
+    },
+
+    /* Kontakty na správce (vidí je všichni přihlášení) */
+    contacts: function () {
+      return cache.contacts.map(function (k) {
+        return { name: k.jmeno, position: k.pozice || "Správce", email: k.email, phone: k.telefon || "" };
       });
     },
 
@@ -617,12 +649,14 @@
       var n = findNotification(id);
       if (!n || n.precteno) return;
       n.precteno = true;
+      rememberRead([n.id]);
       persistLocal();
       if (Fixly.refreshNav) Fixly.refreshNav();
       quiet(send("PATCH", "/notifications/" + id + "/precteno", undefined, true));
     },
 
     markAllRead: function () {
+      rememberRead(cache.notifications.filter(function (n) { return !n.precteno; }).map(function (n) { return n.id; }));
       cache.notifications.forEach(function (n) { n.precteno = true; });
       persistLocal();
       if (Fixly.refreshNav) Fixly.refreshNav();

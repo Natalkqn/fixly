@@ -135,6 +135,16 @@ async function spravci() {
   return r.rows;
 }
 
+/* Kontakty na správce pro všechny přihlášené (Nastavení → Kontakty a pomoc).
+   Telefon jen ten, který si správce sám vyplnil v Nastavení. */
+async function kontakty() {
+  const r = await db.query(
+    'SELECT jmeno, pozice, email, telefon FROM uzivatele WHERE role = ANY($1::text[]) ORDER BY jmeno ASC',
+    [ROLE_SPRAVCU]
+  );
+  return r.rows;
+}
+
 async function skolniOznameni() {
   const r = await db.query(
     'SELECT id, titulek, text, vytvoreno_at FROM oznameni_skola WHERE aktivni ORDER BY vytvoreno_at DESC, id DESC LIMIT 1'
@@ -158,5 +168,5 @@ async function zadosti(uzivatel, vsechny) {
 
 module.exports = {
   seznamHlaseni, jednoHlaseni, komentare, poznamky, historie, zapsatHistorii,
-  oznameni, mistnosti, kategorie, spravci, skolniOznameni, zadosti
+  oznameni, mistnosti, kategorie, spravci, kontakty, skolniOznameni, zadosti
 };

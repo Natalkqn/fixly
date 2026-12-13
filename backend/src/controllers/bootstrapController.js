@@ -11,13 +11,14 @@ exports.bootstrap = async (req, res) => {
   const u = req.uzivatel;
   const spravce = jeSpravce(u);
 
-  const [hlaseni, mistnosti, kategorie, oznameni, skolniOznameni, spravci, zadosti] = await Promise.all([
+  const [hlaseni, mistnosti, kategorie, oznameni, skolniOznameni, spravci, kontakty, zadosti] = await Promise.all([
     dotazy.seznamHlaseni(u.id),
     dotazy.mistnosti(),
     dotazy.kategorie(),
     dotazy.oznameni(u.id),
     dotazy.skolniOznameni(),
     spravce ? dotazy.spravci() : [],
+    dotazy.kontakty(),
     dotazy.zadosti(u, spravce)
   ]);
 
@@ -37,7 +38,7 @@ exports.bootstrap = async (req, res) => {
 
   res.json({
     uzivatel: verejnyUzivatel(u),
-    hlaseni, mistnosti, kategorie, oznameni, skolniOznameni, spravci, zadosti, detail
+    hlaseni, mistnosti, kategorie, oznameni, skolniOznameni, spravci, kontakty, zadosti, detail
   });
 };
 

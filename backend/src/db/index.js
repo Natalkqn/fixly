@@ -6,11 +6,12 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
+// Databáze v počítači (localhost) jede bez SSL, Neon na internetu přes SSL
+const mistni = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL);
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
+  ssl: mistni ? false : { rejectUnauthorized: false }
 });
 
 module.exports = {

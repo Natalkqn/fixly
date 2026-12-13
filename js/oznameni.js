@@ -74,9 +74,17 @@ Fixly.ready(function () {
       return;
     }
 
-    /* Kliknutí na oznámení ho označí jako přečtené */
+    /* Kliknutí na oznámení ho označí jako přečtené – zešedne hned,
+       ještě než se otevře detail (po návratu Zpět už je šedé) */
     data.markRead(id);
-    if (!e.target.closest("a")) render();
+    if (e.target.closest("a")) item.classList.remove("unread");
+    else render();
+  });
+
+  /* Návrat tlačítkem Zpět: prohlížeč ukáže stránku z paměti,
+     proto ji překreslíme podle aktuálních dat */
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) render();
   });
 
   readAllBtn.addEventListener("click", function () {

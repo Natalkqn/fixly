@@ -826,6 +826,13 @@
       return write("fixlyAdmins", this.admins().filter(function (a) { return a.id !== id; }));
     },
 
+    /* Kontakty na správce (Nastavení → Kontakty a pomoc) */
+    contacts: function () {
+      return this.admins().map(function (a) {
+        return { name: a.name, position: a.position || "Správce", email: a.email || "", phone: a.phone || "" };
+      });
+    },
+
     /* Komu jde hlášení přiřadit */
     assignees: function () {
       var names = this.admins().map(function (a) { return a.name; });

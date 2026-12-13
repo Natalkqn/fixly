@@ -76,7 +76,8 @@
     var token = Fixly.token.get();
     if (token) headers.Authorization = "Bearer " + token;
 
-    var init = { method: opts.method || "GET", headers: headers };
+    /* cache: "no-store" – vždy čerstvá data ze serveru (i po tlačítku Zpět) */
+    var init = { method: opts.method || "GET", headers: headers, cache: "no-store" };
     if (opts.body !== undefined) {
       headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(opts.body);

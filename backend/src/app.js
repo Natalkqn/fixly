@@ -36,6 +36,13 @@ app.use(cors({
 // Větší limit kvůli fotkám závad (posílají se jako text)
 app.use(express.json({ limit: '8mb' }));
 
+/* Odpovědi API (osobní a pořád se měnící data) si prohlížeč neukládá.
+   Jinak by po tlačítku Zpět ukázal stará data, např. už přečtené oznámení jako nepřečtené. */
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);

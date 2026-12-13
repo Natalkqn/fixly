@@ -66,6 +66,7 @@
         <div class="form-group">
           <label for="phoneInput">Telefonní číslo</label>
           <input type="tel" id="phoneInput" class="input-control" autocomplete="tel" placeholder="+420 123 456 789" maxlength="20">
+          <p class="field-hint" id="phoneHint" hidden>Jako správce: e-mail a telefon uvidí uživatelé v části Kontakty a pomoc.</p>
           <div class="form-error"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>
         </div>
         <button type="submit" class="btn-save">Uložit změny</button>
@@ -175,6 +176,12 @@
         <i class="ti ti-chevron-right" aria-hidden="true"></i>
       </a>
       </div>
+    </div>
+
+    <!-- Kontakty na správce (pro všechny) -->
+    <div class="settings-group">
+    <div class="section-label">Kontakty a pomoc</div>
+    <section class="card" id="contactsCard"></section>
     </div>
 
     <!-- Informace pro všechny -->
