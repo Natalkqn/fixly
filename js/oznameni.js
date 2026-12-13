@@ -1,13 +1,13 @@
 /* =========================================================
-   Fixly – stránka Oznámení (sdílí ji uživatel i správce)
-   Oznámení se berou podle role z Fixly.data.notifications().
+   Fixly - stranka Oznameni (sdili ji uzivatel i spravce)
+   Oznameni se berou podle role z Fixly.data.notifications().
    ========================================================= */
 Fixly.ready(function () {
   "use strict";
 
   var data = Fixly.data;
 
-  /* Ikona a barva podle typu oznámení */
+  /* Ikona a barva podle typu oznameni */
   var TYPES = {
     progress: ["ti-tools", "orange"],
     comment:  ["ti-message-circle", ""],
@@ -35,7 +35,7 @@ Fixly.ready(function () {
     } else {
       listEl.innerHTML = items.map(function (n) {
         var t = TYPES[n.type] || ["ti-bell", ""];
-        /* Kam oznámení vede: vlastní odkaz, detail hlášení, nebo nikam */
+        /* Kam oznameni vede: vlastni odkaz, detail hlaseni, nebo nikam */
         var href = n.link || (n.reportId ? Fixly.pages.detail + "?id=" + n.reportId + "&from=oznameni" : "");
         var tag = href ? 'a href="' + href + '"' : "div";
         var close = href ? "a" : "div";
@@ -64,7 +64,7 @@ Fixly.ready(function () {
     if (!item) return;
     var id = Number(item.getAttribute("data-id"));
 
-    /* Smazání jednoho oznámení (s krátkou animací) */
+    /* Smazani jednoho oznameni (s kratkou animaci) */
     if (e.target.closest(".notif-delete")) {
       item.classList.add("removing");
       setTimeout(function () {
@@ -74,15 +74,15 @@ Fixly.ready(function () {
       return;
     }
 
-    /* Kliknutí na oznámení ho označí jako přečtené – zešedne hned,
-       ještě než se otevře detail (po návratu Zpět už je šedé) */
+    /* Kliknuti na oznameni ho oznaci jako prectene - zesedne hned,
+       jeste nez se otevre detail (po navratu Zpet uz je sede) */
     data.markRead(id);
     if (e.target.closest("a")) item.classList.remove("unread");
     else render();
   });
 
-  /* Návrat tlačítkem Zpět: prohlížeč ukáže stránku z paměti,
-     proto ji překreslíme podle aktuálních dat */
+  /* Navrat tlacitkem Zpet: prohlizec ukaze stranku z pameti,
+     proto ji prekreslime podle aktualnich dat */
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) render();
   });
@@ -100,5 +100,5 @@ Fixly.ready(function () {
   });
 
   render();
-  Fixly.onRefresh(render);   /* nové oznámení se objeví samo */
+  Fixly.onRefresh(render);   /* nove oznameni se objevi samo */
 });

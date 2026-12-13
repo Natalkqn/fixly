@@ -1,11 +1,11 @@
-/* Vytváření oznámení (zvoneček v aplikaci).
-   Kdo má v Nastavení upozornění vypnutá, tomu se oznámení nevytvoří. */
+/* Vytvareni oznameni (zvonecek v aplikaci).
+   Kdo ma v Nastaveni upozorneni vypnuta, tomu se oznameni nevytvori. */
 const db = require('../db');
 const { ROLE_SPRAVCU } = require('./pomocne');
 
-/* nastaveni: 'stav' = upozornění na změny stavu / nová hlášení,
-              'komentare' = upozornění na komentáře,
-              null = pošle se vždy (např. žádost o roli) */
+/* nastaveni: 'stav' = upozorneni na zmeny stavu / nova hlaseni,
+              'komentare' = upozorneni na komentare,
+              null = posle se vzdy (napr. zadost o roli) */
 async function upozornit(prijemci, { typ, text, hlaseniId = null, odkaz = null, autor = null, nastaveni = 'stav', krome = null }) {
   const ids = [...new Set([].concat(prijemci).filter((id) => id && id !== krome))];
   if (ids.length === 0) return;
@@ -22,13 +22,13 @@ async function upozornit(prijemci, { typ, text, hlaseniId = null, odkaz = null, 
   );
 }
 
-/* Oznámení všem správcům (kromě toho, kdo akci udělal) */
+/* Oznameni vsem spravcum (krome toho, kdo akci udelal) */
 async function upozornitSpravce(moznosti) {
   const r = await db.query('SELECT id FROM uzivatele WHERE role = ANY($1::text[])', [ROLE_SPRAVCU]);
   await upozornit(r.rows.map((x) => x.id), moznosti);
 }
 
-/* Oznámení nahlašovateli a všem, kdo klikli „Mám to taky" */
+/* Oznameni nahlasovateli a vsem, kdo klikli "Mam to taky" */
 async function upozornitZajemce(hlaseniId, moznosti) {
   const r = await db.query(
     `SELECT uzivatel_id AS id FROM hlaseni WHERE id = $1

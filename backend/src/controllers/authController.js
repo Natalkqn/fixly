@@ -7,7 +7,7 @@ const { poslatObnovuHesla, poslatUvitani } = require('../utils/email');
 
 const SKOLNI_EMAIL_CHYBA = 'Použijte prosím školní e-mail končící na @' + SKOLNI_DOMENA + '.';
 
-/* Údaje o uživateli, které se posílají do aplikace (nikdy ne heslo) */
+/* Udaje o uzivateli, ktere se posilaji do aplikace (nikdy ne heslo) */
 function verejnyUzivatel(u) {
   return {
     id: u.id,
@@ -23,7 +23,7 @@ function verejnyUzivatel(u) {
 }
 exports.verejnyUzivatel = verejnyUzivatel;
 
-/* JWT token s platností 24 hodin */
+/* JWT token s platnosti 24 hodin */
 function vytvoritToken(u) {
   return jwt.sign(
     { id: u.id, role: u.role, email: u.email, jmeno: u.jmeno },
@@ -44,7 +44,7 @@ function kontrolaHesla(heslo) {
   }
 }
 
-// Registrace uživatele
+// Registrace uzivatele
 exports.register = async (req, res) => {
   const jmeno = text(req.body.jmeno, 80, 'Jméno');
   const email = text(req.body.email, 150, 'E-mail').toLowerCase();
@@ -55,23 +55,20 @@ exports.register = async (req, res) => {
   if (!jeSkolniEmail(email)) throw new ApiChyba(400, SKOLNI_EMAIL_CHYBA);
   kontrolaHesla(heslo);
 
-  // Kontrola, zda e-mail už neexistuje
   const existujiciUzivatel = await db.query('SELECT id FROM uzivatele WHERE lower(email) = $1', [email]);
   if (existujiciUzivatel.rows.length > 0) {
     throw new ApiChyba(400, 'Uživatel s tímto e-mailem již existuje.');
   }
 
-  // Zahešování hesla
   const hesloHash = await bcrypt.hash(heslo, 12);
 
-  // Uložení do databáze
   const novyUzivatel = await db.query(
     'INSERT INTO uzivatele (jmeno, email, heslo_hash) VALUES ($1, $2, $3) RETURNING *',
     [jmeno, email, hesloHash]
   );
   const u = novyUzivatel.rows[0];
 
-  // Uvítací e-mail – když se nepovede odeslat, registrace kvůli tomu neselže
+  // Uvitaci e-mail - kdyz se nepovede odeslat, registrace kvuli tomu neselze
   try {
     await poslatUvitani(u.email, u.jmeno, adresaWebu(req.body.web));
   } catch (err) {
@@ -85,7 +82,7 @@ exports.register = async (req, res) => {
   });
 };
 
-// Přihlášení uživatele
+// Prihlaseni uzivatele
 exports.login = async (req, res) => {
   const email = text(req.body.email, 150, 'E-mail').toLowerCase();
   const { heslo } = req.body;
@@ -94,7 +91,6 @@ exports.login = async (req, res) => {
     throw new ApiChyba(400, 'Zadejte e-mail a heslo.');
   }
 
-  // Vyhledání uživatele podle e-mailu
   const vysledek = await db.query('SELECT * FROM uzivatele WHERE lower(email) = $1', [email]);
   if (vysledek.rows.length === 0) {
     throw new ApiChyba(401, 'Nesprávný e-mail nebo heslo.');
@@ -102,7 +98,6 @@ exports.login = async (req, res) => {
 
   const uzivatel = vysledek.rows[0];
 
-  // Porovnání hesla
   const spravneHeslo = await bcrypt.compare(String(heslo), uzivatel.heslo_hash);
   if (!spravneHeslo) {
     throw new ApiChyba(401, 'Nesprávný e-mail nebo heslo.');
@@ -115,12 +110,12 @@ exports.login = async (req, res) => {
   });
 };
 
-// Můj profil
+// Muj profil
 exports.getMe = async (req, res) => {
   res.json(verejnyUzivatel(req.uzivatel));
 };
 
-// Úprava profilu – posílají se jen měněné údaje
+// Uprava profilu - posilaji se jen menene udaje
 exports.updateMe = async (req, res) => {
   const b = req.body;
   const zmeny = {};
@@ -132,7 +127,7 @@ exports.updateMe = async (req, res) => {
   if ('email' in b) {
     zmeny.email = text(b.email, 150, 'E-mail').toLowerCase();
     if (!EMAIL_REGEX.test(zmeny.email)) throw new ApiChyba(400, 'Zadejte platný e-mail, například novak12345@' + (SKOLNI_DOMENA || 'email.cz') + '.');
-    // Nový e-mail musí být školní; starší účty s jiným e-mailem si ho můžou ponechat
+    // Novy e-mail musi byt skolni; starsi ucty s jinym e-mailem si ho muzou ponechat
     if (zmeny.email !== String(req.uzivatel.email).toLowerCase() && !jeSkolniEmail(zmeny.email)) {
       throw new ApiChyba(400, SKOLNI_EMAIL_CHYBA);
     }
@@ -162,7 +157,7 @@ exports.updateMe = async (req, res) => {
   res.json({ message: 'Profil byl uložen.', user: verejnyUzivatel(r.rows[0]) });
 };
 
-// Změna hesla
+// Zmena hesla
 exports.changePassword = async (req, res) => {
   const { stare_heslo, nove_heslo } = req.body;
   if (!stare_heslo) throw new ApiChyba(400, 'Zadejte prosím současné heslo.');
@@ -179,59 +174,59 @@ exports.changePassword = async (req, res) => {
 
 
 /* =========================================================
-   Obnova zapomenutého hesla
-   1) POST /auth/zapomenute-heslo  { email, web }  → pošle e-mail s odkazem
-   2) POST /auth/obnova-hesla/overit { kod }      → je odkaz ještě platný?
-   3) POST /auth/obnova-hesla      { kod, heslo } → nastaví nové heslo
+   Obnova zapomenuteho hesla
+   1) POST /auth/zapomenute-heslo  { email, web }  -> posle e-mail s odkazem
+   2) POST /auth/obnova-hesla/overit { kod }      -> je odkaz jeste platny?
+   3) POST /auth/obnova-hesla      { kod, heslo } -> nastavi nove heslo
    ========================================================= */
 
-const PLATNOST_ODKAZU_MIN = 60;    // jak dlouho odkaz z e-mailu platí
-const ZNOVU_POSLAT_PO_S = 60;      // nejdřív za kolik sekund jde poslat další e-mail
+const PLATNOST_ODKAZU_MIN = 60;    // jak dlouho odkaz z e-mailu plati
+const ZNOVU_POSLAT_PO_S = 60;      // nejdriv za kolik sekund jde poslat dalsi e-mail
 const ODKAZ_NEPLATNY = 'Odkaz pro obnovení hesla je neplatný nebo vypršel. Požádejte prosím o nový.';
 
-/* V databázi je jen otisk kódu, ne kód samotný */
+/* V databazi je jen otisk kodu, ne kod samotny */
 const otiskKodu = (kod) => crypto.createHash('sha256').update(String(kod)).digest('hex');
 
-/* Kód z odkazu: 64 znaků 0-9 a-f */
+/* Kod z odkazu: 64 znaku 0-9 a-f */
 function kodZPozadavku(kod) {
   if (typeof kod !== 'string' || !/^[0-9a-f]{64}$/.test(kod)) throw new ApiChyba(400, ODKAZ_NEPLATNY);
   return kod;
 }
 
-/* Adresa webu pro odkaz v e-mailu. Web posílá svou adresu (Fixly.root), aby odkaz
-   vedl tam, odkud uživatel přišel (Live Server na počítači / getfixly.site).
-   Přijme se jen povolená adresa – jinak by si útočník mohl nechat poslat
-   oběti odkaz na svůj web a kód by mu tam „utekl“. */
+/* Adresa webu pro odkaz v e-mailu. Web posila svou adresu (Fixly.root), aby odkaz
+   vedl tam, odkud uzivatel prisel (Live Server na pocitaci / getfixly.site).
+   Prijme se jen povolena adresa - jinak by si utocnik mohl nechat poslat
+   obeti odkaz na svuj web a kod by mu tam "utekl". */
 function adresaWebu(web) {
   try {
     const u = new URL(String(web));
     if ((u.protocol === 'http:' || u.protocol === 'https:') && jePovolenyWeb(u.origin)) {
-      return u.origin + u.pathname.replace(/[^/]*$/, '');   // jen složka, končí lomítkem
+      return u.origin + u.pathname.replace(/[^/]*$/, '');   // jen slozka, konci lomitkem
     }
-  } catch (e) { /* neplatná adresa → výchozí */ }
+  } catch (e) { /* neplatna adresa -> vychozi */ }
   return (process.env.FRONTEND_URL || 'https://getfixly.site').replace(/\/+$/, '') + '/';
 }
 
-// 1) Žádost o odkaz na obnovení hesla
+// 1) Zadost o odkaz na obnoveni hesla
 exports.zapomenuteHeslo = async (req, res) => {
   const email = text(req.body.email, 150, 'E-mail').toLowerCase();
   if (!EMAIL_REGEX.test(email)) throw new ApiChyba(400, 'Zadejte platný e-mail, například novak12345@' + (SKOLNI_DOMENA || 'email.cz') + '.');
 
-  // Odpověď je vždy stejná – nikdo tak nezjistí, jestli e-mail v aplikaci má účet
+  // Odpoved je vzdy stejna - nikdo tak nezjisti, jestli e-mail v aplikaci ma ucet
   const odpoved = { message: 'Pokud k e-mailu existuje účet, poslali jsme na něj odkaz pro obnovení hesla.' };
 
   const r = await db.query('SELECT id, jmeno, email FROM uzivatele WHERE lower(email) = $1', [email]);
   const uzivatel = r.rows[0];
   if (!uzivatel) return res.json(odpoved);
 
-  // Ochrana proti zahlcení schránky: nejvýš jeden e-mail za minutu
+  // Ochrana proti zahlceni schranky: nejvys jeden e-mail za minutu
   const nedavno = await db.query(
     "SELECT 1 FROM obnova_hesla WHERE uzivatel_id = $1 AND vytvoreno_at > NOW() - make_interval(secs => $2)",
     [uzivatel.id, ZNOVU_POSLAT_PO_S]
   );
   if (nedavno.rows.length > 0) return res.json(odpoved);
 
-  // Starší nepoužité odkazy přestanou platit, platí jen ten nejnovější
+  // Starsi nepouzite odkazy prestanou platit, plati jen ten nejnovejsi
   await db.query('DELETE FROM obnova_hesla WHERE uzivatel_id = $1 AND pouzito_at IS NULL', [uzivatel.id]);
 
   const kod = crypto.randomBytes(32).toString('hex');
@@ -245,7 +240,7 @@ exports.zapomenuteHeslo = async (req, res) => {
     await poslatObnovuHesla(uzivatel.email, uzivatel.jmeno, odkaz);
   } catch (err) {
     console.error(err);
-    // Nepovedlo se odeslat → odkaz zrušíme, ať jde hned zkusit znovu
+    // Nepovedlo se odeslat -> odkaz zrusime, at jde hned zkusit znovu
     await db.query('DELETE FROM obnova_hesla WHERE kod_hash = $1', [otiskKodu(kod)]);
     throw new ApiChyba(502, 'E-mail se nepodařilo odeslat. Zkuste to prosím za chvíli.');
   }
@@ -253,7 +248,7 @@ exports.zapomenuteHeslo = async (req, res) => {
   res.json(odpoved);
 };
 
-// 2) Kontrola odkazu při otevření stránky „Nové heslo“
+// 2) Kontrola odkazu pri otevreni stranky "Nove heslo"
 exports.overitObnovu = async (req, res) => {
   const kod = kodZPozadavku(req.body.kod);
   const r = await db.query(
@@ -265,13 +260,13 @@ exports.overitObnovu = async (req, res) => {
   res.json({ platny: true, email: r.rows[0].email });
 };
 
-// 3) Nastavení nového hesla
+// 3) Nastaveni noveho hesla
 exports.obnovitHeslo = async (req, res) => {
   const kod = kodZPozadavku(req.body.kod);
   kontrolaHesla(req.body.heslo);
   const hash = await bcrypt.hash(req.body.heslo, 12);
 
-  // Kód se označí jako použitý v jednom kroku – dvakrát použít nejde
+  // Kod se oznaci jako pouzity v jednom kroku - dvakrat pouzit nejde
   const r = await db.query(
     `UPDATE obnova_hesla SET pouzito_at = NOW()
      WHERE kod_hash = $1 AND pouzito_at IS NULL AND plati_do > NOW()
@@ -281,7 +276,7 @@ exports.obnovitHeslo = async (req, res) => {
   if (r.rows.length === 0) throw new ApiChyba(400, ODKAZ_NEPLATNY);
   const uzivatelId = r.rows[0].uzivatel_id;
 
-  // Nové heslo + odhlášení ze všech zařízení (staré tokeny přestanou platit, viz authMiddleware)
+  // Nove heslo + odhlaseni ze vsech zarizeni (stare tokeny prestanou platit, viz authMiddleware)
   await db.query('UPDATE uzivatele SET heslo_hash = $1, heslo_obnoveno_at = NOW() WHERE id = $2', [hash, uzivatelId]);
   await db.query('DELETE FROM obnova_hesla WHERE uzivatel_id = $1 AND pouzito_at IS NULL', [uzivatelId]);
 

@@ -37,7 +37,7 @@ body {
   color: #27282c;
 }
 
-/* Červené kolečko před registrací */
+/* Cervene kolecko pred registraci */
 .b {
   position: relative;
   display: inline-flex;
@@ -53,7 +53,7 @@ body {
   transition: background 0.4s ease, transform 0.4s ease;
 }
 
-/* Fajfka je nejprve skrytá */
+/* Fajfka je nejprve skryta */
 .b i {
   position: absolute;
   inset: 0;
@@ -69,13 +69,13 @@ body {
   transition: opacity 0.3s ease, transform 0.4s ease;
 }
 
-/* Zelené kolečko po správném vyplnění formuláře */
+/* Zelene kolecko po spravnem vyplneni formulare */
 .b.success {
   background: #3F8F5B;
   transform: scale(1.15);
 }
 
-/* Zobrazení fajfky */
+/* Zobrazeni fajfky */
 .b.success i {
   opacity: 1;
   transform: scale(1);
@@ -205,7 +205,7 @@ p {
   box-shadow: 0 0 0 2px rgba(79, 109, 122, 0.12);
 }
 
-/* Poznámka o osobních údajích pod tlačítkem */
+/* Poznamka o osobnich udajich pod tlacitkem */
 .privacy-note {
   margin: 12px 0 0;
   font-size: 13px;
@@ -250,7 +250,7 @@ p {
   height: 100%;
 }
 
-/* Očička u hesel */
+/* Ocicka u hesel */
 .password-box {
   position: relative;
 }
@@ -286,7 +286,7 @@ p {
   color: #27282c;
 }
 
-/* Chybové zprávy */
+/* Chybove zpravy */
 .field-message {
   display: none;
   align-items: center;

@@ -1,4 +1,4 @@
-/* Hlavička */
+/* Hlavicka */
 .top {
   display: flex;
   align-items: center;
@@ -61,7 +61,7 @@
 
 .admin-pill i { font-size: 13px; }
 
-/* Přepínač světlého / tmavého režimu */
+/* Prepinac svetleho / tmaveho rezimu */
 .theme-toggle {
   width: 46px;
   height: 46px;
@@ -122,7 +122,7 @@ h2 {
 
 .section-link:hover { text-decoration: underline; }
 
-/* Statistiky 2 × 2 */
+/* Statistiky 2 x 2 */
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -190,7 +190,7 @@ h2 {
   .stat-number.tick { animation: none; }
 }
 
-/* Rychlé akce */
+/* Rychle akce */
 .quick {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -242,7 +242,7 @@ h2 {
 
 .quick-count:empty { display: none; }
 
-/* Ke zpracování */
+/* Ke zpracovani */
 .queue {
   display: flex;
   flex-direction: column;
@@ -310,7 +310,7 @@ h2 {
   margin-bottom: 8px;
 }
 
-/* Oznámení pro školu */
+/* Oznameni pro skolu */
 .announce-head {
   display: flex;
   align-items: center;

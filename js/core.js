@@ -1,10 +1,10 @@
 /* =========================================================
-   Fixly – sdílený skript
-   - tmavý / světlý režim (pamatuje si volbu na všech stránkách)
-   - spodní navigace s animovaným kroužkem (jediné místo, kde se spravuje)
-   - adresa backendu, přihlašovací token a volání API (Fixly.api)
-   - Fixly.ready: stránky počkají, až budou data načtená
-   Načítá se v <head> každé stránky (před js/data.js a js/server.js).
+   Fixly - sdileny skript
+   - tmavy / svetly rezim (pamatuje si volbu na vsech strankach)
+   - spodni navigace s animovanym krouzkem (jedine misto, kde se spravuje)
+   - adresa backendu, prihlasovaci token a volani API (Fixly.api)
+   - Fixly.ready: stranky pockaji, az budou data nactena
+   Nacita se v <head> kazde stranky (pred js/data.js a js/server.js).
    ========================================================= */
 (function () {
   "use strict";
@@ -12,14 +12,14 @@
   var root = document.documentElement;
   var Fixly = window.Fixly = window.Fixly || {};
 
-  /* Kořen webu (složka s index.html) – odvodí se z adresy tohoto skriptu,
-     takže funguje z index.html i ze stránek ve složce pages/. */
+  /* Koren webu (slozka s index.html) - odvodi se z adresy tohoto skriptu,
+     takze funguje z index.html i ze stranek ve slozce pages/. */
   var me = document.currentScript && document.currentScript.src;
   Fixly.root = me ? me.replace(/js\/core\.js(\?.*)?$/, "") : "";
 
-  /* Manifest (aplikace na ploše telefonu) jen na webu (http/https).
-     Ze souboru (dvojklik na index.html) ho prohlížeč načíst nesmí
-     a v konzoli by na každé stránce byla chyba. */
+  /* Manifest (aplikace na plose telefonu) jen na webu (http/https).
+     Ze souboru (dvojklik na index.html) ho prohlizec nacist nesmi
+     a v konzoli by na kazde strance byla chyba. */
   if (/^https?:$/.test(location.protocol)) {
     var manifest = document.createElement("link");
     manifest.rel = "manifest";
@@ -27,27 +27,27 @@
     document.head.appendChild(manifest);
   }
 
-  /* ---------- Nastavení ---------- */
+  /* ---------- Nastaveni ---------- */
   Fixly.config = {
-    loginUrl: "prihlasovaciObrazovka.html",  /* kam vede „Odhlásit se" */
-    apiUrl: apiUrl(),                        /* adresa backendu, null = ukázkový režim */
-    emailDomain: "oavm.cz"                   /* registrovat se jde jen školním e-mailem (stejné jako SKOLNI_DOMENA v backendu) */
+    loginUrl: "prihlasovaciObrazovka.html",  /* kam vede "Odhlasit se" */
+    apiUrl: apiUrl(),                        /* adresa backendu, null = ukazkovy rezim */
+    emailDomain: "oavm.cz"                   /* registrovat se jde jen skolnim e-mailem (stejne jako SKOLNI_DOMENA v backendu) */
   };
 
-  /* Je to školní e-mail? (např. novak12345@oavm.cz) */
+  /* Je to skolni e-mail? (napr. novak12345@oavm.cz) */
   Fixly.isSchoolEmail = function (email) {
     var d = Fixly.config.emailDomain;
     return !d || String(email).toLowerCase().slice(-(d.length + 1)) === "@" + d;
   };
 
-  /* Kde běží backend:
-     - stránka otevřená přes Live Server (localhost / 127.0.0.1) → backend na tomtéž počítači, port 5000
-     - stránka otevřená přímo ze souboru (file://) nebo jinde → ukázkový režim s daty v prohlížeči
-     Až bude backend na internetu, doplňte jeho adresu do PRODUCTION_API.
-     Ruční přepnutí (např. v konzoli prohlížeče):
-       localStorage.setItem("fixlyApi", "demo")  → vždy ukázkový režim
-       localStorage.removeItem("fixlyApi")        → zpět automaticky
-     Tlačítko „Ukázková data" (když backend neběží) přepne jen do zavření karty. */
+  /* Kde bezi backend:
+     - stranka otevrena pres Live Server (localhost / 127.0.0.1) -> backend na tomtez pocitaci, port 5000
+     - stranka otevrena primo ze souboru (file://) nebo jinde -> ukazkovy rezim s daty v prohlizeci
+     Az bude backend na internetu, doplnte jeho adresu do PRODUCTION_API.
+     Rucni prepnuti (napr. v konzoli prohlizece):
+       localStorage.setItem("fixlyApi", "demo")  -> vzdy ukazkovy rezim
+       localStorage.removeItem("fixlyApi")        -> zpet automaticky
+     Tlacitko "Ukazkova data" (kdyz backend nebezi) prepne jen do zavreni karty. */
   function apiUrl() {
     var PRODUCTION_API = "https://api.getfixly.site/api";   /* backend na Vercelu */
     var forced = null;
@@ -59,30 +59,30 @@
     return null;
   }
 
-  /* ---------- Přihlašovací token (JWT ze serveru) ---------- */
+  /* ---------- Prihlasovaci token (JWT ze serveru) ---------- */
   Fixly.token = {
     get: function () { try { return localStorage.getItem("fixlyToken"); } catch (e) { return null; } },
     set: function (t) { try { localStorage.setItem("fixlyToken", t); } catch (e) {} },
     clear: function () { try { localStorage.removeItem("fixlyToken"); } catch (e) {} }
   };
 
-  /* ---------- Volání backendu ----------
-     Fixly.api("/reports", { method: "POST", body: {...} }) vrátí Promise s odpovědí (JSON).
-     Při chybě je v error.message česká hláška ze serveru a v error.status kód
-     (0 = server neodpovídá). */
+  /* ---------- Volani backendu ----------
+     Fixly.api("/reports", { method: "POST", body: {...} }) vrati Promise s odpovedi (JSON).
+     Pri chybe je v error.message ceska hlaska ze serveru a v error.status kod
+     (0 = server neodpovida). */
   Fixly.api = function (path, opts) {
     opts = opts || {};
     var headers = { "Accept": "application/json" };
     var token = Fixly.token.get();
     if (token) headers.Authorization = "Bearer " + token;
 
-    /* cache: "no-store" – vždy čerstvá data ze serveru (i po tlačítku Zpět) */
+    /* cache: "no-store" - vzdy cerstva data ze serveru (i po tlacitku Zpet) */
     var init = { method: opts.method || "GET", headers: headers, cache: "no-store" };
     if (opts.body !== undefined) {
       headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(opts.body);
     }
-    /* Malé požadavky (např. „přečteno") se dokončí i když uživatel mezitím odejde ze stránky */
+    /* Male pozadavky (napr. "precteno") se dokonci i kdyz uzivatel mezitim odejde ze stranky */
     if (opts.keepalive && (!init.body || init.body.length < 60000)) init.keepalive = true;
 
     return fetch(Fixly.config.apiUrl + path, init).then(function (res) {
@@ -103,9 +103,9 @@
     });
   };
 
-  /* ---------- Hotovo, data jsou načtená ----------
-     Skripty stránek se zabalí do Fixly.ready(function () { ... }).
-     V ukázkovém režimu se spustí hned, s backendem až po načtení dat ze serveru. */
+  /* ---------- Hotovo, data jsou nactena ----------
+     Skripty stranek se zabali do Fixly.ready(function () { ... }).
+     V ukazkovem rezimu se spusti hned, s backendem az po nacteni dat ze serveru. */
   var readyQueue = [];
   var isReady = false;
 
@@ -120,10 +120,10 @@
     Fixly.loader.hide();
   };
 
-  /* ---------- Preloader – kostra stránky (šedé bloky a řádky) ----------
-     Ukáže se, když data ze serveru ještě nejsou (při načtení z mezipaměti
-     se vůbec nevolá). Prázdná stránka pod ní se mezitím schová, ať nebliká.
-     Schová se ve Fixly.setReady. */
+  /* ---------- Preloader - kostra stranky (sede bloky a radky) ----------
+     Ukaze se, kdyz data ze serveru jeste nejsou (pri nacteni z mezipameti
+     se vubec nevola). Prazdna stranka pod ni se mezitim schova, at neblika.
+     Schova se ve Fixly.setReady. */
   function skeletonCard(avatar, lines) {
     var html = '<div class="sk-card">';
     if (avatar) {
@@ -167,14 +167,14 @@
     }
   };
 
-  /* Živé aktualizace: stránka tu zaregistruje funkci, která ji překreslí,
-     když ze serveru přijdou nová data (viz js/server.js). Stránka bez ní
-     se při změně jen tiše obnoví. */
+  /* Zive aktualizace: stranka tu zaregistruje funkci, ktera ji prekresli,
+     kdyz ze serveru prijdou nova data (viz js/server.js). Stranka bez ni
+     se pri zmene jen tise obnovi. */
   Fixly.refreshHooks = [];
   Fixly.onRefresh = function (fn) { Fixly.refreshHooks.push(fn); };
 
-  /* Výsledek akce – funguje s obyčejnou hodnotou (ukázkový režim) i s Promise (backend).
-     Když se akce nepovede, ukáže hlášku a done se nezavolá. */
+  /* Vysledek akce - funguje s obycejnou hodnotou (ukazkovy rezim) i s Promise (backend).
+     Kdyz se akce nepovede, ukaze hlasku a done se nezavola. */
   Fixly.after = function (result, done, failed) {
     return Promise.resolve(result).then(done, function (err) {
       Fixly.toast((err && err.message) || "Něco se nepovedlo. Zkuste to prosím znovu.", "ti-alert-triangle");
@@ -182,8 +182,8 @@
     });
   };
 
-  /* Server neodpovídá (nebo vrátil chybu) – nabídne zkusit znovu.
-     Na vlastním počítači navíc nabídne přepnutí na ukázková data. */
+  /* Server neodpovida (nebo vratil chybu) - nabidne zkusit znovu.
+     Na vlastnim pocitaci navic nabidne prepnuti na ukazkova data. */
   Fixly.serverDown = function (message) {
     Fixly.loader.hide();
     if (document.getElementById("fixlyServerDown")) return;
@@ -216,8 +216,8 @@
     location.reload();
   }
 
-  /* Přihlášení / registrace na vlastním počítači, když backend neběží:
-     zeptá se, jestli pokračovat s ukázkovými daty. Vrací true, když přepnul. */
+  /* Prihlaseni / registrace na vlastnim pocitaci, kdyz backend nebezi:
+     zepta se, jestli pokracovat s ukazkovymi daty. Vraci true, kdyz prepnul. */
   Fixly.offerDemo = function () {
     if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return false;
     if (!confirm("Backend neběží (ve složce backend spusťte npm run dev).\n\nPokračovat s ukázkovými daty?")) return false;
@@ -225,8 +225,8 @@
     return true;
   };
 
-  /* Po přihlášení / registraci přes backend: uloží token a základní údaje.
-     Vrací roli pro web ("spravce" / "uzivatel"). */
+  /* Po prihlaseni / registraci pres backend: ulozi token a zakladni udaje.
+     Vraci roli pro web ("spravce" / "uzivatel"). */
   Fixly.saveSession = function (token, user) {
     Fixly.token.set(token);
     var role = user.role === "janitor" || user.role === "admin" ? "spravce" : "uzivatel";
@@ -241,8 +241,8 @@
     return role;
   };
 
-  /* Názvy stránek na jednom místě – když něco přejmenuješ, změň to jen tady.
-     Každá role má svou sadu stránek; Nastavení a formulář nahlášení jsou společné. */
+  /* Nazvy stranek na jednom miste - kdyz neco prejmenujes, zmen to jen tady.
+     Kazda role ma svou sadu stranek; Nastaveni a formular nahlaseni jsou spolecne. */
   Fixly.pagesByRole = {
     uzivatel: {
       home: "uzivatelHlavni.html",
@@ -262,17 +262,17 @@
     }
   };
 
-  /* Výchozí sada; js/data.js ji hned přepne podle role přihlášeného uživatele */
+  /* Vychozi sada; js/data.js ji hned prepne podle role prihlaseneho uzivatele */
   Fixly.pages = Fixly.pagesByRole.uzivatel;
 
-  /* Ochrana proti vložení HTML do textu (komentáře, názvy závad…) */
+  /* Ochrana proti vlozeni HTML do textu (komentare, nazvy zavad...) */
   Fixly.esc = function (text) {
     return String(text).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
 
-  /* ---------- Krátká hláška dole (toast) ---------- */
+  /* ---------- Kratka hlaska dole (toast) ---------- */
   var toastTimer = null;
   Fixly.toast = function (text, icon) {
     var el = document.getElementById("fixlyToast");
@@ -292,14 +292,14 @@
     toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
   };
 
-  /* ---------- Spodní vysouvací panel (sheet) ----------
-     Fixly.sheet("idOverlaye") vrátí { open, close }. Zavírá se křížkem
-     (.sheet-close), kliknutím mimo panel a klávesou Esc. */
+  /* ---------- Spodni vysouvaci panel (sheet) ----------
+     Fixly.sheet("idOverlaye") vrati { open, close }. Zavira se krizkem
+     (.sheet-close), kliknutim mimo panel a klavesou Esc. */
   Fixly.sheet = function (id) {
     var overlay = document.getElementById(id);
     function open() {
       overlay.classList.add("open");
-      document.body.style.overflow = "hidden";   /* stránka pod panelem se neposouvá */
+      document.body.style.overflow = "hidden";   /* stranka pod panelem se neposouva */
       var first = overlay.querySelector("input:not([type=hidden]), textarea, select");
       if (first) setTimeout(function () { first.focus(); }, 300);
     }
@@ -314,15 +314,15 @@
     return { open: open, close: close };
   };
 
-  /* ---------- Filtr podle budovy a patra (seznamy hlášení) ----------
-     Fixly.placeFilter(element, onChange) vykreslí volbu budovy a patra
-     a vrátí { matches(report), active() }. Nabízí jen budovy, které už
-     mají zařazené místnosti. */
-  /* Škola → budova: OA má tři budovy, VOŠ je sama budovou */
+  /* ---------- Filtr podle budovy a patra (seznamy hlaseni) ----------
+     Fixly.placeFilter(element, onChange) vykresli volbu budovy a patra
+     a vrati { matches(report), active() }. Nabizi jen budovy, ktere uz
+     maji zarazene mistnosti. */
+  /* Skola -> budova: OA ma tri budovy, VOS je sama budovou */
   Fixly.SCHOOLS = [
     { name: "OA", buildings: ["Školka", "Hlavní budova", "Pavilon"] },
     { name: "VOŠ", buildings: ["VOŠ"] },
-    { name: "Ostatní", buildings: ["Ostatní"] }   /* např. koridor mezi budovami, bez pater */
+    { name: "Ostatní", buildings: ["Ostatní"] }   /* napr. koridor mezi budovami, bez pater */
   ];
   Fixly.BUILDINGS = ["Školka", "Hlavní budova", "Pavilon", "VOŠ", "Ostatní"];
   Fixly.schoolOf = function (building) {
@@ -331,7 +331,7 @@
     }
     return "";
   };
-  /* Patra, která správa místností nabízí i bez místností */
+  /* Patra, ktera sprava mistnosti nabizi i bez mistnosti */
   Fixly.BUILDING_FLOORS = {
     "Školka": ["1. patro", "2. patro", "3. patro"],
     "Hlavní budova": ["1. patro", "2. patro", "3. patro"],
@@ -339,7 +339,7 @@
     "VOŠ": ["1. patro", "2. patro", "3. patro", "4. patro"]
   };
 
-  /* Místnost i s umístěním: „4.D (OA, Pavilon, 3. patro)" */
+  /* Mistnost i s umistenim: "4.D (OA, Pavilon, 3. patro)" */
   Fixly.roomText = function (report) {
     var data = Fixly.data;
     var name = report.room || "";
@@ -367,7 +367,7 @@
     rooms.forEach(function (r) { byLabel[r.label] = r; });
 
     function hasRooms(b) { return rooms.some(function (r) { return r.building === b; }); }
-    /* nabízí jen školy a budovy, které už mají zařazené místnosti */
+    /* nabizi jen skoly a budovy, ktere uz maji zarazene mistnosti */
     var schools = Fixly.SCHOOLS.map(function (s) {
       return { name: s.name, buildings: s.buildings.filter(hasRooms) };
     }).filter(function (s) { return s.buildings.length; });
@@ -443,8 +443,8 @@
     };
   };
 
-  /* ---------- Filtr podle priority (seznamy hlášení) ----------
-     Vykreslí štítky Všechny / Vysoká / Střední / Nízká do el. */
+  /* ---------- Filtr podle priority (seznamy hlaseni) ----------
+     Vykresli stitky Vsechny / Vysoka / Stredni / Nizka do el. */
   Fixly.priorityFilter = function (el, onChange) {
     var OPTIONS = [["", "Všechny"], ["vysoka", "Vysoká"], ["stredni", "Střední"], ["nizka", "Nízká"]];
     var current = "";
@@ -473,7 +473,7 @@
     };
   };
 
-  /* ---------- Textové pole, které roste s textem ---------- */
+  /* ---------- Textove pole, ktere roste s textem ---------- */
   Fixly.autosize = function (textarea) {
     function fit() {
       textarea.style.height = "auto";
@@ -484,9 +484,9 @@
     return fit;
   };
 
-  /* ---------- Zmenšení fotky před uložením ----------
-     Fotka z mobilu má klidně 5 MB – zmenšíme ji, ať se vejde do úložiště
-     (a později ať se rychle posílá na server). Vrací data URL (JPEG). */
+  /* ---------- Zmenseni fotky pred ulozenim ----------
+     Fotka z mobilu ma klidne 5 MB - zmensime ji, at se vejde do uloziste
+     (a pozdeji at se rychle posila na server). Vraci data URL (JPEG). */
   Fixly.compressImage = function (file, maxSize, done) {
     if (!file || !/^image\//.test(file.type)) { done(null, "type"); return; }
     var reader = new FileReader();
@@ -507,11 +507,11 @@
     reader.readAsDataURL(file);
   };
 
-  /* ---------- Fotka přes celou obrazovku ----------
-     Fixly.lightbox(src) – jedna fotka
-     Fixly.lightbox(seznamFotek, index, náhled) – víc fotek, listuje se šipkami / klávesami / švihnutím.
-     náhled(i) vrátí <img> malé fotky na stránce: fotka se z něj plynule zvětší
-     a při zavření se do něj zase vrátí. */
+  /* ---------- Fotka pres celou obrazovku ----------
+     Fixly.lightbox(src) - jedna fotka
+     Fixly.lightbox(seznamFotek, index, nahled) - vic fotek, listuje se sipkami / klavesami / svihnutim.
+     nahled(i) vrati <img> male fotky na strance: fotka se z nej plynule zvetsi
+     a pri zavreni se do nej zase vrati. */
   var lb = { list: [], index: 0, origin: null, box: null, img: null, busy: false };
   var LB_EASE = "cubic-bezier(.2, .8, .2, 1)";
 
@@ -519,7 +519,7 @@
     return !Element.prototype.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  /* Náhled, ze kterého fotka „vyletí“ (jen když je na stránce vidět) */
+  /* Nahled, ze ktereho fotka "vyleti" (jen kdyz je na strance videt) */
   function lbThumb(i) {
     var el = lb.origin ? lb.origin(i) : null;
     if (!el || !el.isConnected) return null;
@@ -527,8 +527,8 @@
     return r.width && r.height ? el : null;
   }
 
-  /* Klíčový snímek „fotka leží přesně na náhledu“: zmenšit, posunout a oříznout
-     na tvar náhledu (náhled je čtverec, velká fotka celá) */
+  /* Klicovy snimek "fotka lezi presne na nahledu": zmensit, posunout a oriznout
+     na tvar nahledu (nahled je ctverec, velka fotka cela) */
   function lbFrame(thumb) {
     var from = thumb.getBoundingClientRect();
     var to = lb.img.getBoundingClientRect();
@@ -552,7 +552,7 @@
     lb.box.querySelector(".lightbox-count").textContent = n > 1 ? (lb.index + 1) + " / " + n : "";
     lb.box.querySelector(".prev").hidden = n < 2;
     lb.box.querySelector(".next").hidden = n < 2;
-    /* Při listování nová fotka přijede ze strany */
+    /* Pri listovani nova fotka prijede ze strany */
     if (dir && !lbReduced()) {
       lb.img.animate([
         { opacity: 0, transform: "translateX(" + (dir * 40) + "px) scale(.97)" },
@@ -565,7 +565,7 @@
     var box = lb.box;
     if (!box.classList.contains("open") || lb.busy) return;
     var thumb = lbReduced() ? null : lbThumb(lb.index);
-    box.classList.add("closing");   /* pozadí a tlačítka zmizí */
+    box.classList.add("closing");   /* pozadi a tlacitka zmizi */
 
     function done() {
       box.classList.remove("open", "closing");
@@ -575,7 +575,7 @@
     lb.busy = true;
 
     if (thumb) {
-      thumb.style.visibility = "hidden";   /* fotka se „vrací“ na své místo */
+      thumb.style.visibility = "hidden";   /* fotka se "vraci" na sve misto */
       lb.img.animate([LB_FULL, lbFrame(thumb)], { duration: 280, easing: LB_EASE, fill: "forwards" })
         .onfinish = function () { done(); lb.img.getAnimations().forEach(function (a) { a.cancel(); }); };
     } else if (!lbReduced()) {
@@ -612,7 +612,7 @@
       else if (e.key === "ArrowRight" && lb.list.length > 1) lbShow(lb.index + 1, 1);
     });
 
-    /* Švihnutí prstem do strany */
+    /* Svihnuti prstem do strany */
     var startX = null;
     box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
     box.addEventListener("touchend", function (e) {
@@ -641,7 +641,7 @@
     var thumb = lbThumb(lb.index);
     var img = lb.img;
 
-    /* Až je fotka připravená (známe její velikost), vyletí z náhledu */
+    /* Az je fotka pripravena (zname jeji velikost), vyleti z nahledu */
     img.style.opacity = "0";
     var go = function () {
       img.style.opacity = "";
@@ -658,7 +658,7 @@
     (img.decode ? img.decode() : Promise.resolve()).then(go, go);
   };
 
-  /* Fotky v detailu hlášení: první velká, ostatní jako náhledy pod ní */
+  /* Fotky v detailu hlaseni: prvni velka, ostatni jako nahledy pod ni */
   Fixly.renderPhotos = function (box, photos) {
     photos = photos || [];
     var esc = Fixly.esc;
@@ -678,8 +678,8 @@
     };
   };
 
-  /* ---------- Avatar s iniciálami ----------
-     Když uživatel nemá vlastní fotku, ukáže se kroužek s iniciálami (např. „NT"). */
+  /* ---------- Avatar s inicialami ----------
+     Kdyz uzivatel nema vlastni fotku, ukaze se krouzek s inicialami (napr. "NT"). */
   Fixly.initials = function (name) {
     var parts = String(name || "").trim().split(/\s+/).filter(function (p) { return !/\.$/.test(p); });
     if (!parts.length || !parts[0]) return "?";
@@ -703,7 +703,7 @@
     document.querySelectorAll("img[data-avatar]").forEach(function (img) { img.src = url; });
   };
 
-  /* ---------- Tmavý / světlý režim ---------- */
+  /* ---------- Tmavy / svetly rezim ---------- */
   function readTheme() {
     var t = null;
     try { t = localStorage.getItem("fixlyTheme"); } catch (e) {}
@@ -719,7 +719,7 @@
     if (meta) meta.setAttribute("content", theme === "dark" ? "#1d1f23" : "#f1ebe0");
   }
 
-  paint(readTheme());   /* hned na začátku, ať stránka nebliká */
+  paint(readTheme());   /* hned na zacatku, at stranka neblika */
 
   Fixly.theme = {
     get: function () { return root.getAttribute("data-theme"); },
@@ -734,7 +734,7 @@
     }
   };
 
-  /* ---------- Spodní navigace ---------- */
+  /* ---------- Spodni navigace ---------- */
   var navApi = null;
 
   function buildNav() {
@@ -749,7 +749,7 @@
       ["notifications", P.notifications, "ti-bell", "Oznámení"],
       ["settings", P.settings, "ti-settings", "Nastavení"]
     ];
-    /* Správce: místnosti a kategorie */
+    /* Spravce: mistnosti a kategorie */
     if (isAdmin) defs.splice(2, 0, ["catalog", "spravceKatalog.html", "ti-building", "Místnosti a kategorie"]);
 
     var html = '<svg class="bg-svg" aria-hidden="true"><path id="navPath"></path></svg>' +
@@ -798,7 +798,7 @@
     function smooth(t) { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); }
     function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-    /* Vykreslí vlnku, kroužek i ikony pro danou polohu kroužku */
+    /* Vykresli vlnku, krouzek i ikony pro danou polohu krouzku */
     function draw(x) {
       cx = x;
       path.setAttribute("d", pathFor(x));
@@ -852,7 +852,7 @@
       try { sessionStorage.setItem("fixlyNavIdx", String(i)); } catch (e) {}
     }
 
-    /* Start: pokud uživatel přišel z jiné záložky, kroužek dojede odtud */
+    /* Start: pokud uzivatel prisel z jine zalozky, krouzek dojede odtud */
     layout();
     setAria(current);
 
@@ -865,19 +865,19 @@
     if (prev !== current) {
       var prevX = centers()[prev];
       draw(prevX);
-      moveTo(current, prevX);   /* kroužek dojede z místa, odkud uživatel přišel */
+      moveTo(current, prevX);   /* krouzek dojede z mista, odkud uzivatel prisel */
     }
     remember(current);
 
-    /* Kliknutí: na stránku se přejde HNED (bez čekání na animaci).
-       Kroužek se k nové ikoně rozjede už na nové stránce – viz výše. */
+    /* Kliknuti: na stranku se prejde HNED (bez cekani na animaci).
+       Krouzek se k nove ikone rozjede uz na nove strance - viz vyse. */
     items.forEach(function (a, i) {
       a.addEventListener("click", function (e) {
         if (i === current) e.preventDefault();
       });
     });
 
-    /* Návrat tlačítkem Zpět (stránka se vrátí z paměti prohlížeče) */
+    /* Navrat tlacitkem Zpet (stranka se vrati z pameti prohlizece) */
     window.addEventListener("pageshow", function (e) {
       if (!e.persisted) return;
       current = initial;
@@ -891,9 +891,9 @@
     navApi = { items: items };
   }
 
-  /* ---------- Boční menu pro počítač ----------
-     Na širokých obrazovkách (od 1024 px) nahradí spodní lištu – vzhled je v desktop.css.
-     Na mobilu je schované, takže tam se nic nemění. */
+  /* ---------- Bocni menu pro pocitac ----------
+     Na sirokych obrazovkach (od 1024 px) nahradi spodni listu - vzhled je v desktop.css.
+     Na mobilu je schovane, takze tam se nic nemeni. */
   function buildSideNav() {
     var nav = document.getElementById("nav");
     if (!nav || document.querySelector(".side-nav")) return;
@@ -911,8 +911,8 @@
     defs.push(["notifications", P.notifications, "ti-bell", "Oznámení"]);
     defs.push(["settings", P.settings, "ti-settings", "Nastavení"]);
 
-    /* Aktivní položka: podle názvu souboru, jinak podle data-active spodní lišty
-       (např. detail hlášení patří pod „Přehled hlášení") */
+    /* Aktivni polozka: podle nazvu souboru, jinak podle data-active spodni listy
+       (napr. detail hlaseni patri pod "Prehled hlaseni") */
     var file = location.pathname.split("/").pop();
     var activeKey = nav.getAttribute("data-active") || "home";
     defs.forEach(function (d) { if (d[1] === file) activeKey = d[0]; });
@@ -949,7 +949,7 @@
     document.body.insertBefore(side, document.body.firstChild);
   }
 
-  /* Červená tečka u zvonečku (a počet v bočním menu) podle nepřečtených oznámení */
+  /* Cervena tecka u zvonecku (a pocet v bocnim menu) podle neprectenych oznameni */
   Fixly.refreshNav = function () {
     var unread = Fixly.data ? Fixly.data.unreadCount() : 0;
 
@@ -965,9 +965,9 @@
     }
   };
 
-  /* ---------- Aplikace na ploše telefonu (PWA) ----------
-     Service worker funguje jen přes http(s) – při otevření souboru
-     přímo z disku (file://) se prostě nespustí. */
+  /* ---------- Aplikace na plose telefonu (PWA) ----------
+     Service worker funguje jen pres http(s) - pri otevreni souboru
+     primo z disku (file://) se proste nespusti. */
   Fixly.pwa = { registration: null };
 
   function registerServiceWorker() {
@@ -978,9 +978,9 @@
     }).catch(function () {});
   }
 
-  /* ---------- Upozornění v telefonu ----------
-     Zatím je aplikace ukazuje sama při otevření (nová nepřečtená oznámení).
-     Skutečné push notifikace i při zavřené aplikaci potřebují backend (Web Push). */
+  /* ---------- Upozorneni v telefonu ----------
+     Zatim je aplikace ukazuje sama pri otevreni (nova neprectena oznameni).
+     Skutecne push notifikace i pri zavrene aplikaci potrebuji backend (Web Push). */
   Fixly.push = {
     supported: function () {
       return "Notification" in window && /^https?:$/.test(location.protocol);
@@ -1014,7 +1014,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     paint(root.getAttribute("data-theme"));
     registerServiceWorker();
-    /* Navigace potřebuje vědět, kdo je přihlášený – počká na data */
+    /* Navigace potrebuje vedet, kdo je prihlaseny - pocka na data */
     Fixly.ready(function () {
       buildNav();
       buildSideNav();

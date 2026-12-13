@@ -2,12 +2,12 @@ const db = require('../db');
 const dotazy = require('../db/dotazy');
 const { ciselneId } = require('../utils/pomocne');
 
-// Seznam notifikací pro přihlášeného uživatele
+// Seznam notifikaci pro prihlaseneho uzivatele
 exports.getOznameni = async (req, res) => {
   res.json(await dotazy.oznameni(req.uzivatel.id));
 };
 
-// Počet nepřečtených notifikací (pro červenou tečku u zvonečku)
+// Pocet neprectenych notifikaci (pro cervenou tecku u zvonecku)
 exports.getPocetNeprectenych = async (req, res) => {
   const result = await db.query(
     'SELECT COUNT(*) AS pocet FROM oznameni WHERE uzivatel_id = $1 AND precteno = false',
@@ -16,7 +16,7 @@ exports.getPocetNeprectenych = async (req, res) => {
   res.json({ pocet: parseInt(result.rows[0].pocet, 10) });
 };
 
-// Označení jedné notifikace jako přečtené
+// Oznaceni jedne notifikace jako prectene
 exports.oznacitJakoPrectene = async (req, res) => {
   const id = ciselneId(req.params.id, 'Oznámení');
   await db.query(
@@ -26,7 +26,7 @@ exports.oznacitJakoPrectene = async (req, res) => {
   res.json({ message: 'Oznámení bylo označeno jako přečtené.' });
 };
 
-// Označení všech notifikací jako přečtené
+// Oznaceni vsech notifikaci jako prectene
 exports.oznacitVseJakoPrectene = async (req, res) => {
   await db.query(
     'UPDATE oznameni SET precteno = true WHERE uzivatel_id = $1',
@@ -35,7 +35,7 @@ exports.oznacitVseJakoPrectene = async (req, res) => {
   res.json({ message: 'Všechna oznámení byla označena jako přečtená.' });
 };
 
-// Smazání oznámení
+// Smazani oznameni
 exports.smazatOznameni = async (req, res) => {
   const id = ciselneId(req.params.id, 'Oznámení');
   await db.query(
@@ -45,7 +45,7 @@ exports.smazatOznameni = async (req, res) => {
   res.json({ message: 'Oznámení bylo smazáno.' });
 };
 
-// Smazání všech oznámení
+// Smazani vsech oznameni
 exports.smazatVse = async (req, res) => {
   await db.query('DELETE FROM oznameni WHERE uzivatel_id = $1', [req.uzivatel.id]);
   res.json({ message: 'Všechna oznámení byla smazána.' });

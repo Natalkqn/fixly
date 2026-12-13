@@ -33,7 +33,7 @@ body {
   font-family: Nunito, sans-serif;
 }
 
-/* ČERVENÉ KOLEČKO */
+/* CERVENE KOLECKO */
 
 .b {
   position: relative;
@@ -64,7 +64,7 @@ body {
   transition: opacity .3s, transform .4s;
 }
 
-/* ZELENÉ KOLEČKO S FAJFKOU */
+/* ZELENE KOLECKO S FAJFKOU */
 
 .b.success {
   background: #3F8F5B;
@@ -76,7 +76,7 @@ body {
   transform: scale(1);
 }
 
-/* HLAVNÍ KARTA */
+/* HLAVNI KARTA */
 
 .board {
   position: relative;
@@ -116,7 +116,7 @@ p {
   text-align: center;
 }
 
-/* FORMULÁŘ */
+/* FORMULAR */
 
 .fields {
   width: 100%;
@@ -156,7 +156,7 @@ p {
   box-shadow: 0 0 0 2px rgba(79, 109, 122, .12);
 }
 
-/* POLÍČKA HESLA S OČIČKEM */
+/* POLICKA HESLA S OCICKEM */
 
 .input-wrap input {
   padding-right: 55px;
@@ -182,7 +182,7 @@ p {
   padding: 5px;
 }
 
-/* CHYBOVÉ ZPRÁVY */
+/* CHYBOVE ZPRAVY */
 
 .error {
   display: none;
@@ -207,7 +207,7 @@ p {
   display: flex;
 }
 
-/* TLAČÍTKA */
+/* TLACITKA */
 
 .btn {
   width: 100%;
@@ -258,7 +258,7 @@ p {
   fill: none;
 }
 
-/* ODKAZ NA PŘIHLÁŠENÍ */
+/* ODKAZ NA PRIHLASENI */
 
 .back {
   margin-top: 15px;
@@ -276,7 +276,7 @@ p {
   text-decoration: underline;
 }
 
-/* STAVOVÉ ZPRÁVY */
+/* STAVOVE ZPRAVY */
 
 .note {
   font-size: 12px;
@@ -295,7 +295,7 @@ p {
   color: #D64545;
 }
 
-/* E-mail, na který šel odkaz (stránka odeslanyEmail) */
+/* E-mail, na ktery sel odkaz (stranka odeslanyEmail) */
 .address {
   margin-bottom: 18px;
   font-weight: 600;
@@ -306,7 +306,7 @@ p {
   display: none;
 }
 
-/* DEKORATIVNÍ POZADÍ */
+/* DEKORATIVNI POZADI */
 
 .background-art {
   position: fixed;

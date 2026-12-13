@@ -1,9 +1,9 @@
-/* Naplní databázi testovacími daty (uživatelé, hlášení, komentáře…).
-   Spuštění:  npm run db:testdata -- --ano
-   - nejdřív musí proběhnout  npm run db:migrate
-   - bez „--ano" nic neudělá (ať se omylem nespustí na ostré databázi)
-   - když už testovací účty existují, nic nepřidá
-   Všechny testovací účty mají heslo:  Test1234  */
+/* Naplni databazi testovacimi daty (uzivatele, hlaseni, komentare...).
+   Spusteni:  npm run db:testdata -- --ano
+   - nejdriv musi probehnout  npm run db:migrate
+   - bez "--ano" nic neudela (at se omylem nespusti na ostre databazi)
+   - kdyz uz testovaci ucty existuji, nic neprida
+   Vsechny testovaci ucty maji heslo:  Test1234  */
 const bcrypt = require('bcrypt');
 const db = require('./index');
 
@@ -17,7 +17,7 @@ const UZIVATELE = [
   { jmeno: 'Karel Učitel (test)', email: 'test.ucitel@oavm.cz', role: 'user', pozice: 'Učitel' }
 ];
 
-/* [autor, místnost (budova, patro, název), kategorie, název, popis, stav, priorita, před kolika dny] */
+/* [autor, mistnost (budova, patro, nazev), kategorie, nazev, popis, stav, priorita, pred kolika dny] */
 const HLASENI = [
   ['test.zak1', ['VOŠ', '2. patro', '204V'], 'IT a technika', 'Projektor nejde zapnout',
     'Projektor ve 204V se nezapne, kontrolka bliká oranžově.', 'v_reseni', 'vysoka', 3],

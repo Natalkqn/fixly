@@ -7,23 +7,23 @@ buttons.forEach(button => {
 
     const destination = this.href;
 
-    // Zabrání opakovanému kliknutí
+    // Zabrani opakovanemu kliknuti
     buttons.forEach(btn => {
       btn.style.pointerEvents = "none";
     });
 
-    // Tečka zezelená a objeví se fajfka
+    // Tecka zezelena a objevi se fajfka
     dot.classList.add("active");
 
-    // Po animaci přejdeme na další stránku
+    // Po animaci prejdeme na dalsi stranku
     setTimeout(() => {
       window.location.href = destination;
     }, 650);
   });
 });
 
-// Návrat tlačítkem Zpět: prohlížeč vrátí stránku z paměti i se zamčenými
-// tlačítky a zelenou tečkou – vrátíme ji do původního stavu.
+// Navrat tlacitkem Zpet: prohlizec vrati stranku z pameti i se zamcenymi
+// tlacitky a zelenou teckou - vratime ji do puvodniho stavu.
 window.addEventListener("pageshow", function (event) {
   if (!event.persisted) return;
   buttons.forEach(btn => {

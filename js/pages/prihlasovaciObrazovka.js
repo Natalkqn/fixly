@@ -9,7 +9,7 @@ const passwordInput = document.getElementById("password");
 const passwordBox = document.getElementById("passwordBox");
 const togglePassword = document.getElementById("togglePassword");
 
-/* Kontrola formátu e-mailu */
+/* Kontrola formatu e-mailu */
 const emailRegex = /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
 function checkEmail() {
@@ -40,18 +40,18 @@ function checkEmail() {
   return isValid;
 }
 
-/* Během psaní e-mailu nezobrazovat upozornění */
+/* Behem psani e-mailu nezobrazovat upozorneni */
 emailInput.addEventListener("input", function () {
   emailBox.classList.remove("valid", "invalid");
 });
 
-/* Kontrola až po opuštění políčka */
+/* Kontrola az po opusteni policka */
 emailInput.addEventListener("blur", function () {
   emailInput.value = emailInput.value.trim().toLowerCase();
   checkEmail();
 });
 
-/* Očičko u hesla */
+/* Ocicko u hesla */
 togglePassword.addEventListener("click", function () {
   const isHidden = passwordInput.type === "password";
 
@@ -69,17 +69,17 @@ togglePassword.addEventListener("click", function () {
   togglePassword.setAttribute("aria-pressed", String(isHidden));
 });
 
-/* Při psaní hesla skrýt předchozí chybu */
+/* Pri psani hesla skryt predchozi chybu */
 passwordInput.addEventListener("input", function () {
   passwordBox.classList.remove("invalid");
 });
 
-/* Přihlášení */
+/* Prihlaseni */
 loginBtn.addEventListener("click", function () {
   const emailValid = checkEmail();
   const passwordValid = passwordInput.value.length >= 8;
 
-  /* Prázdný e-mail */
+  /* Prazdny e-mail */
   if (emailInput.value.trim() === "") {
     emailBox.classList.add("invalid");
 
@@ -100,14 +100,14 @@ loginBtn.addEventListener("click", function () {
         : "Heslo musí mít alespoň 8 znaků.";
   }
 
-  /* Nepokračovat, pokud něco chybí nebo je e-mail chybný */
+  /* Nepokracovat, pokud neco chybi nebo je e-mail chybny */
   if (!emailValid || !passwordValid) {
     return;
   }
 
   const email = emailInput.value.trim().toLowerCase();
 
-  /* S backendem: ověří e-mail a heslo server a vrátí token a roli */
+  /* S backendem: overi e-mail a heslo server a vrati token a roli */
   if (Fixly.config.apiUrl) {
     loginBtn.disabled = true;
     Fixly.api("/auth/login", { method: "POST", body: { email: email, heslo: passwordInput.value } })
@@ -125,9 +125,9 @@ loginBtn.addEventListener("click", function () {
     return;
   }
 
-  /* Ukázkový režim (bez backendu) – roli správce dostane ten, kdo
-     - se přihlásí e-mailem, který obsahuje „skolnik" nebo „spravce" (např. skolnik@oavm.cz), nebo
-     - má v Nastavení schválenou žádost o roli správce. */
+  /* Ukazkovy rezim (bez backendu) - roli spravce dostane ten, kdo
+     - se prihlasi e-mailem, ktery obsahuje "skolnik" nebo "spravce" (napr. skolnik@oavm.cz), nebo
+     - ma v Nastaveni schvalenou zadost o roli spravce. */
   let role = /skolnik|spravce/.test(email) ? "spravce" : "uzivatel";
 
   try {
@@ -144,24 +144,24 @@ loginBtn.addEventListener("click", function () {
   finish(role);
 });
 
-/* Úspěšné přihlášení – rozsvítí fajfku a přesměruje podle role */
+/* Uspesne prihlaseni - rozsviti fajfku a presmeruje podle role */
 function finish(role) {
   logoDot.classList.add("success");
-  loginBtn.disabled = true;   /* ať se nepřihlašuje dvakrát */
+  loginBtn.disabled = true;   /* at se neprihlasuje dvakrat */
 
   setTimeout(function () {
     window.location.href = role === "spravce" ? "spravceHlavni.html" : "uzivatelHlavni.html";
   }, 1500);
 }
 
-/* Enter v políčku přihlásí (stránka nemá <form>, takže to neudělá sám prohlížeč) */
+/* Enter v policku prihlasi (stranka nema <form>, takze to neudela sam prohlizec) */
 [emailInput, passwordInput].forEach(function (input) {
   input.addEventListener("keydown", function (e) {
     if (e.key === "Enter") loginBtn.click();
   });
 });
 
-/* Návrat tlačítkem Zpět – vrátit tlačítko a logo do původního stavu */
+/* Navrat tlacitkem Zpet - vratit tlacitko a logo do puvodniho stavu */
 window.addEventListener("pageshow", function (e) {
   if (!e.persisted) return;
   loginBtn.disabled = false;

@@ -23,7 +23,7 @@
 
 .other-room { margin-top: 10px; }
 
-/* Výběr budovy → patro → místnost */
+/* Vyber budovy -> patro -> mistnost */
 .building-picker {
   display: flex;
   flex-direction: column;
@@ -36,7 +36,7 @@
 .pick-row.parts { grid-template-columns: repeat(3, 1fr); }
 .pick-row.parts .building-btn { min-height: 56px; font-size: 12px; }
 
-/* Rámeček s budovami OA – šipka ukazuje na tlačítko OA */
+/* Ramecek s budovami OA - sipka ukazuje na tlacitko OA */
 .parts-box {
   position: relative;
   margin-top: 6px;
@@ -113,7 +113,7 @@ html[data-theme="dark"] { --parts-bg: #23282d; }
 
 .floor-select { margin-bottom: 10px; }
 
-/* Chybové hlášky – stejně jako u přihlášení */
+/* Chybove hlasky - stejne jako u prihlaseni */
 .error-msg {
   display: none;
   align-items: center;
@@ -129,7 +129,7 @@ html[data-theme="dark"] { --parts-bg: #23282d; }
 .form-group.invalid .field-control { border-color: var(--red); }
 .form-group.invalid .error-msg { display: flex; }
 
-/* Podobná hlášení – „Mám to taky" */
+/* Podobna hlaseni - "Mam to taky" */
 .similar {
   display: none;
   background: var(--surface);
@@ -250,7 +250,7 @@ html[data-theme="dark"] { --parts-bg: #23282d; }
   color: var(--muted);
 }
 
-/* Náhledy přiložených fotek – mřížka čtverečků */
+/* Nahledy prilozenych fotek - mrizka ctverecku */
 .photo-grid {
   display: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -304,7 +304,7 @@ html[data-theme="dark"] { --parts-bg: #23282d; }
 
 .photo-thumb-remove:hover { background: var(--red); }
 
-/* Když už jsou nějaké fotky, je pole na přidání menší */
+/* Kdyz uz jsou nejake fotky, je pole na pridani mensi */
 .photo-grid.show + .file-upload-box { padding: 14px 16px; }
 .photo-grid.show + .file-upload-box .file-upload-icon { font-size: 24px; margin-bottom: 4px; }
 
@@ -346,7 +346,7 @@ html[data-theme="dark"] { --parts-bg: #23282d; }
   text-align: center;
 }
 
-/* Obrazovka po odeslání přes celou plochu */
+/* Obrazovka po odeslani pres celou plochu */
 .success-overlay {
   position: fixed;
   inset: 0;
@@ -396,7 +396,7 @@ html[data-theme="dark"] { --parts-bg: #23282d; }
   100% { transform: scale(1);   opacity: 1; }
 }
 
-/* Priorita – tři tlačítka vedle sebe */
+/* Priorita - tri tlacitka vedle sebe */
 .priority-picker {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

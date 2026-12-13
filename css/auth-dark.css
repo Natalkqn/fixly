@@ -1,12 +1,12 @@
 /* =========================================================
-   Fixly – tmavý režim pro stránky mimo aplikaci
-   (úvod, načítání, přihlášení, registrace, obnova hesla).
-   Téma nastaví js/core.js podle volby uživatele / telefonu.
+   Fixly - tmavy rezim pro stranky mimo aplikaci
+   (uvod, nacitani, prihlaseni, registrace, obnova hesla).
+   Tema nastavi js/core.js podle volby uzivatele / telefonu.
    ========================================================= */
 
-/* Plynulý přechod mezi stránkami – stejně jako v aplikaci (main.css).
-   Musí ho mít i tyhle stránky, jinak prohlížeč přechod při odhlášení
-   zruší a v konzoli nechá chybu „Transition was aborted“. */
+/* Plynuly prechod mezi strankami - stejne jako v aplikaci (main.css).
+   Musi ho mit i tyhle stranky, jinak prohlizec prechod pri odhlaseni
+   zrusi a v konzoli necha chybu "Transition was aborted". */
 @view-transition {
   navigation: auto;
 }
@@ -30,8 +30,8 @@ html[data-theme="dark"] .loading-status {
   color: #f1ebe0;
 }
 
-/* Křížek v logu na načítací obrazovce zůstává červený i v tmavém režimu
-   (pravidlo „.logo span" výše by ho jinak přebarvilo na bílo) */
+/* Krizek v logu na nacitaci obrazovce zustava cerveny i v tmavem rezimu
+   (pravidlo ".logo span" vyse by ho jinak prebarvilo na bilo) */
 html[data-theme="dark"] .logo .x-mark { color: #D64545; }
 
 html[data-theme="dark"] .address { color: #f1ebe0; }
@@ -47,14 +47,14 @@ html[data-theme="dark"] .status.error-status {
   color: #ff7b7b;
 }
 
-/* Skleněná karta */
+/* Sklenena karta */
 html[data-theme="dark"] .board {
   background: rgba(39, 42, 48, 0.6);
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* Políčka – červený rámeček u chyby zůstává (má vyšší prioritu) */
+/* Policka - cerveny ramecek u chyby zustava (ma vyssi prioritu) */
 html[data-theme="dark"] input {
   background: #272a30;
   border-color: #3b4048;
@@ -71,18 +71,18 @@ html[data-theme="dark"] .btn-light {
 
 html[data-theme="dark"] .btn-light:hover { background: rgba(255, 255, 255, 0.14); }
 
-/* Dekorativní čáry na pozadí */
+/* Dekorativni cary na pozadi */
 html[data-theme="dark"] .background-art g {
   stroke: #9fc0cf;
   stroke-opacity: 0.3;
 }
 
-/* Načítací obrazovka */
+/* Nacitaci obrazovka */
 html[data-theme="dark"] .progress-track { background: #3b4048; }
 
-/* ================= Počítač (široká obrazovka) =================
-   Čáry na pozadí se roztáhnou na šířku monitoru (preserveAspectRatio="none"
-   v HTML) a zůstanou tenké jako na telefonu. */
+/* ================= Pocitac (siroka obrazovka) =================
+   Cary na pozadi se roztahnou na sirku monitoru (preserveAspectRatio="none"
+   v HTML) a zustanou tenke jako na telefonu. */
 .background-art path { vector-effect: non-scaling-stroke; }
 
 @media (min-width: 1024px) {

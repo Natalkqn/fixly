@@ -7,12 +7,12 @@ const { autentizovat } = require('../middlewares/authMiddleware');
 router.post('/register', authController.register);
 router.post('/login', authController.login);
 
-// Obnova zapomenutého hesla (bez přihlášení)
+// Obnova zapomenuteho hesla (bez prihlaseni)
 router.post('/zapomenute-heslo', authController.zapomenuteHeslo);
 router.post('/obnova-hesla/overit', authController.overitObnovu);
 router.post('/obnova-hesla', authController.obnovitHeslo);
 
-// Můj profil a změna hesla
+// Muj profil a zmena hesla
 router.get('/me', autentizovat, authController.getMe);
 router.patch('/me', autentizovat, authController.updateMe);
 router.post('/heslo', autentizovat, authController.changePassword);

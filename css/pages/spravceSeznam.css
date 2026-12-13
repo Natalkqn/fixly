@@ -28,7 +28,7 @@
   border-color: var(--primary);
 }
 
-/* Tečka, když je zapnutý filtr kategorie */
+/* Tecka, kdyz je zapnuty filtr kategorie */
 .icon-btn-filter.active::after {
   content: "";
   position: absolute;
@@ -41,7 +41,7 @@
   border: 2px solid var(--surface);
 }
 
-/* Vyhledávání */
+/* Vyhledavani */
 .search {
   position: relative;
   margin-bottom: 14px;
@@ -130,7 +130,7 @@
   margin: 0 2px 12px;
 }
 
-/* Seznam hlášení */
+/* Seznam hlaseni */
 .report-list {
   display: flex;
   flex-direction: column;
@@ -172,7 +172,7 @@
   line-height: 1.3;
 }
 
-/* Místnost a jméno se zkrátí třemi tečkami, datum zůstane vpravo na stejném řádku */
+/* Mistnost a jmeno se zkrati tremi teckami, datum zustane vpravo na stejnem radku */
 .report-meta {
   display: flex;
   align-items: center;
@@ -197,7 +197,7 @@
 
 .report-meta i { flex-shrink: 0; }
 
-/* Místnost má přednost – zkracuje se spíš jméno */
+/* Mistnost ma prednost - zkracuje se spis jmeno */
 .report-meta > span:first-child {
   flex-shrink: 0;
   max-width: 55%;
@@ -240,7 +240,7 @@
 
 .assignee.none { color: var(--orange); font-weight: 600; }
 
-/* Prázdný stav */
+/* Prazdny stav */
 .empty-state {
   display: none;
   text-align: center;
@@ -263,7 +263,7 @@
   font-weight: 500;
 }
 
-/* Panel s řazením a kategorií */
+/* Panel s razenim a kategorii */
 .sheet-label {
   font-size: 13px;
   font-weight: 700;

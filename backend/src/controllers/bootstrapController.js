@@ -1,7 +1,7 @@
 /* GET /api/bootstrap?hlaseni=ID
-   Všechno, co stránka aplikace potřebuje, jedním požadavkem
-   (místo deseti malých). S parametrem hlaseni přidá i detail
-   toho hlášení – fotku, komentáře, historii a poznámky. */
+   Vsechno, co stranka aplikace potrebuje, jednim pozadavkem
+   (misto deseti malych). S parametrem hlaseni prida i detail
+   toho hlaseni - fotku, komentare, historii a poznamky. */
 const db = require('../db');
 const dotazy = require('../db/dotazy');
 const { verejnyUzivatel } = require('./authController');
@@ -42,11 +42,11 @@ exports.bootstrap = async (req, res) => {
   });
 };
 
-/* GET /api/verze – živé aktualizace
-   Web se sem každých pár sekund zeptá „změnilo se něco?“. Odpověď je jen krátký
-   otisk (md5) posledních změn – nový komentář, stav hlášení, oznámení…
-   Když se otisk liší od minula, web si stáhne čerstvá data (/bootstrap)
-   a překreslí stránku, takže ji uživatel nemusí obnovovat. */
+/* GET /api/verze - zive aktualizace
+   Web se sem kazdych par sekund zepta "zmenilo se neco?". Odpoved je jen kratky
+   otisk (md5) poslednich zmen - novy komentar, stav hlaseni, oznameni...
+   Kdyz se otisk lisi od minula, web si stahne cerstva data (/bootstrap)
+   a prekresli stranku, takze ji uzivatel nemusi obnovovat. */
 exports.verze = async (req, res) => {
   const r = await db.query(
     `SELECT md5(concat_ws('|',

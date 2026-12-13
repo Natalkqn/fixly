@@ -1,17 +1,17 @@
-/* Správci, oznámení pro celou školu a žádosti o roli správce */
+/* Spravci, oznameni pro celou skolu a zadosti o roli spravce */
 const db = require('../db');
 const dotazy = require('../db/dotazy');
 const { upozornit, upozornitSpravce } = require('../utils/upozorneni');
 const { ApiChyba, jeSpravce, esc, ciselneId, text } = require('../utils/pomocne');
 
 
-/* ---------- Správci ---------- */
+/* ---------- Spravci ---------- */
 
 exports.getSpravci = async (req, res) => {
   res.json(await dotazy.spravci());
 };
 
-// Odebrání role správce (z účtu se stane běžný uživatel)
+// Odebrani role spravce (z uctu se stane bezny uzivatel)
 exports.odebratSpravce = async (req, res) => {
   const id = ciselneId(req.params.id, 'Správce');
   if (id === req.uzivatel.id) throw new ApiChyba(400, 'Sami sobě roli správce odebrat nemůžete.');
@@ -25,13 +25,13 @@ exports.odebratSpravce = async (req, res) => {
 };
 
 
-/* ---------- Oznámení pro celou školu ---------- */
+/* ---------- Oznameni pro celou skolu ---------- */
 
 exports.getSkolniOznameni = async (req, res) => {
   res.json(await dotazy.skolniOznameni());
 };
 
-// Nové oznámení nahradí to staré
+// Nove oznameni nahradi to stare
 exports.ulozitSkolniOznameni = async (req, res) => {
   const titulek = text(req.body.titulek, 80, 'Nadpis');
   const obsah = text(req.body.text, 240, 'Text oznámení');
@@ -51,9 +51,9 @@ exports.smazatSkolniOznameni = async (req, res) => {
 };
 
 
-/* ---------- Žádosti o roli správce ---------- */
+/* ---------- Zadosti o roli spravce ---------- */
 
-// Správce vidí všechny žádosti, běžný uživatel jen své
+// Spravce vidi vsechny zadosti, bezny uzivatel jen sve
 exports.getZadosti = async (req, res) => {
   res.json(await dotazy.zadosti(req.uzivatel, jeSpravce(req.uzivatel)));
 };
@@ -61,7 +61,7 @@ exports.getZadosti = async (req, res) => {
 exports.podatZadost = async (req, res) => {
   if (jeSpravce(req.uzivatel)) throw new ApiChyba(400, 'Roli správce už máte.');
 
-  // Všichni správci mají stejnou pozici „Správce"
+  // Vsichni spravci maji stejnou pozici "Spravce"
   const pozice = 'Správce';
   const duvod = text(req.body.duvod, 500, 'Zdůvodnění');
   if (duvod.length < 10) throw new ApiChyba(400, 'Napište prosím pár slov, proč roli potřebujete.');
@@ -83,13 +83,13 @@ exports.podatZadost = async (req, res) => {
   res.status(201).json(await dotazy.zadosti(req.uzivatel, false));
 };
 
-// Uživatel zruší svou čekající žádost
+// Uzivatel zrusi svou cekajici zadost
 exports.zrusitZadost = async (req, res) => {
   await db.query("DELETE FROM zadosti_o_roli WHERE uzivatel_id = $1 AND stav = 'pending'", [req.uzivatel.id]);
   res.json(await dotazy.zadosti(req.uzivatel, false));
 };
 
-// Správce žádost schválí („approved") nebo zamítne („rejected")
+// Spravce zadost schvali ("approved") nebo zamitne ("rejected")
 exports.rozhodnoutZadost = async (req, res) => {
   const id = ciselneId(req.params.id, 'Žádost');
   const { stav } = req.body;

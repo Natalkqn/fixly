@@ -12,7 +12,6 @@
 
   <title>Fixly - Správa</title>
 
-  <!-- Sdílený skript (téma + navigace) a data -->
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/server.js"></script>
@@ -28,7 +27,6 @@
 
   <main class="page">
 
-    <!-- Hlavička -->
     <header class="top">
       <a href="uzivatelNastaveni.html" class="avatar" aria-label="Můj profil a nastavení">
         <img src="../img/profile_pic.jpg" alt="Profilová fotka" data-avatar>
@@ -46,7 +44,6 @@
       </button>
     </header>
 
-    <!-- Rychlé akce -->
     <nav class="quick" aria-label="Rychlé akce">
       <a href="spravceSeznam.html?stav=moje" class="quick-btn">
         <span class="quick-count" id="myCount"></span>
@@ -60,7 +57,6 @@
       </a>
     </nav>
 
-    <!-- Přehled -->
     <div class="section-head">
       <h2>Přehled hlášení</h2>
     </div>
@@ -91,7 +87,6 @@
       </a>
     </div>
 
-    <!-- Ke zpracování -->
     <div class="section-head sh-queue">
       <h2>Ke zpracování</h2>
       <a href="spravceSeznam.html?stav=nove" class="section-link">Zobrazit vše</a>
@@ -99,7 +94,6 @@
 
     <div class="queue" id="queue"></div>
 
-    <!-- Oznámení pro školu -->
     <div class="section-head sh-announce">
       <h2>Oznámení pro školu</h2>
     </div>
@@ -119,7 +113,7 @@
 
   </main>
 
-  <!-- Úprava oznámení -->
+  <!-- Uprava oznameni -->
   <div class="sheet-overlay" id="announceSheet">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="announceSheetTitle">
       <div class="sheet-header">
@@ -159,7 +153,7 @@
     </div>
   </div>
 
-  <!-- Spodní navigace (vykreslí js/core.js) -->
+  <!-- Spodni navigace (vykresli js/core.js) -->
   <nav class="nav" id="nav" data-active="home"></nav>
 
   <script src="../js/pages/spravceHlavni.js"></script>

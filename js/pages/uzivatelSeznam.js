@@ -4,7 +4,7 @@ Fixly.ready(function () {
 
   var tabMy = document.getElementById("tabMy");
   var tabAll = document.getElementById("tabAll");
-  var chips = document.querySelectorAll(".filters .filter-chip");   /* štítky stavu nad seznamem */
+  var chips = document.querySelectorAll(".filters .filter-chip");   /* stitky stavu nad seznamem */
   var rank = { vysoka: 0, stredni: 1, nizka: 2 };
   var listEl = document.getElementById("reportList");
   var emptyState = document.getElementById("emptyState");
@@ -19,7 +19,7 @@ Fixly.ready(function () {
   var currentSort = "newest";
   var query = "";
 
-  /* Odkaz z hlavní stránky: uzivatelSeznam.html?stav=aktivni */
+  /* Odkaz z hlavni stranky: uzivatelSeznam.html?stav=aktivni */
   var wanted = new URLSearchParams(window.location.search).get("stav");
   if (wanted && document.querySelector('.filters .filter-chip[data-filter="' + wanted + '"]')) {
     currentFilter = wanted;
@@ -28,7 +28,7 @@ Fixly.ready(function () {
     });
   }
 
-  /* „Moje" = hlášení, která jsem nahlásil/a, nebo u nich mám „Mám to taky" */
+  /* "Moje" = hlaseni, ktera jsem nahlasil/a, nebo u nich mam "Mam to taky" */
   function isMine(r) { return r.mine || r.meToo; }
 
   function statusOk(r) {
@@ -48,10 +48,10 @@ Fixly.ready(function () {
   });
 
   function render() {
-    /* Sloučená cizí hlášení nezobrazujeme – žijí dál jako hlavní hlášení */
+    /* Sloucena cizi hlaseni nezobrazujeme - ziji dal jako hlavni hlaseni */
     var all = data.reports().filter(function (r) { return r.mine || r.status !== "slouceno"; });
 
-    /* Počty u záložek */
+    /* Pocty u zalozek */
     var myCount = all.filter(isMine).length;
     tabMy.textContent = "Moje hlášení (" + myCount + ")";
     tabAll.textContent = "Všechna ve škole (" + all.length + ")";
@@ -142,5 +142,5 @@ Fixly.ready(function () {
   var placeFilter = Fixly.placeFilter(document.getElementById("placeFilter"), filtersChanged);
 
   render();
-  Fixly.onRefresh(render);   /* změny stavů se ukážou samy */
+  Fixly.onRefresh(render);   /* zmeny stavu se ukazou samy */
 });

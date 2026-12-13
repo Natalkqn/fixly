@@ -1,14 +1,12 @@
-/* ELEMENTY */
-
 const pass = document.getElementById("password");
-/* „confirmInput", ne „confirm" – jinak by se přepsala funkce window.confirm() */
+/* "confirmInput", ne "confirm" - jinak by se prepsala funkce window.confirm() */
 const confirmInput = document.getElementById("confirmPassword");
 const saveBtn = document.getElementById("save");
 const status = document.getElementById("status");
 
-/* KÓD Z ODKAZU V E-MAILU (…/noveHeslo.html?kod=…)
-   Z adresního řádku se hned smaže (ať nezůstane v historii prohlížeče),
-   pro případ obnovení stránky si ho pamatujeme v sessionStorage. */
+/* KOD Z ODKAZU V E-MAILU (.../noveHeslo.html?kod=...)
+   Z adresniho radku se hned smaze (at nezustane v historii prohlizece),
+   pro pripad obnoveni stranky si ho pamatujeme v sessionStorage. */
 
 const params = new URLSearchParams(location.search);
 const kod = params.get("kod") || sessionStorage.getItem("fixlyResetKod") || "";
@@ -18,14 +16,14 @@ if (params.has("kod")) {
   history.replaceState(null, "", location.pathname);
 }
 
-/* STAVOVÁ ZPRÁVA */
+/* STAVOVA ZPRAVA */
 
 function setStatus(message, isError) {
   status.classList.toggle("error-status", !!isError);
   status.textContent = message;
 }
 
-/* NEPLATNÝ ODKAZ – formulář se zamkne */
+/* NEPLATNY ODKAZ - formular se zamkne */
 
 function lockForm(message) {
   pass.disabled = true;
@@ -34,7 +32,7 @@ function lockForm(message) {
   setStatus(message, true);
 }
 
-/* S backendem: hned po otevření ověří, jestli odkaz ještě platí */
+/* S backendem: hned po otevreni overi, jestli odkaz jeste plati */
 
 if (Fixly.config.apiUrl) {
   if (!kod) {
@@ -55,7 +53,7 @@ if (Fixly.config.apiUrl) {
   }
 }
 
-/* ZOBRAZENÍ CHYBY */
+/* ZOBRAZENI CHYBY */
 
 function showError(input, message) {
   const box = input.closest(".field");
@@ -65,7 +63,7 @@ function showError(input, message) {
   box.querySelector(".error span").textContent = message;
 }
 
-/* SKRYTÍ CHYBY BĚHEM PSANÍ */
+/* SKRYTI CHYBY BEHEM PSANI */
 
 for (const input of [pass, confirmInput]) {
   input.addEventListener("input", function () {
@@ -73,7 +71,7 @@ for (const input of [pass, confirmInput]) {
   });
 }
 
-/* OČIČKA PRO ZOBRAZENÍ HESLA */
+/* OCICKA PRO ZOBRAZENI HESLA */
 
 document
   .querySelectorAll(".toggle-password")
@@ -105,7 +103,7 @@ document
 
   });
 
-/* HOTOVO – ZPĚT NA PŘIHLÁŠENÍ */
+/* HOTOVO - ZPET NA PRIHLASENI */
 
 function done(message) {
   document.getElementById("logoDot").classList.add("success");
@@ -115,19 +113,19 @@ function done(message) {
   }, 2500);
 }
 
-/* KONTROLA A ULOŽENÍ NOVÉHO HESLA */
+/* KONTROLA A ULOZENI NOVEHO HESLA */
 
 saveBtn.addEventListener("click", function () {
 
   let valid = true;
 
-  /* SMAZÁNÍ PŘEDCHOZÍCH CHYB */
+  /* SMAZANI PREDCHOZICH CHYB */
 
   for (const input of [pass, confirmInput]) {
     input.closest(".field").classList.remove("invalid");
   }
 
-  /* KONTROLA NOVÉHO HESLA */
+  /* KONTROLA NOVEHO HESLA */
 
   if (!pass.value) {
     showError(pass, "Zadejte nové heslo.");
@@ -150,7 +148,7 @@ saveBtn.addEventListener("click", function () {
     valid = false;
   }
 
-  /* KONTROLA POTVRZENÍ HESLA */
+  /* KONTROLA POTVRZENI HESLA */
 
   if (!confirmInput.value) {
     showError(
@@ -169,27 +167,27 @@ saveBtn.addEventListener("click", function () {
     valid = false;
   }
 
-  /* PŘI CHYBĚ NEPOKRAČOVAT */
+  /* PRI CHYBE NEPOKRACOVAT */
 
   if (!valid) {
     return;
   }
 
-  /* Ukázkový režim (bez backendu) – heslo se nikam neukládá */
+  /* Ukazkovy rezim (bez backendu) - heslo se nikam neuklada */
   if (!Fixly.config.apiUrl) {
     document.getElementById("logoDot").classList.add("success");
     setStatus("Hesla se shodují. Ukázkový režim: heslo se neukládá.");
     return;
   }
 
-  /* S backendem: uloží nové heslo */
+  /* S backendem: ulozi nove heslo */
   saveBtn.disabled = true;
   setStatus("Ukládám…");
 
   Fixly.api("/auth/obnova-hesla", { method: "POST", body: { kod: kod, heslo: pass.value } })
     .then(function (res) {
       sessionStorage.removeItem("fixlyResetKod");
-      Fixly.token.clear();   /* staré přihlášení na tomto zařízení už neplatí */
+      Fixly.token.clear();   /* stare prihlaseni na tomto zarizeni uz neplati */
       pass.disabled = true;
       confirmInput.disabled = true;
       done(res.message);
@@ -200,7 +198,7 @@ saveBtn.addEventListener("click", function () {
     });
 });
 
-/* ENTER V POLÍČKU ULOŽÍ HESLO (stránka nemá <form>) */
+/* ENTER V POLICKU ULOZI HESLO (stranka nema <form>) */
 
 for (const input of [pass, confirmInput]) {
   input.addEventListener("keydown", function (e) {

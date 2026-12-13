@@ -6,12 +6,12 @@ const progressTrack = document.getElementById("progressTrack");
 const logo = document.getElementById("fixlyLogo");
 const xMark = document.getElementById("xMark");
 
-/* Přihlášený uživatel jde rovnou do aplikace (důležité pro ikonu na ploše),
-   ostatní na úvodní obrazovku. Všechny stránky aplikace jsou ve složce pages/. */
+/* Prihlaseny uzivatel jde rovnou do aplikace (dulezite pro ikonu na plose),
+   ostatni na uvodni obrazovku. Vsechny stranky aplikace jsou ve slozce pages/. */
 let nextPage = "pages/uvodniObrazovka.html";
 try {
   const user = JSON.parse(localStorage.getItem("fixlyUser") || "{}");
-  /* S backendem musí mít uživatel i platný token (jinak ho pošle na úvod) */
+  /* S backendem musi mit uzivatel i platny token (jinak ho posle na uvod) */
   const hasSession = !Fixly.config.apiUrl || !!Fixly.token.get();
   if (user.loggedIn && hasSession) nextPage = user.role === "spravce" ? "pages/spravceHlavni.html" : "pages/uzivatelHlavni.html";
 } catch (e) {}
@@ -55,7 +55,7 @@ function blinkX() {
 
   xMark.classList.remove("blink");
 
-  // Restart animace křížku.
+  // Restart animace krizku.
   void xMark.offsetWidth;
 
   xMark.classList.add("blink");
@@ -75,12 +75,12 @@ function animate(timestamp) {
     (elapsed / LOADING_DURATION) * 100
   );
 
-  // Plynulý pohyb ukazatele.
+  // Plynuly pohyb ukazatele.
   progress +=
     (rawProgress - progress) *
     (1 - Math.exp(-delta / 180));
 
-  // Postupně zobraz všechny fáze.
+  // Postupne zobraz vsechny faze.
   while (
     currentStage < stages.length - 1 &&
     rawProgress >= stages[currentStage + 1].progress
@@ -89,7 +89,7 @@ function animate(timestamp) {
 
     status.textContent = stages[currentStage].text;
 
-    // Tři bliknutí během načítání.
+    // Tri bliknuti behem nacitani.
     if (currentStage >= 1 && currentStage <= 3) {
       blinkX();
     }
@@ -113,26 +113,26 @@ function finishLoading() {
   if (finished) return;
   finished = true;
 
-  // Dokonči progress bar.
+  // Dokonci progress bar.
   progress = 100;
   progressFill.style.width = "100%";
   progressTrack.setAttribute("aria-valuenow", "100");
 
-  // Zelená barva progress baru.
+  // Zelena barva progress baru.
   loading.classList.add("ready");
 
-  // Finální text.
+  // Finalni text.
   status.textContent = "Fixly je připraveno.";
 
-  // Zobraz finální zelenou fajfku.
+  // Zobraz finalni zelenou fajfku.
   logo.classList.add("success");
 
-  // Po krátkém zvětšení se fajfka ustálí.
+  // Po kratkem zvetseni se fajfka ustali.
   setTimeout(() => {
     logo.classList.add("settled");
   }, 450);
 
-  // Nech uživatele fajfku vidět a pak přejdi dál.
+  // Nech uzivatele fajfku videt a pak prejdi dal.
   setTimeout(() => {
     window.location.href = nextPage;
   }, SUCCESS_DISPLAY_TIME);

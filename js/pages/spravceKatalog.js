@@ -9,7 +9,7 @@ Fixly.ready(function () {
 
   function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
 
-  /* ---------- Místnosti (po budovách a patrech) ---------- */
+  /* ---------- Mistnosti (po budovach a patrech) ---------- */
   var roomList = document.getElementById("roomList");
   var roomInput = document.getElementById("roomInput");
   var roomBuilding = document.getElementById("roomBuilding");
@@ -47,7 +47,7 @@ Fixly.ready(function () {
 
   roomBuilding.addEventListener("change", renderFloorOptions);
 
-  /* Které skupiny jsou rozbalené (zůstanou i po přidání nebo smazání) */
+  /* Ktere skupiny jsou rozbalene (zustanou i po pridani nebo smazani) */
   var openGroups = {};
   roomList.addEventListener("toggle", function (e) {
     var d = e.target;
@@ -76,7 +76,7 @@ Fixly.ready(function () {
     document.getElementById("roomCount").textContent = rooms.length;
     var FLOORS = Fixly.BUILDING_FLOORS || {};
 
-    /* budovy: pevné pořadí, pak další z databáze */
+    /* budovy: pevne poradi, pak dalsi z databaze */
     var buildings = BUILDINGS.slice();
     rooms.forEach(function (r) { if (r.building && buildings.indexOf(r.building) === -1) buildings.push(r.building); });
 
@@ -95,7 +95,7 @@ Fixly.ready(function () {
             '<input type="text" class="field-control" maxlength="50" placeholder="Nová místnost" aria-label="Nová místnost – ' + esc(b + ", " + (f || "bez patra")) + '">' +
             '<button type="submit" class="btn-add"><i class="ti ti-plus" aria-hidden="true"></i>Přidat</button>' +
           '</form>';
-        /* budova bez pater (Ostatní) → místnosti rovnou, bez skupiny patra */
+        /* budova bez pater (Ostatni) -> mistnosti rovnou, bez skupiny patra */
         if (!f && floors.length === 1) return body;
         return group(key, "floor-group", "ti-stairs", f || "Bez patra", items.length, body);
       }).join("");
@@ -103,7 +103,7 @@ Fixly.ready(function () {
     function countIn(b) { return rooms.filter(function (r) { return r.building === b; }).length; }
     var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion", "Ostatní": "ti-dots" };
 
-    /* škola (OA, VOŠ) → budova → patro; VOŠ je sama budovou, takže rovnou patra */
+    /* skola (OA, VOS) -> budova -> patro; VOS je sama budovou, takze rovnou patra */
     var html = Fixly.SCHOOLS.map(function (sch) {
       var total = sch.buildings.reduce(function (n, b) { return n + countIn(b); }, 0);
       var inner = sch.buildings.length === 1
@@ -115,7 +115,7 @@ Fixly.ready(function () {
       return group(key, "building-group", ICONS[sch.name] || "ti-building", sch.name, total, inner);
     }).join("");
 
-    /* budovy z databáze, které nejsou v OA ani VOŠ */
+    /* budovy z databaze, ktere nejsou v OA ani VOS */
     html += buildings.filter(function (b) { return !Fixly.schoolOf(b); }).map(function (b) {
       return group(b, "building-group", "ti-building", b, countIn(b), buildingInner(b));
     }).join("");
@@ -148,7 +148,7 @@ Fixly.ready(function () {
     });
   }
 
-  /* Přidání místnosti přímo v patře */
+  /* Pridani mistnosti primo v patre */
   roomList.addEventListener("submit", function (e) {
     var f = e.target.closest(".floor-add");
     if (!f) return;
@@ -172,7 +172,7 @@ Fixly.ready(function () {
     });
   });
 
-  /* Přidání jinam (jiná budova, nové patro, bez budovy) */
+  /* Pridani jinam (jina budova, nove patro, bez budovy) */
   document.getElementById("roomForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var name = roomInput.value.trim();

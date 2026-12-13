@@ -1,12 +1,10 @@
-/* NAČTENÍ E-MAILU Z PŘEDCHOZÍ STRÁNKY */
+/* NACTENI E-MAILU Z PREDCHOZI STRANKY */
 
 const address = sessionStorage.getItem("fixlyResetEmail");
 
 if (address) {
   document.getElementById("address").textContent = address;
 }
-
-/* ELEMENTY */
 
 const resend = document.getElementById("resend");
 const label = document.getElementById("resendLabel");
@@ -18,7 +16,7 @@ const INFO = Fixly.config.apiUrl
 
 status.textContent = INFO;
 
-/* ODPOČÍTÁVÁNÍ 60 SEKUND (server dřív další e-mail stejně nepošle) */
+/* ODPOCITAVANI 60 SEKUND (server driv dalsi e-mail stejne neposle) */
 
 let timer = null;
 
@@ -38,14 +36,14 @@ function startCountdown() {
 
     if (seconds === 0) {
       clearInterval(timer);
-      resend.disabled = !address;   /* bez e-mailu není kam posílat */
+      resend.disabled = !address;   /* bez e-mailu neni kam posilat */
     }
   }, 1000);
 }
 
 startCountdown();
 
-/* OPĚTOVNÉ ODESLÁNÍ E-MAILU */
+/* OPETOVNE ODESLANI E-MAILU */
 
 resend.addEventListener("click", function () {
   status.classList.remove("error-status");

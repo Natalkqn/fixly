@@ -1,6 +1,6 @@
-/* Udělá z existujícího účtu správce (první správce se jinak nemá jak vzniknout).
-   Spuštění: npm run db:spravce -- novak12345@oavm.cz
-   Účet si nejdřív vytvořte normální registrací v aplikaci. */
+/* Udela z existujiciho uctu spravce (prvni spravce se jinak nema jak vzniknout).
+   Spusteni: npm run db:spravce -- novak12345@oavm.cz
+   Ucet si nejdriv vytvorte normalni registraci v aplikaci. */
 const db = require('./index');
 
 const email = String(process.argv[2] || '').trim().toLowerCase();

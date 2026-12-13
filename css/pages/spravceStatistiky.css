@@ -13,7 +13,7 @@
   margin: -12px 0 18px;
 }
 
-/* Hlavní čísla */
+/* Hlavni cisla */
 .kpis {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -78,10 +78,10 @@
   margin: 2px 0 16px;
 }
 
-/* Rozdělený pruh stavů (část z celku) */
+/* Rozdeleny pruh stavu (cast z celku) */
 .stack {
   display: flex;
-  gap: 2px;              /* mezera v barvě podkladu mezi segmenty */
+  gap: 2px;              /* mezera v barve podkladu mezi segmenty */
   height: 14px;
   margin-bottom: 14px;
 }
@@ -130,7 +130,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Vodorovné pruhy (jedna řada dat = jedna barva) */
+/* Vodorovne pruhy (jedna rada dat = jedna barva) */
 .bars {
   display: flex;
   flex-direction: column;
@@ -176,7 +176,7 @@
 }
 
 .bar-fill {
-  width: 0;   /* skutečnou délku nastaví skript, pruh „dojede" */
+  width: 0;   /* skutecnou delku nastavi skript, pruh "dojede" */
   height: 100%;
   min-width: 4px;
   border-radius: 0 4px 4px 0;
@@ -187,7 +187,7 @@
 .bar-row:hover .bar-fill,
 .bar-row:focus-visible .bar-fill { filter: brightness(1.12); }
 
-/* Bublina s podrobnostmi po klepnutí / najetí */
+/* Bublina s podrobnostmi po klepnuti / najeti */
 .chart-tip {
   position: fixed;
   z-index: 300;

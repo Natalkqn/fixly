@@ -3,7 +3,7 @@ Fixly.ready(function () {
   var data = Fixly.data;
   var params = new URLSearchParams(window.location.search);
 
-  /* Tlačítko Zpět podle toho, odkud správce přišel */
+  /* Tlacitko Zpet podle toho, odkud spravce prisel */
   var from = params.get("from");
   document.getElementById("backBtn").setAttribute("href",
     from === "oznameni" ? Fixly.pages.notifications :
@@ -28,7 +28,7 @@ Fixly.ready(function () {
   var assignSelect = document.getElementById("assignSelect");
   var plannedInput = document.getElementById("plannedInput");
 
-  /* Možnosti přiřazení (správci + externí firma) */
+  /* Moznosti prirazeni (spravci + externi firma) */
   var people = data.assignees();
   if (report.assignedTo && people.indexOf(report.assignedTo) === -1) people.push(report.assignedTo);
 
@@ -36,7 +36,7 @@ Fixly.ready(function () {
     return '<option value="' + esc(p) + '">' + esc(p) + (data.isMe(p) ? " (vy)" : "") + '</option>';
   }).join("");
 
-  /* ---------- Karta závady ---------- */
+  /* ---------- Karta zavady ---------- */
   function renderCard() {
     card.className = "card detail-card " + report.status;
     badge.className = "status-badge " + report.status;
@@ -65,7 +65,7 @@ Fixly.ready(function () {
     }
     document.getElementById("reportTags").innerHTML = tags.join("");
 
-    /* Banner u sloučeného hlášení */
+    /* Banner u slouceneho hlaseni */
     var target = report.mergedInto ? data.byId(report.mergedInto) : null;
     document.getElementById("bannerBox").innerHTML = target
       ? '<div class="card banner"><i class="ti ti-git-merge" aria-hidden="true"></i><p>Hlášení bylo sloučeno s <a href="' +
@@ -74,7 +74,7 @@ Fixly.ready(function () {
     document.getElementById("manageCard").style.display = report.status === "slouceno" ? "none" : "";
   }
 
-  /* ---------- Stav, priorita, přiřazení, termín ---------- */
+  /* ---------- Stav, priorita, prirazeni, termin ---------- */
   function renderState() {
     statusBtns.forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-status") === report.status));
@@ -110,7 +110,7 @@ Fixly.ready(function () {
       renderState();
       renderHistory();
       if (message) Fixly.toast(message);
-    }, renderState);   /* nepovedlo se → přepínače zpět na skutečný stav */
+    }, renderState);   /* nepovedlo se -> prepinace zpet na skutecny stav */
   }
 
   statusBtns.forEach(function (b) {
@@ -121,7 +121,7 @@ Fixly.ready(function () {
           !confirm("Opravdu zamítnout toto hlášení? Nahlašovatel dostane upozornění.")) return;
 
       var patch = { status: status };
-      /* Když správce začne řešit nepřiřazené hlášení, přiřadí se jemu */
+      /* Kdyz spravce zacne resit neprirazene hlaseni, priradi se jemu */
       if (status === "reseni" && !report.assignedTo) patch.assignedTo = data.user.name;
 
       apply(patch, "Stav: " + data.statusLabel[status]);
@@ -149,7 +149,7 @@ Fixly.ready(function () {
     apply({ plannedDate: null }, "Termín zrušen");
   });
 
-  /* ---------- Sloučení duplicit ---------- */
+  /* ---------- Slouceni duplicit ---------- */
   var mergeSheet = Fixly.sheet("mergeSheet");
   var mergeList = document.getElementById("mergeList");
 
@@ -182,7 +182,7 @@ Fixly.ready(function () {
     });
   });
 
-  /* ---------- Interní poznámky ---------- */
+  /* ---------- Interni poznamky ---------- */
   var notesList = document.getElementById("notesList");
   var noteInput = document.getElementById("noteInput");
   var fitNote = Fixly.autosize(noteInput);
@@ -201,7 +201,7 @@ Fixly.ready(function () {
     var text = noteInput.value.trim();
     if (!text) { noteInput.focus(); return; }
     var btn = noteForm.querySelector('[type="submit"]');
-    btn.disabled = true;   /* ať se poznámka neuloží dvakrát */
+    btn.disabled = true;   /* at se poznamka neulozi dvakrat */
     Fixly.after(data.addNote(report.id, text), function () {
       noteInput.value = "";
       fitNote();
@@ -210,7 +210,7 @@ Fixly.ready(function () {
     }).then(function () { btn.disabled = false; });
   });
 
-  /* ---------- Komentáře – správce vidí jméno nahlašovatele ---------- */
+  /* ---------- Komentare - spravce vidi jmeno nahlasovatele ---------- */
   var listEl = document.getElementById("commentsList");
 
   function renderComments() {
@@ -250,7 +250,7 @@ Fixly.ready(function () {
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
 
-    /* Komentář je vidět hned, na server jde na pozadí */
+    /* Komentar je videt hned, na server jde na pozadi */
     var result = data.addComment(report.id, text);
     input.value = "";
     fitComment();
@@ -258,7 +258,7 @@ Fixly.ready(function () {
     listEl.scrollTop = listEl.scrollHeight;
 
     Fixly.after(result, renderComments, function () {
-      /* nepovedlo se → text zpátky do políčka, ať se dá poslat znovu */
+      /* nepovedlo se -> text zpatky do policka, at se da poslat znovu */
       if (!input.value) { input.value = text; fitComment(); }
       renderComments();
     });
@@ -270,8 +270,8 @@ Fixly.ready(function () {
   renderComments();
   renderHistory();
 
-  /* Živé aktualizace – nový komentář, poznámka kolegy nebo změna stavu
-     se ukáže bez obnovení stránky (rozepsaný text v políčkách zůstane) */
+  /* Zive aktualizace - novy komentar, poznamka kolegy nebo zmena stavu
+     se ukaze bez obnoveni stranky (rozepsany text v polickach zustane) */
   Fixly.onRefresh(function () {
     var fresh = data.byId(report.id);
     if (!fresh) { window.location.href = Fixly.pages.list; return; }

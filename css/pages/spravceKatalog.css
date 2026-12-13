@@ -125,7 +125,7 @@ h1 { font-size: 20px; }
 
 .add-form .field-control { background: var(--surface); }
 
-/* Rozbalovací skupiny místností: budova → patro */
+/* Rozbalovaci skupiny mistnosti: budova -> patro */
 #roomList { padding: 4px 12px; }
 
 .room-group { border-top: 1px solid var(--line); }

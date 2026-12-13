@@ -1,4 +1,4 @@
-/* Hlavička */
+/* Hlavicka */
 .top {
   display: flex;
   align-items: center;
@@ -43,7 +43,7 @@
   color: var(--muted);
 }
 
-/* Přepínač světlého / tmavého režimu */
+/* Prepinac svetleho / tmaveho rezimu */
 .theme-toggle {
   width: 46px;
   height: 46px;
@@ -74,7 +74,7 @@
   100% { transform: rotate(0) scale(1); opacity: 1; }
 }
 
-/* Upozornění (lze zavřít křížkem) */
+/* Upozorneni (lze zavrit krizkem) */
 .notice-banner {
   display: flex;
   align-items: flex-start;
@@ -307,5 +307,5 @@ h2 {
   color: var(--muted);
 }
 
-/* Dokud nedorazí text oznámení (načítání ze serveru), bublina se neukazuje */
+/* Dokud nedorazi text oznameni (nacitani ze serveru), bublina se neukazuje */
 .notice-banner:has(.notice-title:empty) { display: none; }

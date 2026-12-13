@@ -9,8 +9,8 @@ Fixly.ready(function () {
 
   document.getElementById("subtitle").textContent = "Celkem " + s.total + " hlášení ve škole";
 
-  /* ---------- Hlavní čísla ---------- */
-  /* Dokud není nic vyřešené, průměr ani míra potvrzení nedávají smysl → pomlčka */
+  /* ---------- Hlavni cisla ---------- */
+  /* Dokud neni nic vyresene, prumer ani mira potvrzeni nedavaji smysl -> pomlcka */
   var avg = s.avgHours;
   document.getElementById("kpiAvg").innerHTML = !s.resolvedTotal ? "–"
     : avg < 48
@@ -58,7 +58,7 @@ Fixly.ready(function () {
 
   window.addEventListener("scroll", hideTip, { passive: true });
 
-  /* ---------- Stav hlášení – rozdělený pruh ---------- */
+  /* ---------- Stav hlaseni - rozdeleny pruh ---------- */
   var STATES = [
     ["nove", "Nové"], ["reseni", "V řešení"], ["vyreseno", "Vyřešené"], ["zamitnuto", "Zamítnuté"]
   ];
@@ -72,7 +72,7 @@ Fixly.ready(function () {
       'aria-label="' + st[1] + ': ' + n + '" ' +
       'data-tip="<strong>' + st[1] + '</strong>' + n + ' ' + plural(n, "hlášení", "hlášení", "hlášení") + ' · ' + pct + ' %"></button>';
   }).join("");
-  /* Šířka dílku podle počtu hlášení */
+  /* Sirka dilku podle poctu hlaseni */
   stack.querySelectorAll(".stack-seg").forEach(function (seg) { seg.style.flex = seg.getAttribute("data-n"); });
   stack.setAttribute("aria-label", STATES.map(function (st) { return st[1] + " " + s.byStatus[st[0]]; }).join(", "));
 
@@ -85,7 +85,7 @@ Fixly.ready(function () {
 
   bindTips(stack);
 
-  /* ---------- Vodorovné pruhy ---------- */
+  /* ---------- Vodorovne pruhy ---------- */
   function renderBars(id, rows, link) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat(1));
     var el = document.getElementById(id);
@@ -104,7 +104,7 @@ Fixly.ready(function () {
 
     bindTips(el);
 
-    /* Pruhy „dojedou" na svou délku */
+    /* Pruhy "dojedou" na svou delku */
     requestAnimationFrame(function () {
       el.querySelectorAll(".bar-fill").forEach(function (f) { f.style.width = f.getAttribute("data-w") + "%"; });
     });

@@ -1,11 +1,11 @@
-/* Posílání e-mailů přes službu Resend (https://resend.com).
+/* Posilani e-mailu pres sluzbu Resend (https://resend.com).
 
-   Nastavení v .env:
-     RESEND_API_KEY=re_...                       klíč z Resend → API Keys
-     EMAIL_OD=Fixly <noreply@getfixly.site>      odesílatel (doména musí být v Resendu ověřená)
+   Nastaveni v .env:
+     RESEND_API_KEY=re_...                       klic z Resend -> API Keys
+     EMAIL_OD=Fixly <noreply@getfixly.site>      odesilatel (domena musi byt v Resendu overena)
 
-   Bez RESEND_API_KEY se e-mail neodešle, jen se vypíše do konzole serveru –
-   na vlastním počítači tak jde obnovu hesla vyzkoušet i bez Resendu. */
+   Bez RESEND_API_KEY se e-mail neodesle, jen se vypise do konzole serveru -
+   na vlastnim pocitaci tak jde obnovu hesla vyzkouset i bez Resendu. */
 
 const { esc } = require('./pomocne');
 
@@ -38,7 +38,7 @@ async function poslatEmail({ komu, predmet, text, html }) {
   }
 }
 
-/* E-mail s odkazem na nastavení nového hesla */
+/* E-mail s odkazem na nastaveni noveho hesla */
 function poslatObnovuHesla(komu, jmeno, odkaz) {
   const text =
     'Dobrý den' + (jmeno ? ', ' + jmeno : '') + ',\n\n' +
@@ -64,10 +64,10 @@ function poslatObnovuHesla(komu, jmeno, odkaz) {
   return poslatEmail({ komu, predmet: 'Fixly – obnovení hesla', text, html });
 }
 
-/* Uvítací e-mail po registraci */
+/* Uvitaci e-mail po registraci */
 function poslatUvitani(komu, jmeno, odkaz) {
-  /* Stavba schválně podobná e-mailu s obnovou hesla – ten školní Outlook pouští.
-     Žádné „účet vytvořen + přihlašovací údaje + odpovězte“ – to filtry berou jako phishing. */
+  /* Stavba schvalne podobna e-mailu s obnovou hesla - ten skolni Outlook pousti.
+     Zadne "ucet vytvoren + prihlasovaci udaje + odpovezte" - to filtry berou jako phishing. */
   const text =
     'Dobrý den' + (jmeno ? ', ' + jmeno : '') + ',\n\n' +
     'děkujeme za registraci do aplikace Fixly.\n' +

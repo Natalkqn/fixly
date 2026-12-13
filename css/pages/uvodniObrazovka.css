@@ -42,7 +42,7 @@ align-items: center;
       color: #27282c;
     }
 
-    /* Animovaná tečka */
+    /* Animovana tecka */
     .b {
       position: relative;
       display: inline-flex;
@@ -83,7 +83,7 @@ align-items: center;
   width: 100%;
   max-width: 420px;
 
-  /* Skleněný efekt */
+  /* Skleneny efekt */
   background: rgba(255, 255, 255, 0.20);
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 22px;
@@ -121,7 +121,7 @@ align-items: center;
       text-align: center;
     }
 
-    /* Tlačítka */
+    /* Tlacitka */
     .btn {
       width: 100%;
       min-height: 50px;
@@ -188,7 +188,7 @@ align-items: center;
   height: 100%;
 }
 
-/* Aktivace po kliknutí */
+/* Aktivace po kliknuti */
 .b.active {
   background: #3F8F5B;
   transform: scale(1.15);

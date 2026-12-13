@@ -1,15 +1,15 @@
 /* =========================================================
-   Fixly – datová vrstva + ukázková data
-   Všechny stránky čerpají odsud, takže si vždy odpovídají:
-   seznam, detail, čísla na hlavní stránce i oznámení.
+   Fixly - datova vrstva + ukazkova data
+   Vsechny stranky cerpaji odsud, takze si vzdy odpovidaji:
+   seznam, detail, cisla na hlavni strance i oznameni.
 
-   Dva režimy:
-   - ukázkový (stránka otevřená ze souboru): data níže, změny se ukládají v prohlížeči
-   - s backendem (Fixly.config.apiUrl): js/server.js přepíše funkce níže tak,
-     aby data četly ze serveru a změny posílaly na server. Stránky se nemění.
+   Dva rezimy:
+   - ukazkovy (stranka otevrena ze souboru): data nize, zmeny se ukladaji v prohlizeci
+   - s backendem (Fixly.config.apiUrl): js/server.js prepise funkce nize tak,
+     aby data cetly ze serveru a zmeny posilaly na server. Stranky se nemeni.
 
-   Ukázková data mají data (datumy) počítaná od dneška, takže
-   „Dnes", „Včera" apod. vždy sedí s historií i statistikami.
+   Ukazkova data maji data (datumy) pocitana od dneska, takze
+   "Dnes", "Vcera" apod. vzdy sedi s historii i statistikami.
    ========================================================= */
 (function () {
   "use strict";
@@ -22,7 +22,7 @@
   var ROLE = { uzivatel: "Student / Uživatel", spravce: "Správce" };
   var EXTERNAL = "Externí firma";
 
-  /* ---------- Pomocné funkce pro datumy ---------- */
+  /* ---------- Pomocne funkce pro datumy ---------- */
   function pad(n) { return n < 10 ? "0" + n : String(n); }
 
   function hoursAgo(h) {
@@ -47,7 +47,7 @@
     return ymd(x);
   }
 
-  /* "2026-11-21" → "pá 21. 11." */
+  /* "2026-11-21" -> "pa 21. 11." */
   function formatDay(day) {
     if (!day) return "";
     var d = new Date(day + "T12:00:00");
@@ -71,7 +71,7 @@
     return d.getDate() + ". " + (d.getMonth() + 1) + ".";
   }
 
-  /* ---------- Místnosti a kategorie (spravuje správce) ---------- */
+  /* ---------- Mistnosti a kategorie (spravuje spravce) ---------- */
   var BASE_ROOMS = [
     "125", "126", "1A-P", "1B-P", "1C-P", "1D-P", "1E-P", "204V",
     "205V", "207V", "208V", "209V", "217", "218", "254", "2A-P",
@@ -86,8 +86,8 @@
     "šatny hlavní", "šatny VOŠ"
   ];
 
-  /* Rozdělení místností: budova → patro → místnost (zatím VOŠ).
-     [patro, [místnosti], původní názvy, které se tím zařadí] */
+  /* Rozdeleni mistnosti: budova -> patro -> mistnost (zatim VOS).
+     [patro, [mistnosti], puvodni nazvy, ktere se tim zaradi] */
   var BUILDING_ROOMS = {
     "VOŠ": [
       ["1. patro", ["127 WC zaměstnanci", "123 WC zaměstnanci", "122 WC zaměstnanci", "114V", "117V", "118V", "119V", "120V", "121V", "jídelna", "111 školník", "110 rozvodna", "WC dívky", "šatna", "chodba"]],
@@ -115,7 +115,7 @@
   };
   var MOVED_ROOMS = ["204V", "205V", "207V", "208V", "209V", "304V", "305V", "306V", "309V", "310V", "404V", "405V", "409V", "ATE", "aula", "jídelna", "šatny VOŠ", "šatny školka", "recepce", "vestibul", "šatny hlavní", "254", "358", "364", "125", "126"];
 
-  /* Staré nezařazené místnosti (BASE_ROOMS) se už nenabízejí */
+  /* Stare nezarazene mistnosti (BASE_ROOMS) se uz nenabizeji */
   var BASE_ROOM_LIST = [];
   Object.keys(BUILDING_ROOMS).forEach(function (b) {
     BUILDING_ROOMS[b].forEach(function (f) {
@@ -123,7 +123,7 @@
     });
   });
 
-  /* Stejný název víckrát (např. „WC muži") → „WC muži (VOŠ, 2. patro)" */
+  /* Stejny nazev vickrat (napr. "WC muzi") -> "WC muzi (VOS, 2. patro)" */
   function roomLabels(list) {
     return list.map(function (r) {
       var dup = r.building && list.some(function (x) {
@@ -144,14 +144,14 @@
     { name: "Ostatní", hint: "" }
   ];
 
-  /* ---------- Správci (komu jde hlášení přiřadit) ---------- */
+  /* ---------- Spravci (komu jde hlaseni priradit) ---------- */
   var BASE_ADMINS = [
     { id: "a1", name: "Petr Novák", email: "novak@oavm.cz", position: "Správce" },
     { id: "a2", name: "Jan Dvořák", email: "dvorak@oavm.cz", position: "Správce" }
   ];
 
-  /* ---------- Závady ----------
-     supporters = kolik dalších lidí kliklo „Mám to taky" */
+  /* ---------- Zavady ----------
+     supporters = kolik dalsich lidi kliklo "Mam to taky" */
   var BASE_REPORTS = [
     { id: 1, title: "Nefunkční zásuvka u zadní lavice", room: "204V", category: "Elektro a osvětlení",
       status: "nove", priority: "stredni", assignedTo: null, mine: true, date: hoursAgo(3),
@@ -210,8 +210,8 @@
       description: "Radiátor u okna vůbec nehřeje." }
   ];
 
-  /* ---------- Komentáře (ukázkové) ----------
-     byAdmin = napsal správce, mine = napsal nahlašovatel */
+  /* ---------- Komentare (ukazkove) ----------
+     byAdmin = napsal spravce, mine = napsal nahlasovatel */
   var BASE_COMMENTS = {
     2: [
       { author: "Školník", byAdmin: true, date: hoursAgo(4), text: "Prosím o upřesnění, který kabel nefunguje (zda ten u tabule, nebo u stolku učitele)." },
@@ -225,13 +225,13 @@
     ]
   };
 
-  /* ---------- Interní poznámky správců (nahlašovatel je nevidí) ---------- */
+  /* ---------- Interni poznamky spravcu (nahlasovatel je nevidi) ---------- */
   var BASE_NOTES = {
     2: [ { author: "Jan Dvořák", date: hoursAgo(3), text: "Objednán nový HDMI kabel 10 m, dorazí do dvou dnů." } ],
     5: [ { author: "Jan Dvořák", date: daysAgo(2, 12, 0), text: "Nejspíš vadný access point u schodiště – zkusit restart, jinak výměna." } ]
   };
 
-  /* ---------- Historie změn (ukázková) ---------- */
+  /* ---------- Historie zmen (ukazkova) ---------- */
   var BASE_HISTORY = {
     2: [
       { text: "Přiřazeno: Jan Dvořák", date: daysAgo(1, 15, 0) },
@@ -245,7 +245,7 @@
     ]
   };
 
-  /* ---------- Oznámení pro nahlašovatele (ukázková) ---------- */
+  /* ---------- Oznameni pro nahlasovatele (ukazkova) ---------- */
   var USER_NOTIFICATIONS = [
     { id: 1, type: "progress", reportId: 2, unread: true, date: hoursAgo(2),
       text: 'Váš požadavek <strong>Projektor nekomunikuje s kabelem</strong> byl označen jako <strong>V řešení</strong>.' },
@@ -259,7 +259,7 @@
       text: 'Oprava hlášení <strong>Rozbitá židle u počítačového stolu</strong> je naplánována na <strong>' + formatDay(dayFromNow(-1)) + '</strong>' }
   ];
 
-  /* ---------- Oznámení pro správce (ukázková) ---------- */
+  /* ---------- Oznameni pro spravce (ukazkova) ---------- */
   var ADMIN_NOTIFICATIONS = [
     { id: 101, type: "new", reportId: 1, unread: true, date: hoursAgo(3),
       text: 'Nové hlášení <strong>Nefunkční zásuvka u zadní lavice</strong> · 204V' },
@@ -273,8 +273,8 @@
       text: 'Nové hlášení <strong>Vypadává Wi-Fi připojení</strong> · koridor' }
   ];
 
-  /* ---------- Žádosti o roli správce (ukázkové) ----------
-     self = žádost přihlášeného uživatele */
+  /* ---------- Zadosti o roli spravce (ukazkove) ----------
+     self = zadost prihlaseneho uzivatele */
   var BASE_ROLE_REQUESTS = [
     { id: 1, name: "Martin Svoboda", email: "svoboda@oavm.cz", position: "Správce",
       reason: "Od ledna přebírám správu počítačových učeben v budově B.",
@@ -284,7 +284,7 @@
       date: daysAgo(2, 9, 30), status: "pending" }
   ];
 
-  /* ---------- Oznámení pro celou školu (banner na hlavní stránce) ---------- */
+  /* ---------- Oznameni pro celou skolu (banner na hlavni strance) ---------- */
   var DEFAULT_ANNOUNCEMENT = {
     id: "default-1",
     title: "Mimořádná údržba sítě",
@@ -292,7 +292,7 @@
     date: hoursAgo(5)
   };
 
-  /* ---------- Práce s úložištěm ---------- */
+  /* ---------- Prace s ulozistem ---------- */
   function read(key, fallback) {
     try {
       var v = localStorage.getItem(key);
@@ -305,28 +305,28 @@
     catch (e) { return false; }
   }
 
-  /* Zkrátí dlouhý text do náhledu v oznámení */
+  /* Zkrati dlouhy text do nahledu v oznameni */
   function short(text) {
     text = String(text);
     return text.length > 80 ? text.slice(0, 77) + "…" : text;
   }
 
-  /* Slova z textu bez diakritiky (pro hledání podobných hlášení) */
+  /* Slova z textu bez diakritiky (pro hledani podobnych hlaseni) */
   function words(text) {
     return String(text || "").toLowerCase()
-      .normalize("NFD").replace(/[̀-ͯ]/g, "")   /* odstraní háčky a čárky */
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")   /* odstrani hacky a carky */
       .split(/[^a-z0-9]+/)
       .filter(function (w) { return w.length >= 4; });
   }
 
   function isOpen(r) { return r.status === "nove" || r.status === "reseni"; }
 
-  /* 1 člověk, 3 lidé, 5 lidí */
+  /* 1 clovek, 3 lide, 5 lidi */
   function people(n) {
     return n + (n === 1 ? " člověk" : n >= 2 && n <= 4 ? " lidé" : " lidí");
   }
 
-  /* Uloží nové oznámení pro danou roli (simuluje, co by poslal server) */
+  /* Ulozi nove oznameni pro danou roli (simuluje, co by poslal server) */
   function pushNotif(role, n) {
     var all = read("fixlyNotifExtra", {});
     if (!all[role]) all[role] = [];
@@ -361,21 +361,21 @@
 
   function titleTag(r) { return '<strong>' + esc(r.title) + '</strong>'; }
 
-  /* Výchozí údaje přihlášeného uživatele (později z přihlášení) */
+  /* Vychozi udaje prihlaseneho uzivatele */
   var DEFAULT_USER = {
     name: "Natálie Táborská",
     email: "",
     phone: "",
-    role: "uzivatel",       /* "uzivatel" nebo "spravce" – později pošle backend */
+    role: "uzivatel",       /* "uzivatel" nebo "spravce" */
     loggedIn: false,
-    photo: null,            /* vlastní profilovka jako data URL; jinak kroužek s iniciálami */
-    notifyStatus: true,     /* upozornění na změnu stavu hlášení / nová hlášení (správce) */
-    notifyComments: true,   /* upozornění na komentáře */
-    notifyPush: false       /* upozornění v telefonu (PWA) */
+    photo: null,            /* vlastni profilovka jako data URL; jinak krouzek s inicialami */
+    notifyStatus: true,     /* upozorneni na zmenu stavu hlaseni / nova hlaseni (spravce) */
+    notifyComments: true,   /* upozorneni na komentare */
+    notifyPush: false       /* upozorneni v telefonu (PWA) */
   };
 
   /* =========================================================
-     Veřejné rozhraní
+     Verejne rozhrani
      ========================================================= */
   Fixly.data = {
     statusLabel: STATUS,
@@ -390,12 +390,12 @@
       return this.user.role === "spravce";
     },
 
-    /* Je jméno přihlášený uživatel? (pro „(vy)" u přiřazení) */
+    /* Je jmeno prihlaseny uzivatel? (pro "(vy)" u prirazeni) */
     isMe: function (name) {
       return !!name && name === this.user.name;
     },
 
-    /* ---------- Hlášení ---------- */
+    /* ---------- Hlaseni ---------- */
     reports: function () {
       var edits = read("fixlyReportEdits", {});
       var meToo = read("fixlyMeToo", []);
@@ -420,12 +420,12 @@
       return null;
     },
 
-    /* Po plánovaném termínu a pořád neopravené */
+    /* Po planovanem terminu a porad neopravene */
     isOverdue: function (r) {
       return isOpen(r) && !!r.plannedDate && r.plannedDate < ymd(new Date());
     },
 
-    /* Uloží nové hlášení z formuláře */
+    /* Ulozi nove hlaseni z formulare */
     addReport: function (form) {
       var all = BASE_REPORTS.concat(read("fixlyReports", []));
       var id = all.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1;
@@ -445,14 +445,14 @@
       };
       var extra = read("fixlyReports", []);
       extra.push(report);
-      if (!write("fixlyReports", extra)) return null;   /* plná paměť (např. velká fotka) */
+      if (!write("fixlyReports", extra)) return null;   /* plna pamet (napr. velka fotka) */
 
       pushNotif("spravce", { type: "new", reportId: id,
         text: 'Nové hlášení ' + titleTag(report) + ' · ' + esc(report.room) });
       return report;
     },
 
-    /* Nahlašovatel upraví své hlášení (jen dokud je „Nové") */
+    /* Nahlasovatel upravi sve hlaseni (jen dokud je "Nove") */
     editOwnReport: function (id, form) {
       var r = this.byId(id);
       if (!r || !r.mine || r.status !== "nove") return false;
@@ -466,7 +466,7 @@
       return ok;
     },
 
-    /* Nahlašovatel hlášení stáhne (jen dokud je „Nové") */
+    /* Nahlasovatel hlaseni stahne (jen dokud je "Nove") */
     withdrawReport: function (id) {
       var r = this.byId(id);
       if (!r || !r.mine || r.status !== "nove") return false;
@@ -476,8 +476,8 @@
       return true;
     },
 
-    /* Správce mění stav / prioritu / přiřazení / termín.
-       Zapíše se do historie a nahlašovatel dostane oznámení. */
+    /* Spravce meni stav / prioritu / prirazeni / termin.
+       Zapise se do historie a nahlasovatel dostane oznameni. */
     updateReport: function (id, patch) {
       var r = this.byId(id);
       if (!r) return null;
@@ -535,7 +535,7 @@
       return this.byId(id);
     },
 
-    /* Nahlašovatel potvrdí opravu (ok = true), nebo řekne, že závada trvá */
+    /* Nahlasovatel potvrdi opravu (ok = true), nebo rekne, ze zavada trva */
     confirmRepair: function (id, ok, text) {
       var r = this.byId(id);
       if (!r || r.status !== "vyreseno") return null;
@@ -556,9 +556,9 @@
       return this.byId(id);
     },
 
-    /* ---------- „Mám to taky" ---------- */
+    /* ---------- "Mam to taky" ---------- */
 
-    /* Otevřená hlášení, která se podobají tomu, co uživatel právě vyplňuje */
+    /* Otevrena hlaseni, ktera se podobaji tomu, co uzivatel prave vyplnuje */
     findSimilar: function (room, title, category, exceptId) {
       var titleWords = words(title);
       return this.reports().filter(function (r) {
@@ -597,7 +597,7 @@
       return true;
     },
 
-    /* ---------- Sloučení duplicit (správce) ---------- */
+    /* ---------- Slouceni duplicit (spravce) ---------- */
     merge: function (sourceId, targetId) {
       var src = this.byId(sourceId);
       var dst = this.byId(targetId);
@@ -631,7 +631,7 @@
       if (BASE_HISTORY[id]) {
         list = list.concat(BASE_HISTORY[id]);
       } else if (r.id <= BASE_REPORTS.length) {
-        /* Ukázková hlášení bez ručně napsané historie – doplníme z údajů */
+        /* Ukazkova hlaseni bez rucne napsane historie - doplnime z udaju */
         var base = BASE_REPORTS[r.id - 1];
         if (base.assignedTo) list.push({ text: "Přiřazeno: " + base.assignedTo, date: new Date(new Date(base.date).getTime() + 3600000).toISOString() });
         if (base.resolvedAt) list.push({ text: "Stav změněn na „Vyřešené“", date: base.resolvedAt });
@@ -642,14 +642,14 @@
       return list.concat(read("fixlyHistory", {})[id] || []);
     },
 
-    /* Text „Dnes v 10:15" apod. */
+    /* Text "Dnes v 10:15" apod. */
     when: function (item) {
       return item.when || formatWhen(item.date);
     },
 
-    /* ---------- Čísla ---------- */
+    /* ---------- Cisla ---------- */
 
-    /* Hlavní stránka nahlašovatele */
+    /* Hlavni stranka nahlasovatele */
     stats: function () {
       var mine = this.reports().filter(function (r) { return r.mine; });
       return {
@@ -658,7 +658,7 @@
       };
     },
 
-    /* Hlavní stránka správce */
+    /* Hlavni stranka spravce */
     adminStats: function () {
       var me = this.user.name;
       var self = this;
@@ -674,7 +674,7 @@
       };
     },
 
-    /* Podrobné statistiky pro stránku Statistiky */
+    /* Podrobne statistiky pro stranku Statistiky */
     statistics: function () {
       var self = this;
       var all = this.reports().filter(function (r) { return r.status !== "slouceno"; });
@@ -705,7 +705,7 @@
         open: all.filter(isOpen).length,
         resolved30: resolved.filter(function (r) { return new Date(r.resolvedAt) >= monthAgo; }).length,
         avgHours: avgHours,
-        resolvedTotal: resolved.length,   /* 0 = průměr a míra potvrzení zatím nejdou spočítat */
+        resolvedTotal: resolved.length,   /* 0 = prumer a mira potvrzeni zatim nejdou spocitat */
         overdue: all.filter(function (r) { return self.isOverdue(r); }).length,
         confirmedRate: resolved.length ? resolved.filter(function (r) { return r.confirmed; }).length / resolved.length : 0,
         byCategory: groupBy("category"),
@@ -714,17 +714,17 @@
       };
     },
 
-    /* ---------- Komentáře ---------- */
+    /* ---------- Komentare ---------- */
     comments: function (reportId) {
       var saved = read("fixlyComments", {})[reportId] || [];
       var r = this.byId(reportId);
-      /* Komentáře nahlašovatele podepíšeme jeho jménem (vidí je i správce) */
+      /* Komentare nahlasovatele podepiseme jeho jmenem (vidi je i spravce) */
       return (BASE_COMMENTS[reportId] || []).concat(saved).map(function (c) {
         return c.mine && r ? Object.assign({}, c, { author: r.author }) : c;
       });
     },
 
-    /* silent = neposílat oznámení (posílá ho už volající funkce) */
+    /* silent = neposilat oznameni (posila ho uz volajici funkce) */
     addComment: function (reportId, text, silent) {
       var admin = this.isAdmin();
       var r = this.byId(reportId);
@@ -748,7 +748,7 @@
       }
     },
 
-    /* ---------- Interní poznámky (jen pro správce) ---------- */
+    /* ---------- Interni poznamky (jen pro spravce) ---------- */
     notes: function (reportId) {
       return (BASE_NOTES[reportId] || []).concat(read("fixlyNotes", {})[reportId] || []);
     },
@@ -760,7 +760,7 @@
       return write("fixlyNotes", all);
     },
 
-    /* ---------- Místnosti a kategorie ---------- */
+    /* ---------- Mistnosti a kategorie ---------- */
     rooms: function () {
       return this.roomList().map(function (r) { return r.label; });
     },
@@ -795,7 +795,7 @@
       return this.saveRooms(this.roomList().filter(function (r) { return r.label !== label; }));
     },
 
-    /* „Ostatní" necháme vždy na konci */
+    /* "Ostatni" nechame vzdy na konci */
     addCategory: function (name, hint) {
       var cats = this.categoryList();
       var otherIdx = cats.findIndex(function (c) { return c.name.toLowerCase() === "ostatní"; });
@@ -808,7 +808,7 @@
       return this.saveCategories(this.categoryList().filter(function (c) { return c.name !== name; }));
     },
 
-    /* Názvy kategorií pro filtry (z nastavení i z existujících hlášení) */
+    /* Nazvy kategorii pro filtry (z nastaveni i z existujicich hlaseni) */
     categories: function () {
       var names = this.categoryList().map(function (c) { return c.name; });
       this.reports().forEach(function (r) {
@@ -817,7 +817,7 @@
       return names.sort(function (a, b) { return a.localeCompare(b, "cs"); });
     },
 
-    /* ---------- Správci ---------- */
+    /* ---------- Spravci ---------- */
     admins: function () {
       return read("fixlyAdmins", null) || BASE_ADMINS.slice();
     },
@@ -826,14 +826,14 @@
       return write("fixlyAdmins", this.admins().filter(function (a) { return a.id !== id; }));
     },
 
-    /* Kontakty na správce (Nastavení → Kontakty a pomoc) */
+    /* Kontakty na spravce (Nastaveni -> Kontakty a pomoc) */
     contacts: function () {
       return this.admins().map(function (a) {
         return { name: a.name, position: a.position || "Správce", email: a.email || "", phone: a.phone || "" };
       });
     },
 
-    /* Komu jde hlášení přiřadit */
+    /* Komu jde hlaseni priradit */
     assignees: function () {
       var names = this.admins().map(function (a) { return a.name; });
       if (this.isAdmin() && names.indexOf(this.user.name) === -1) names.unshift(this.user.name);
@@ -841,7 +841,7 @@
       return names;
     },
 
-    /* ---------- Oznámení pro celou školu ---------- */
+    /* ---------- Oznameni pro celou skolu ---------- */
     announcement: function () {
       return read("fixlyAnnouncement", DEFAULT_ANNOUNCEMENT);
     },
@@ -856,12 +856,12 @@
       return write("fixlyAnnouncement", null);
     },
 
-    /* ---------- Žádosti o roli správce ---------- */
+    /* ---------- Zadosti o roli spravce ---------- */
     roleRequests: function () {
       return roleRequests();
     },
 
-    /* Poslední žádost přihlášeného uživatele (nebo null) */
+    /* Posledni zadost prihlaseneho uzivatele (nebo null) */
     myRoleRequest: function () {
       var mine = roleRequests().filter(function (r) { return r.self; });
       return mine.length ? mine[mine.length - 1] : null;
@@ -888,8 +888,8 @@
       }));
     },
 
-    /* Správce žádost schválí ("approved") nebo zamítne ("rejected").
-       Schválený člověk se přidá mezi správce. */
+    /* Spravce zadost schvali ("approved") nebo zamitne ("rejected").
+       Schvaleny clovek se prida mezi spravce. */
     decideRoleRequest: function (id, status) {
       var list = roleRequests();
       var approved = null;
@@ -905,16 +905,16 @@
       }
     },
 
-    /* ---------- Uživatel ---------- */
+    /* ---------- Uzivatel ---------- */
 
-    /* Uložení změn profilu; vrací false, když se nepodařilo uložit (např. plná paměť) */
+    /* Ulozeni zmen profilu; vraci false, kdyz se nepodarilo ulozit (napr. plna pamet) */
     saveUser: function (patch) {
       var stored = read("fixlyUser", {});
       Object.assign(stored, patch);
       return write("fixlyUser", stored);
     },
 
-    /* Změna hesla – v ukázkovém režimu se heslo nikde neukládá */
+    /* Zmena hesla - v ukazkovem rezimu se heslo nikde neuklada */
     changePassword: function () {
       return true;
     },
@@ -924,7 +924,7 @@
       try { sessionStorage.removeItem("fixlyNavIdx"); } catch (e) {}
     },
 
-    /* Smaže všechna ukázková data a nastavení (pro vývoj) */
+    /* Smaze vsechna ukazkova data a nastaveni (pro vyvoj) */
     reset: function () {
       ["fixlyReports", "fixlyComments", "fixlyNotifRead", "fixlyAdminNotifRead", "fixlyNotifExtra",
        "fixlyNotifDeleted", "fixlyPushed", "fixlyUser", "fixlyNoticeClosed", "fixlyReportEdits",
@@ -934,9 +934,9 @@
       });
     },
 
-    /* ---------- Oznámení v aplikaci ---------- */
+    /* ---------- Oznameni v aplikaci ---------- */
 
-    /* Oznámení podle role a jejich stav přečtení (respektuje nastavení upozornění) */
+    /* Oznameni podle role a jejich stav precteni (respektuje nastaveni upozorneni) */
     notifications: function () {
       var admin = this.isAdmin();
       var r = role();
@@ -993,7 +993,7 @@
       if (Fixly.refreshNav) Fixly.refreshNav();
     },
 
-    /* Nepřečtená oznámení, která se ještě neukázala jako upozornění v telefonu */
+    /* Neprectena oznameni, ktera se jeste neukazala jako upozorneni v telefonu */
     unpushed: function () {
       var pushed = read("fixlyPushed", []);
       return this.notifications().filter(function (n) { return n.unread && pushed.indexOf(n.id) === -1; });
@@ -1004,10 +1004,10 @@
     }
   };
 
-  /* Fixly.data.user vždy vrací aktuální údaje (výchozí + uložené změny) */
+  /* Fixly.data.user vzdy vraci aktualni udaje (vychozi + ulozene zmeny) */
   Object.defineProperty(Fixly.data, "user", {
     enumerable: true,
-    configurable: true,   /* js/server.js ho přepíše na údaje ze serveru */
+    configurable: true,   /* js/server.js ho prepise na udaje ze serveru */
     get: function () {
       var u = Object.assign({}, DEFAULT_USER, read("fixlyUser", {}));
       if (!ROLE[u.role]) u.role = "uzivatel";
@@ -1015,8 +1015,8 @@
     }
   });
 
-  /* Hlídá, aby stránku otevřel jen ten, komu patří; jinak ho pošle na jeho úvodní stránku.
-     POZOR: tohle je jen pohodlí pro uživatele – skutečnou kontrolu oprávnění dělá backend. */
+  /* Hlida, aby stranku otevrel jen ten, komu patri; jinak ho posle na jeho uvodni stranku.
+     POZOR: tohle je jen pohodli pro uzivatele - skutecnou kontrolu opravneni dela backend. */
   Fixly.requireRole = function (role) {
     var actual = Fixly.data.user.role;
     if (actual !== role) {
@@ -1026,17 +1026,17 @@
     return true;
   };
 
-  /* Sada stránek podle role a kontrola role stránky.
-     Stránka jen pro jednu roli to má napsané v <html data-role="...">,
-     např. <html lang="cs" data-role="spravce">. */
+  /* Sada stranek podle role a kontrola role stranky.
+     Stranka jen pro jednu roli to ma napsane v <html data-role="...">,
+     napr. <html lang="cs" data-role="spravce">. */
   Fixly.start = function () {
     Fixly.pages = Fixly.pagesByRole[Fixly.data.user.role] || Fixly.pagesByRole.uzivatel;
     var pageRole = document.documentElement.getAttribute("data-role");
-    if (pageRole && !Fixly.requireRole(pageRole)) return;   /* stránka se přesměruje, nic nevykreslovat */
+    if (pageRole && !Fixly.requireRole(pageRole)) return;   /* stranka se presmeruje, nic nevykreslovat */
     Fixly.setReady();
   };
 
-  /* Ukázkový režim: data jsou hned k dispozici.
-     S backendem stránku spustí js/server.js, až dorazí data ze serveru. */
+  /* Ukazkovy rezim: data jsou hned k dispozici.
+     S backendem stranku spusti js/server.js, az dorazi data ze serveru. */
   if (!Fixly.config.apiUrl) Fixly.start();
 })();

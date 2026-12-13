@@ -17,7 +17,7 @@ Fixly.ready(function () {
   var similarBox = document.getElementById("similarBox");
   var submitBtn = document.getElementById("submitBtn");
 
-  /* ---------- Priorita (nepovinná, výchozí střední) ---------- */
+  /* ---------- Priorita (nepovinna, vychozi stredni) ---------- */
   var priority = "stredni";
   var priorityBtns = document.querySelectorAll(".priority-btn");
   function setPriority(p) {
@@ -33,9 +33,9 @@ Fixly.ready(function () {
   });
 
   var MAX_PHOTOS = 5;
-  var photos = [];   /* zmenšené fotky jako data URL */
+  var photos = [];   /* zmensene fotky jako data URL */
 
-  /* ---------- Režim úprav: uzivatelNahlasitPoruchu.html?edit=5 ---------- */
+  /* ---------- Rezim uprav: uzivatelNahlasitPoruchu.html?edit=5 ---------- */
   var editId = Number(new URLSearchParams(window.location.search).get("edit")) || null;
   var editing = editId ? data.byId(editId) : null;
   if (editing && (!editing.mine || editing.status !== "nove")) editing = null;
@@ -43,7 +43,7 @@ Fixly.ready(function () {
   document.getElementById("backBtn").setAttribute("href",
     editing ? Fixly.pages.detail + "?id=" + editing.id : Fixly.pages.home);
 
-  /* ---------- Místnosti: škola (OA / VOŠ) → budova → patro → místnost ---------- */
+  /* ---------- Mistnosti: skola (OA / VOS) -> budova -> patro -> mistnost ---------- */
   var BUILDINGS = Fixly.BUILDINGS.slice();
   var roomList = data.roomList ? data.roomList() : data.rooms().map(function (r) {
     return { label: r, name: r, building: "", floor: "" };
@@ -57,7 +57,7 @@ Fixly.ready(function () {
 
   function byName(a, b) { return a.name.localeCompare(b.name, "cs", { numeric: true }); }
 
-  /* Budova, která ještě nemá zařazené místnosti, zatím nabízí ty nezařazené */
+  /* Budova, ktera jeste nema zarazene mistnosti, zatim nabizi ty nezarazene */
   function roomsIn(b) {
     var own = roomList.filter(function (r) { return r.building === b; });
     return own.length ? own : roomList.filter(function (r) { return !r.building; });
@@ -92,7 +92,7 @@ Fixly.ready(function () {
       Fixly.SCHOOLS.map(function (s) { return pickBtn("school", s.name, s.name === school); }).join("") + '</div>';
     var current = Fixly.SCHOOLS.filter(function (s) { return s.name === school; })[0];
     if (current && current.buildings.length > 1) {
-      /* budovy OA v rámečku pod tlačítkem OA, ať je vidět, že k OA patří */
+      /* budovy OA v ramecku pod tlacitkem OA, at je videt, ze k OA patri */
       var col = Fixly.SCHOOLS.indexOf(current);
       html += '<div class="parts-box" style="--arrow-col:' + col + '">' +
         '<div class="parts-title"><i class="ti ti-corner-down-right" aria-hidden="true"></i>Budovy ' + esc(school) + '</div>' +
@@ -133,7 +133,7 @@ Fixly.ready(function () {
     fillRooms(roomsIn(building).filter(function (r) { return r.floor === floor; }), "Vyberte místnost…");
   }
 
-  /* Nastaví budovu, patro i místnost podle názvu (úprava hlášení, odkaz s ?mistnost=) */
+  /* Nastavi budovu, patro i mistnost podle nazvu (uprava hlaseni, odkaz s ?mistnost=) */
   function selectRoomLabel(label) {
     var r = roomList.filter(function (x) { return x.label === label; })[0] ||
             roomList.filter(function (x) { return x.name === label; })[0];
@@ -168,7 +168,7 @@ Fixly.ready(function () {
     showSimilar();
   });
 
-  /* „Ostatní" je ve výběru vždy, a to na konci */
+  /* "Ostatni" je ve vyberu vzdy, a to na konci */
   var categories = data.categoryList().filter(function (c) { return c.name.toLowerCase() !== "ostatní"; });
   categories.push({ name: "Ostatní", hint: "" });
 
@@ -177,7 +177,7 @@ Fixly.ready(function () {
       return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.hint ? " (" + esc(c.hint) + ")" : "") + '</option>';
     }).join("");
 
-  /* uzivatelNahlasitPoruchu.html?mistnost=217 → místnost je předvyplněná */
+  /* uzivatelNahlasitPoruchu.html?mistnost=217 -> mistnost je predvyplnena */
   var presetRoom = new URLSearchParams(window.location.search).get("mistnost");
   if (presetRoom && !editing) {
     if (!selectRoomLabel(presetRoom)) {
@@ -199,7 +199,7 @@ Fixly.ready(function () {
     showSimilar();
   });
 
-  /* ---------- Chybové hlášky ---------- */
+  /* ---------- Chybove hlasky ---------- */
   function setError(groupId, message) {
     var g = document.getElementById(groupId);
     g.classList.add("invalid");
@@ -214,7 +214,7 @@ Fixly.ready(function () {
   otherRoom.addEventListener("input", function () { clearError("roomGroup"); });
   categorySelect.addEventListener("change", function () { clearError("categoryGroup"); showSimilar(); });
 
-  /* ---------- Fotky (až 5) ---------- */
+  /* ---------- Fotky (az 5) ---------- */
   function renderPhotos() {
     photoGrid.innerHTML = photos.map(function (src, i) {
       return '<div class="photo-thumb">' +
@@ -261,7 +261,7 @@ Fixly.ready(function () {
       files = files.slice(0, free);
     }
 
-    /* Zmenšujeme jednu po druhé, ať se telefon nezadýchá */
+    /* Zmensujeme jednu po druhe, at se telefon nezadycha */
     (function next() {
       var file = files.shift();
       if (!file) { renderPhotos(); return; }
@@ -274,7 +274,7 @@ Fixly.ready(function () {
     })();
   });
 
-  /* ---------- „Mám to taky" – nabídne podobná otevřená hlášení ---------- */
+  /* ---------- "Mam to taky" - nabidne podobna otevrena hlaseni ---------- */
   var simTimer = null;
 
   function showSimilar() {
@@ -322,7 +322,7 @@ Fixly.ready(function () {
     }, function () { btn.disabled = false; });
   });
 
-  /* ---------- Předvyplnění při úpravě ---------- */
+  /* ---------- Predvyplneni pri uprave ---------- */
   if (editing) {
     document.title = "Fixly - Upravit hlášení";
     document.getElementById("pageTitle").textContent = "Upravit hlášení";
@@ -345,7 +345,7 @@ Fixly.ready(function () {
   }
   renderPhotos();
 
-  /* ---------- Odeslání ---------- */
+  /* ---------- Odeslani ---------- */
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var valid = true;
@@ -372,7 +372,7 @@ Fixly.ready(function () {
       return;
     }
 
-    submitBtn.disabled = true;   /* ať se hlášení neodešle dvakrát */
+    submitBtn.disabled = true;   /* at se hlaseni neodesle dvakrat */
 
     var values = {
       title: title,

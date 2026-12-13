@@ -1,5 +1,5 @@
-/* Tlačítko Zpět vrátí tam, odkud uživatel přišel (registrace nebo Nastavení).
-   Když stránku otevřel napřímo, vede na registraci (nastavené v HTML). */
+/* Tlacitko Zpet vrati tam, odkud uzivatel prisel (registrace nebo Nastaveni).
+   Kdyz stranku otevrel naprimo, vede na registraci (nastavene v HTML). */
 var backBtn = document.getElementById("backBtn");
 
 backBtn.addEventListener("click", function (e) {

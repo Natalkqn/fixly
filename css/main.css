@@ -1,6 +1,6 @@
 /* =========================================================
-   Fixly – sdílené styly (barvy, základ, spodní navigace)
-   Načítá se na všech stránkách.
+   Fixly - sdilene styly (barvy, zaklad, spodni navigace)
+   Nacita se na vsech strankach.
    ========================================================= */
 
 :root {
@@ -26,7 +26,7 @@
   --nav-hover: #405B67;
 }
 
-/* Tmavý režim */
+/* Tmavy rezim */
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #1d1f23;
@@ -54,7 +54,7 @@ html[data-theme="dark"] {
   font-family: 'Inter', sans-serif;
 }
 
-/* Nic nesmí vyčnívat do strany (na telefonu by šla stránka posouvat do boku) */
+/* Nic nesmi vycnivat do strany (na telefonu by sla stranka posouvat do boku) */
 html,
 body {
   overflow-x: hidden;
@@ -65,7 +65,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
-  overflow-wrap: anywhere;   /* dlouhé slovo bez mezer se zalomí */
+  overflow-wrap: anywhere;   /* dlouhe slovo bez mezer se zalomi */
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -123,7 +123,7 @@ h1 {
   border-color: var(--primary);
 }
 
-/* Štítky stavů */
+/* Stitky stavu */
 .status-badge {
   font-size: 11px;
   font-weight: 700;
@@ -141,13 +141,13 @@ h1 {
 
 .status-badge.slouceno { background: rgba(89, 104, 115, 0.14); color: var(--muted); }
 
-/* Zamítnutá / sloučená hlášení v seznamech a detailu */
+/* Zamitnuta / sloucena hlaseni v seznamech a detailu */
 .report-item.status-zamitnuto { border-left-color: var(--red); }
 .detail-card.zamitnuto        { border-left-color: var(--red); }
 .report-item.status-slouceno  { border-left-color: var(--muted); }
 .detail-card.slouceno         { border-left-color: var(--muted); }
 
-/* Malé štítky (po termínu, mám taky, znovu otevřeno…) */
+/* Male stitky (po terminu, mam taky, znovu otevreno...) */
 .tag {
   display: inline-flex;
   align-items: center;
@@ -165,7 +165,7 @@ h1 {
 .tag.reopened { background: rgba(217, 119, 6, 0.12);  color: var(--orange); }
 .tag.planned  { background: rgba(63, 143, 91, 0.12);  color: var(--green); }
 
-/* Výběr (select) s vlastní šipkou místo systémové */
+/* Vyber (select) s vlastni sipkou misto systemove */
 select.field-control {
   appearance: none;
   -webkit-appearance: none;
@@ -180,7 +180,7 @@ html[data-theme="dark"] select.field-control {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b4bc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 
-/* Fotka závady + zobrazení přes celou obrazovku */
+/* Fotka zavady + zobrazeni pres celou obrazovku */
 .report-photo {
   display: block;
   width: 100%;
@@ -200,7 +200,7 @@ html[data-theme="dark"] select.field-control {
   object-fit: cover;
 }
 
-/* Filtr podle budovy a patra (seznamy hlášení) */
+/* Filtr podle budovy a patra (seznamy hlaseni) */
 .place-filter { margin-bottom: 8px; }
 
 .place-label {
@@ -219,7 +219,7 @@ html[data-theme="dark"] select.field-control {
   margin-bottom: 16px;
 }
 
-/* Preloader – kostra stránky při načítání dat ze serveru (vkládá js/core.js) */
+/* Preloader - kostra stranky pri nacitani dat ze serveru (vklada js/core.js) */
 html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
 
 .page-loader {
@@ -251,7 +251,7 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
 .sk-head { margin-bottom: 22px; }
 .sk-col { flex: 1; min-width: 0; }
 
-/* Šedý blok s přelévajícím se leskem */
+/* Sedy blok s prelevajicim se leskem */
 .sk {
   border-radius: 6px;
   background: linear-gradient(90deg, var(--line) 0%, var(--surface-unread) 50%, var(--line) 100%);
@@ -284,7 +284,7 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
   .sk { animation: none; }
 }
 
-/* Víc fotek u detailu – první velká, další jako řada náhledů pod ní */
+/* Vic fotek u detailu - prvni velka, dalsi jako rada nahledu pod ni */
 .report-photos-more {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -334,8 +334,8 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
   text-align: center;
 }
 
-/* Fotka přes celou obrazovku – pozadí se plynule ztmaví, fotka „vyletí“
-   z náhledu (animace v js/core.js, Fixly.lightbox) */
+/* Fotka pres celou obrazovku - pozadi se plynule ztmavi, fotka "vyleti"
+   z nahledu (animace v js/core.js, Fixly.lightbox) */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -368,7 +368,7 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
   will-change: transform;
 }
 
-/* Tlačítka a počítadlo se objeví až s pozadím */
+/* Tlacitka a pocitadlo se objevi az s pozadim */
 .lightbox > button,
 .lightbox-count {
   opacity: 0;
@@ -405,7 +405,7 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
   cursor: pointer;
 }
 
-/* Štítek priority (pohled správce) */
+/* Stitek priority (pohled spravce) */
 .priority-tag {
   display: inline-flex;
   align-items: center;
@@ -420,7 +420,7 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
 .priority-tag.stredni { color: var(--orange); }
 .priority-tag.nizka   { color: var(--muted); }
 
-/* ================= Spodní vysouvací panel (sheet) ================= */
+/* ================= Spodni vysouvaci panel (sheet) ================= */
 .sheet-overlay {
   position: fixed;
   inset: 0;
@@ -481,7 +481,7 @@ html.fixly-loading body > *:not(.page-loader) { visibility: hidden; }
   margin-bottom: 16px;
 }
 
-/* Formulářová pole (sheet, správa hlášení) */
+/* Formularova pole (sheet, sprava hlaseni) */
 .field { margin-bottom: 14px; }
 
 .field-label {
@@ -525,7 +525,7 @@ textarea.field-control {
 .field.invalid .field-control { border-color: var(--red); }
 .field.invalid .field-error   { display: block; }
 
-/* Tlačítka */
+/* Tlacitka */
 .btn-main {
   width: 100%;
   min-height: 48px;
@@ -547,7 +547,7 @@ textarea.field-control {
 a.btn-main, .btn-link { text-decoration: none; }
 .btn-main:disabled { opacity: 0.6; cursor: default; }
 
-/* Zelená tlačítka v tmavém režimu: světlá zelená + tmavý text (lepší kontrast) */
+/* Zelena tlacitka v tmavem rezimu: svetla zelena + tmavy text (lepsi kontrast) */
 html[data-theme="dark"] .btn-main.approve,
 html[data-theme="dark"] .btn-main.success { color: #1d1f23; }
 
@@ -566,14 +566,14 @@ html[data-theme="dark"] .btn-main.success { color: #1d1f23; }
   justify-content: center;
   gap: 8px;
   transition: background 0.2s;
-  text-decoration: none;   /* i když je to odkaz <a> */
+  text-decoration: none;   /* i kdyz je to odkaz <a> */
 }
 
 .btn-outline:hover { background: rgba(0, 0, 0, 0.04); }
 .btn-outline.danger { color: var(--red); }
 .btn-outline.danger:hover { background: rgba(214, 69, 69, 0.08); }
 
-/* ================= Krátká hláška dole (toast) ================= */
+/* ================= Kratka hlaska dole (toast) ================= */
 .toast {
   position: fixed;
   left: 50%;
@@ -609,7 +609,7 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* ================= Spodní navigace ================= */
+/* ================= Spodni navigace ================= */
 .nav {
   position: fixed;
   left: 0;
@@ -621,7 +621,7 @@ button:focus-visible {
   pointer-events: none;
 }
 
-/* Jemné zacloněné pozadí, aby obsah pod lištou „nesvítil" */
+/* Jemne zaclonene pozadi, aby obsah pod listou "nesvitil" */
 .nav::before {
   content: "";
   position: absolute;
@@ -634,7 +634,7 @@ button:focus-visible {
   z-index: 0;
 }
 
-/* Výplň pod lištou u telefonů se spodním pruhem */
+/* Vypln pod listou u telefonu se spodnim pruhem */
 .nav::after {
   content: "";
   position: absolute;
@@ -668,7 +668,7 @@ button:focus-visible {
   transition: fill 0.3s ease;
 }
 
-/* Prázdný kroužek, který jezdí k vybrané ikoně */
+/* Prazdny krouzek, ktery jezdi k vybrane ikone */
 .nav-bubble {
   position: absolute;
   top: -4px;
@@ -682,7 +682,7 @@ button:focus-visible {
   will-change: transform;
 }
 
-/* Výšku (--r) a barvu (--g) ikony nastavuje skript podle polohy kroužku */
+/* Vysku (--r) a barvu (--g) ikony nastavuje skript podle polohy krouzku */
 .nav-item {
   --r: 0;
   --g: 0;
@@ -710,7 +710,7 @@ button:focus-visible {
   --base: var(--nav-hover);
 }
 
-/* Červená tečka u zvonečku – nepřečtená oznámení */
+/* Cervena tecka u zvonecku - neprectena oznameni */
 .nav-item .badge {
   display: none;
   position: absolute;
@@ -727,9 +727,9 @@ button:focus-visible {
   display: block;
 }
 
-/* ================= Rychlejší přechody mezi stránkami =================
-   Moderní prohlížeče stránky plynule prolnou a spodní lišta při tom
-   zůstane stát na místě. Starší prohlížeče to prostě ignorují. */
+/* ================= Rychlejsi prechody mezi strankami =================
+   Moderni prohlizece stranky plynule prolnou a spodni lista pri tom
+   zustane stat na miste. Starsi prohlizece to proste ignoruji. */
 @view-transition {
   navigation: auto;
 }
@@ -750,7 +750,7 @@ button:focus-visible {
   }
 }
 
-/* ================= Server neodpovídá (režim s backendem) ================= */
+/* ================= Server neodpovida (rezim s backendem) ================= */
 .server-down {
   position: fixed;
   inset: 0;

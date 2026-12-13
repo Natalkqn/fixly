@@ -84,7 +84,7 @@
   gap: 14px;
 }
 
-/* Mezera mezi přepínači pod sebou */
+/* Mezera mezi prepinaci pod sebou */
 .setting-row + .setting-row {
   margin-top: 16px;
 }
@@ -103,7 +103,7 @@
 .setting-title { font-size: 15px; font-weight: 600; }
 .setting-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-/* Formulářové prvky v nastavení */
+/* Formularove prvky v nastaveni */
 .form-group { margin-bottom: 14px; }
 .form-group:last-child { margin-bottom: 0; }
 
@@ -147,7 +147,7 @@ label {
 }
 .btn-save:hover { background: var(--primary-dark); }
 
-/* Přepínač */
+/* Prepinac */
 .switch {
   position: relative;
   width: 50px; height: 30px;
@@ -193,7 +193,7 @@ label {
 
 .btn-logout:hover { background: rgba(214, 69, 69, 0.08); }
 
-/* Role a žádosti */
+/* Role a zadosti */
 .role-pill {
   display: inline-flex;
   align-items: center;
@@ -290,7 +290,7 @@ label {
   margin-top: 18px;
 }
 
-/* Chybové hlášky ve formulářích */
+/* Chybove hlasky ve formularich */
 .form-error {
   display: none;
   align-items: center;
@@ -326,7 +326,7 @@ label {
 
 .contacts-empty { font-size: 14px; margin: 0; }
 
-/* Jeden správce: iniciály vlevo, vpravo jméno, pozice a štítky s e-mailem / telefonem */
+/* Jeden spravce: inicialy vlevo, vpravo jmeno, pozice a stitky s e-mailem / telefonem */
 .contact-row {
   display: flex;
   align-items: flex-start;
@@ -378,7 +378,7 @@ label {
 
 .contact-link:hover { background: rgba(79, 109, 122, 0.18); }
 
-/* Poznámka pod seznamem správců */
+/* Poznamka pod seznamem spravcu */
 .admins-note {
   display: flex;
   gap: 6px;
@@ -392,7 +392,7 @@ label {
 
 .admins-note i { font-size: 15px; flex-shrink: 0; }
 
-/* Seznam správců */
+/* Seznam spravcu */
 .admin-row {
   display: flex;
   align-items: center;
@@ -451,7 +451,7 @@ label {
   color: var(--muted);
 }
 
-/* Odkaz na správu místností */
+/* Odkaz na spravu mistnosti */
 .link-card {
   display: flex;
   align-items: center;

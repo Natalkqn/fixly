@@ -3,7 +3,7 @@ const router = express.Router();
 const notificationController = require('../controllers/notificationController');
 const { autentizovat } = require('../middlewares/authMiddleware');
 
-// Všechny routy pro oznámení vyžadují přihlášení
+// Vsechny routy pro oznameni vyzaduji prihlaseni
 router.use(autentizovat);
 
 router.get('/', notificationController.getOznameni);

@@ -12,7 +12,6 @@
 
   <title>Fixly - Detail hlášení</title>
 
-  <!-- Sdílený skript (téma + navigace) a data -->
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/server.js"></script>
@@ -35,7 +34,7 @@
       <h1>Detail hlášení</h1>
     </div>
 
-    <!-- Když hlášení neexistuje -->
+    <!-- Kdyz hlaseni neexistuje -->
     <div class="not-found" id="notFound">
       <i class="ti ti-mood-empty" aria-hidden="true"></i>
       <p>Toto hlášení se nepodařilo najít. Možná bylo staženo.</p>
@@ -43,7 +42,7 @@
 
     <div id="detailContent">
 
-      <!-- Na počítači: .detail-head a .detail-rest vlevo, .detail-side vpravo (desktop.css) -->
+      <!-- Na pocitaci: .detail-head a .detail-rest vlevo, .detail-side vpravo (desktop.css) -->
       <div class="detail-head">
       <div id="mergedBox"></div>
 
@@ -67,7 +66,6 @@
       </div>
 
       <div class="detail-side">
-      <!-- Průběh opravy -->
       <section class="card" id="progressCard" aria-labelledby="progressTitle">
         <div class="card-title" id="progressTitle">
           <i class="ti ti-route" aria-hidden="true"></i> Průběh opravy
@@ -76,7 +74,7 @@
         <div class="progress-info" id="progressInfo"></div>
       </section>
 
-      <!-- Potvrzení opravy / akce (vykreslí skript) -->
+      <!-- Potvrzeni opravy / akce (vykresli skript) -->
       <div id="confirmBox"></div>
       <div class="actions" id="actionsBox"></div>
       </div>
@@ -98,7 +96,7 @@
 
   </main>
 
-  <!-- „Nefunguje to" – co přesně nefunguje -->
+  <!-- "Nefunguje to" - co presne nefunguje -->
   <div class="sheet-overlay" id="reopenSheet">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reopenTitle">
       <div class="sheet-header">

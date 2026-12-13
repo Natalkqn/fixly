@@ -1,10 +1,10 @@
 /* =========================================================
-   Fixly – stránka Oznámení (sdílí ji uživatel i správce)
+   Fixly - stranka Oznameni (sdili ji uzivatel i spravce)
    ========================================================= */
 
 .header-row { margin-bottom: 12px; }
 
-/* Barvy bublin: nepřečtené výrazně bílé s proužkem, přečtené lehce zašedlé */
+/* Barvy bublin: neprectene vyrazne bile s prouzkem, prectene lehce zasedle */
 :root {
   --notif-unread-bg: #ffffff;
   --notif-read-bg: #f4f2ee;
@@ -85,11 +85,11 @@ html[data-theme="dark"] {
   box-shadow: 0 12px 28px rgba(65, 54, 40, 0.09);
 }
 
-/* Přečtené: tlumený text a ikona */
+/* Prectene: tlumeny text a ikona */
 .notif-item:not(.unread) .notif-text { color: var(--notif-read-ink); }
 .notif-item:not(.unread) .notif-icon { filter: grayscale(0.6); opacity: 0.75; }
 
-/* Nepřečtené: bílá bublina, stín a barevný proužek vlevo */
+/* Neprectene: bila bublina, stin a barevny prouzek vlevo */
 .notif-item.unread {
   background: var(--notif-unread-bg);
   border-color: transparent;
@@ -136,7 +136,7 @@ html[data-theme="dark"] .notif-item.unread::before { background: var(--accent-in
   color: var(--accent-ink);
 }
 
-/* Tečka nepřečteného oznámení v rohu ikony */
+/* Tecka neprecteneho oznameni v rohu ikony */
 .notif-item.unread .notif-icon::after {
   content: "";
   position: absolute;
@@ -174,7 +174,7 @@ html[data-theme="dark"] .notif-item.unread::before { background: var(--accent-in
   font-weight: 500;
 }
 
-/* Křížek pro smazání */
+/* Krizek pro smazani */
 .notif-delete {
   position: absolute;
   top: 6px;

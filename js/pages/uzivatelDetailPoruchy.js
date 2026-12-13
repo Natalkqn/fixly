@@ -3,7 +3,7 @@ Fixly.ready(function () {
   var data = Fixly.data;
   var params = new URLSearchParams(window.location.search);
 
-  /* Tlačítko Zpět podle toho, odkud uživatel přišel */
+  /* Tlacitko Zpet podle toho, odkud uzivatel prisel */
   var from = params.get("from");
   document.getElementById("backBtn").setAttribute("href",
     from === "oznameni" ? Fixly.pages.notifications :
@@ -20,7 +20,7 @@ Fixly.ready(function () {
 
   document.title = "Fixly - " + report.title;
 
-  /* ---------- Karta závady ---------- */
+  /* ---------- Karta zavady ---------- */
   function renderCard() {
     var card = document.getElementById("detailCard");
     card.className = "card detail-card " + report.status;
@@ -51,7 +51,7 @@ Fixly.ready(function () {
     document.getElementById("reportTags").innerHTML = tags.join("");
   }
 
-  /* ---------- Sloučené hlášení ---------- */
+  /* ---------- Sloucene hlaseni ---------- */
   function renderMerged() {
     var box = document.getElementById("mergedBox");
     if (report.status !== "slouceno") { box.innerHTML = ""; return; }
@@ -62,7 +62,7 @@ Fixly.ready(function () {
       '</p></div>';
   }
 
-  /* ---------- Průběh opravy ---------- */
+  /* ---------- Prubeh opravy ---------- */
   function step(state, icon, label, date) {
     return '<li class="step ' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + '>' +
       '<div class="step-dot"><i class="ti ' + icon + '" aria-hidden="true"></i></div>' +
@@ -109,7 +109,7 @@ Fixly.ready(function () {
     document.getElementById("progressInfo").innerHTML = info.join("");
   }
 
-  /* ---------- Potvrzení opravy ---------- */
+  /* ---------- Potvrzeni opravy ---------- */
   function renderConfirm() {
     var box = document.getElementById("confirmBox");
     if (!report.mine || report.status !== "vyreseno") { box.innerHTML = ""; return; }
@@ -164,7 +164,7 @@ Fixly.ready(function () {
     }).then(function () { btn.disabled = false; });
   });
 
-  /* ---------- Akce: upravit / stáhnout / mám to taky ---------- */
+  /* ---------- Akce: upravit / stahnout / mam to taky ---------- */
   function renderActions() {
     var box = document.getElementById("actionsBox");
 
@@ -208,7 +208,7 @@ Fixly.ready(function () {
     }
   });
 
-  /* ---------- Komentáře ---------- */
+  /* ---------- Komentare ---------- */
   var listEl = document.getElementById("commentsList");
 
   function renderComments() {
@@ -240,7 +240,7 @@ Fixly.ready(function () {
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
 
-    /* Komentář je vidět hned, na server jde na pozadí */
+    /* Komentar je videt hned, na server jde na pozadi */
     var result = data.addComment(report.id, text);
     input.value = "";
     fit();
@@ -248,7 +248,7 @@ Fixly.ready(function () {
     listEl.scrollTop = listEl.scrollHeight;
 
     Fixly.after(result, renderComments, function () {
-      /* nepovedlo se → text zpátky do políčka, ať se dá poslat znovu */
+      /* nepovedlo se -> text zpatky do policka, at se da poslat znovu */
       if (!input.value) { input.value = text; fit(); }
       renderComments();
     });
@@ -266,11 +266,11 @@ Fixly.ready(function () {
 
   renderAll();
 
-  /* Živé aktualizace – nový komentář nebo změna stavu se ukáže bez obnovení stránky
-     (rozepsaný komentář v políčku zůstane) */
+  /* Zive aktualizace - novy komentar nebo zmena stavu se ukaze bez obnoveni stranky
+     (rozepsany komentar v policku zustane) */
   Fixly.onRefresh(function () {
     var fresh = data.byId(report.id);
-    if (!fresh) { window.location.href = Fixly.pages.list; return; }   /* hlášení mezitím zmizelo */
+    if (!fresh) { window.location.href = Fixly.pages.list; return; }   /* hlaseni mezitim zmizelo */
     var stick = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 40;
     report = fresh;
     renderAll();

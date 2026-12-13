@@ -1,12 +1,9 @@
 /* =========================================================
-   Fixly – service worker (aplikace na ploše telefonu)
-   - uloží stránky do mezipaměti, takže se aplikace otevře i bez signálu
-   - zobrazuje upozornění a po klepnutí na ně otevře aplikaci
-
-   Když změníš soubory aplikace, zvyš číslo verze níže,
-   aby si telefony stáhly novou verzi.
+   Fixly - service worker (aplikace na plose telefonu)
+   - ulozi stranky do mezipameti, takze se aplikace otevre i bez signalu
+   - zobrazuje upozorneni a po klepnuti na ne otevre aplikaci
    ========================================================= */
-const VERSION = "fixly-v38";
+const VERSION = "fixly-v39";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",
@@ -17,7 +14,7 @@ const PAGES = [
   "spravceStatistiky", "spravceKatalog"
 ];
 
-/* Styly a skripty jednotlivých stránek (stránky bez vlastního souboru tu nejsou) */
+/* Styly a skripty jednotlivych stranek (stranky bez vlastniho souboru tu nejsou) */
 const PAGE_CSS = [
   "loading", "heslo", "prihlasovaciObrazovka", "registraceObrazovka", "uvodniObrazovka",
   "uzivatelHlavni", "uzivatelSeznam", "uzivatelDetailPoruchy", "uzivatelNahlasitPoruchu", "uzivatelNastaveni",
@@ -40,14 +37,14 @@ const APP_FILES = [
   "manifest.webmanifest", "img/icons/icon-192.png", "img/icons/icon-512.png", "img/icons/apple-touch-icon.png"
 ];
 
-/* Instalace: stáhne a uloží soubory aplikace */
+/* Instalace: stahne a ulozi soubory aplikace */
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(VERSION).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting())
   );
 });
 
-/* Aktivace: smaže staré verze mezipaměti */
+/* Aktivace: smaze stare verze mezipameti */
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
@@ -56,10 +53,10 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Stránky: hned z mezipaměti (rychlé přepínání) a na pozadí se stáhne
-   aktuální verze pro příště. Co v mezipaměti není, jde ze sítě.
-   Ostatní soubory (styly, skripty, písma, ikony): nejdřív mezipaměť.
-   Data z backendu (/api/…) se neukládají nikdy – musí být vždy čerstvá. */
+/* Stranky: hned z mezipameti a na pozadi se stahne
+   aktualni verze pro priste. Co v mezipameti neni, jde ze site.
+   Ostatni soubory (styly, skripty, pisma, ikony): nejdriv mezipamet.
+   Data z backendu (/api/...) se neukladaji nikdy - musi byt vzdy cerstva. */
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -96,7 +93,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-/* Klepnutí na upozornění otevře aplikaci (nebo přepne na už otevřené okno) */
+/* Klepnuti na upozorneni otevre aplikaci (nebo prepne na uz otevrene okno) */
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
@@ -107,7 +104,7 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-/* Skutečné push zprávy ze serveru (až bude backend s Web Push) */
+/* Skutecne push zpravy ze serveru (az bude backend s Web Push) */
 self.addEventListener("push", (event) => {
   let msg = { title: "Fixly", body: "Máte nové oznámení." };
   try { if (event.data) msg = Object.assign(msg, event.data.json()); } catch (e) {}

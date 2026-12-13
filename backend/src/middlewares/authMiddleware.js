@@ -2,9 +2,9 @@ const jwt = require('jsonwebtoken');
 const db = require('../db');
 const { jeSpravce } = require('../utils/pomocne');
 
-/* Ověří token a načte uživatele z databáze.
-   Díky tomu se změna role (schválená žádost, odebraný správce)
-   projeví hned, ne až po novém přihlášení. */
+/* Overi token a nacte uzivatele z databaze.
+   Diky tomu se zmena role (schvalena zadost, odebrany spravce)
+   projevi hned, ne az po novem prihlaseni. */
 exports.autentizovat = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -31,8 +31,8 @@ exports.autentizovat = async (req, res, next) => {
 
   const { heslo_obnoveno_at: obnoveno, ...uzivatel } = result.rows[0];
 
-  /* Po obnovení zapomenutého hesla přestanou platit všechna dřívější přihlášení
-     (kdyby se do účtu dostal někdo cizí, obnovou hesla ho „vyhodíte“) */
+  /* Po obnoveni zapomenuteho hesla prestanou platit vsechna drivejsi prihlaseni
+     (kdyby se do uctu dostal nekdo cizi, obnovou hesla ho "vyhodite") */
   if (obnoveno && payload.iat < Math.floor(new Date(obnoveno).getTime() / 1000)) {
     return res.status(401).json({ error: 'Heslo bylo změněno. Přihlaste se prosím znovu.' });
   }
@@ -50,7 +50,7 @@ exports.vyzadovatRoli = (...povoleneRole) => {
   };
 };
 
-/* Jen pro správce (školník / admin) */
+/* Jen pro spravce (skolnik / admin) */
 exports.jenSpravce = (req, res, next) => {
   if (!jeSpravce(req.uzivatel)) {
     return res.status(403).json({ error: 'Tuto akci může udělat jen správce.' });

@@ -1,5 +1,3 @@
-/* ELEMENTY */
-
 const email = document.getElementById("email");
 const box = document.getElementById("emailBox");
 const sendBtn = document.getElementById("sendBtn");
@@ -8,7 +6,7 @@ const status = document.getElementById("status");
 const emailRegex =
   /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
-/* ZOBRAZENÍ CHYBY */
+/* ZOBRAZENI CHYBY */
 
 function showError(message) {
   box.classList.add("invalid");
@@ -42,25 +40,25 @@ function validateEmail(showEmpty) {
   return true;
 }
 
-/* BĚHEM PSANÍ SKRÝT CHYBU */
+/* BEHEM PSANI SKRYT CHYBU */
 
 email.addEventListener("input", function () {
   box.classList.remove("invalid");
 });
 
-/* KONTROLA PO OPUŠTĚNÍ POLÍČKA */
+/* KONTROLA PO OPUSTENI POLICKA */
 
 email.addEventListener("blur", function () {
   validateEmail(false);
 });
 
-/* HOTOVO – PŘECHOD NA STRÁNKU „ZKONTROLUJTE E-MAIL" */
+/* HOTOVO - PRECHOD NA STRANKU "ZKONTROLUJTE E-MAIL" */
 
 function sent() {
-  /* E-mail pro další obrazovku (ukáže ho a umí poslat odkaz znovu) */
+  /* E-mail pro dalsi obrazovku (ukaze ho a umi poslat odkaz znovu) */
   sessionStorage.setItem("fixlyResetEmail", email.value);
 
-  /* Zelená fajfka v logu */
+  /* Zelena fajfka v logu */
   document.getElementById("logoDot").classList.add("success");
 
   status.classList.remove("error-status");
@@ -71,7 +69,7 @@ function sent() {
   }, 900);
 }
 
-/* ODESLÁNÍ ŽÁDOSTI */
+/* ODESLANI ZADOSTI */
 
 sendBtn.addEventListener("click", function () {
 
@@ -79,14 +77,14 @@ sendBtn.addEventListener("click", function () {
     return;
   }
 
-  /* Ukázkový režim (bez backendu) – e-mail se neposílá */
+  /* Ukazkovy rezim (bez backendu) - e-mail se neposila */
   if (!Fixly.config.apiUrl) {
     sent();
     return;
   }
 
-  /* S backendem: server pošle e-mail s odkazem.
-     „web" = adresa tohoto webu, aby odkaz v e-mailu vedl sem. */
+  /* S backendem: server posle e-mail s odkazem.
+     "web" = adresa tohoto webu, aby odkaz v e-mailu vedl sem. */
   sendBtn.disabled = true;
   status.classList.remove("error-status");
   status.textContent = "Odesílám…";
@@ -105,7 +103,7 @@ sendBtn.addEventListener("click", function () {
     });
 });
 
-/* ENTER V POLÍČKU ODEŠLE ŽÁDOST (stránka nemá <form>) */
+/* ENTER V POLICKU ODESLE ZADOST (stranka nema <form>) */
 
 email.addEventListener("keydown", function (e) {
   if (e.key === "Enter") {

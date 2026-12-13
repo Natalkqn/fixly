@@ -12,7 +12,6 @@
 
   <title>Fixly - Nahlásit poruchu</title>
 
-  <!-- Sdílený skript (téma + navigace) a data -->
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/server.js"></script>
@@ -52,7 +51,7 @@
         <div class="error-msg"><i class="ti ti-alert-circle" aria-hidden="true"></i><span></span></div>
       </div>
 
-      <!-- Podobná otevřená hlášení (vykreslí se samo) -->
+      <!-- Podobna otevrena hlaseni (vykresli se samo) -->
       <div class="similar" id="similarBox" aria-live="polite"></div>
 
       <div class="form-group" id="categoryGroup">
@@ -84,7 +83,7 @@
       <div class="form-group" id="photoGroup">
         <label for="photo">Fotografie závady (nepovinné)</label>
 
-        <!-- Náhledy přiložených fotek (vykreslí js) -->
+        <!-- Nahledy prilozenych fotek (vykresli js) -->
         <div class="photo-grid" id="photoGrid"></div>
 
         <div class="file-upload-box" id="uploadBox">
@@ -106,7 +105,7 @@
 
   </main>
 
-  <!-- Potvrzení po odeslání -->
+  <!-- Potvrzeni po odeslani -->
   <div class="success-overlay" id="successOverlay" role="status" aria-live="polite">
     <div class="success-icon-wrap">
       <i class="ti ti-check" aria-hidden="true"></i>
@@ -114,7 +113,7 @@
     <h2 class="success-title" id="successTitle">Závada byla úspěšně nahlášena!</h2>
   </div>
 
-  <!-- Formulář patří pod Domů, odkud se k němu uživatel dostane -->
+  <!-- Formular patri pod Domu, odkud se k nemu uzivatel dostane -->
   <nav class="nav" id="nav" data-active="home"></nav>
 
   <script src="../js/pages/uzivatelNahlasitPoruchu.js"></script>

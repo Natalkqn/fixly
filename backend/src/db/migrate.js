@@ -1,6 +1,6 @@
-/* Vytvoří / aktualizuje tabulky podle schema.sql.
-   Spuštění: npm run db:migrate
-   Dá se spustit kdykoli znovu – data nemaže. */
+/* Vytvori / aktualizuje tabulky podle schema.sql.
+   Spusteni: npm run db:migrate
+   Da se spustit kdykoli znovu - data nemaze. */
 const fs = require('fs');
 const path = require('path');
 const db = require('./index');

@@ -1,4 +1,4 @@
-/* Jméno a pozdrav podle denní doby */
+/* Jmeno a pozdrav podle denni doby */
 Fixly.ready(function () {
   document.getElementById("userName").textContent = Fixly.data.user.name;
 
@@ -9,7 +9,7 @@ Fixly.ready(function () {
     "Dobrý večer,";
 });
 
-/* Přepínač světlého a tmavého režimu (měsíček ↔ sluníčko) */
+/* Prepinac svetleho a tmaveho rezimu (mesicek <-> slunicko) */
 (function () {
   var btn = document.getElementById("themeToggle");
   var icon = btn.querySelector("i");
@@ -31,7 +31,7 @@ Fixly.ready(function () {
   });
 })();
 
-/* Ke zpracování: nová a znovu otevřená hlášení, urgentní nahoře, max. 4 */
+/* Ke zpracovani: nova a znovu otevrena hlaseni, urgentni nahore, max. 4 */
 Fixly.ready(function () {
   var esc = Fixly.esc;
   var data = Fixly.data;
@@ -72,7 +72,7 @@ Fixly.ready(function () {
   }).join("");
 });
 
-/* Oznámení pro školu – náhled a úprava */
+/* Oznameni pro skolu - nahled a uprava */
 Fixly.ready(function () {
   var data = Fixly.data;
   var esc = Fixly.esc;
@@ -148,7 +148,7 @@ Fixly.ready(function () {
   render();
 });
 
-/* Čísla se při načtení rozpočítají od 0 stejným tempem */
+/* Cisla se pri nacteni rozpocitaji od 0 stejnym tempem */
 Fixly.ready(function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

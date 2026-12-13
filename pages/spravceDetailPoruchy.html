@@ -12,7 +12,6 @@
 
   <title>Fixly - Správa hlášení</title>
 
-  <!-- Sdílený skript (téma + navigace) a data -->
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/server.js"></script>
@@ -43,11 +42,10 @@
 
     <div id="detailContent">
 
-      <!-- Na počítači: .detail-head a .detail-rest vlevo, .detail-side vpravo (desktop.css) -->
+      <!-- Na pocitaci: .detail-head a .detail-rest vlevo, .detail-side vpravo (desktop.css) -->
       <div class="detail-head">
       <div id="bannerBox"></div>
 
-      <!-- Co bylo nahlášeno -->
       <div class="card detail-card" id="detailCard">
         <div class="detail-top-info">
           <h2 class="detail-title" id="reportTitle"></h2>
@@ -68,7 +66,7 @@
       </div>
 
       <div class="detail-side">
-      <!-- Správa: stav, priorita, přiřazení, termín -->
+      <!-- Sprava: stav, priorita, prirazeni, termin -->
       <section class="card" id="manageCard" aria-labelledby="manageTitle">
         <div class="manage-head" id="manageTitle">
           <i class="ti ti-adjustments" aria-hidden="true"></i> Řešení závady
@@ -109,7 +107,7 @@
         <div class="merged-list" id="mergedList"></div>
       </section>
 
-      <!-- Interní poznámky – nahlašovatel je nevidí -->
+      <!-- Interni poznamky - nahlasovatel je nevidi -->
       <section class="card notes-card" aria-labelledby="notesTitle">
         <div class="notes-head">
           <strong id="notesTitle"><i class="ti ti-lock" aria-hidden="true"></i>Interní poznámky</strong>
@@ -126,7 +124,6 @@
       </div>
 
       <div class="detail-rest">
-      <!-- Komunikace s nahlašovatelem -->
       <h3 class="section-title">Komentáře pro nahlašovatele</h3>
 
       <div class="comments-list" id="commentsList"></div>
@@ -145,7 +142,6 @@
         </button>
       </form>
 
-      <!-- Historie změn -->
       <h3 class="section-title">Historie</h3>
       <ol class="timeline" id="timeline"></ol>
       </div>
@@ -154,7 +150,7 @@
 
   </main>
 
-  <!-- Výběr hlavního hlášení pro sloučení -->
+  <!-- Vyber hlavniho hlaseni pro slouceni -->
   <div class="sheet-overlay" id="mergeSheet">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
       <div class="sheet-header">

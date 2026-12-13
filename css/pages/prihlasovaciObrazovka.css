@@ -37,7 +37,7 @@ body {
   color: #27282c;
 }
 
-/* Červené kolečko před přihlášením */
+/* Cervene kolecko pred prihlasenim */
 .b {
   position: relative;
   display: inline-flex;
@@ -53,7 +53,7 @@ body {
   transition: background 0.4s ease, transform 0.4s ease;
 }
 
-/* Fajfka je nejprve skrytá */
+/* Fajfka je nejprve skryta */
 .b i {
   position: absolute;
   inset: 0;
@@ -69,7 +69,7 @@ body {
   transition: opacity 0.3s ease, transform 0.4s ease;
 }
 
-/* Zelené kolečko po úspěšné kontrole */
+/* Zelene kolecko po uspesne kontrole */
 .b.success {
   background: #3F8F5B;
   transform: scale(1.15);
@@ -253,7 +253,7 @@ p {
   height: 100%;
 }
 
-/* Políčko hesla s očičkem */
+/* Policko hesla s ocickem */
 .password-box {
   position: relative;
 }
@@ -308,7 +308,7 @@ p {
   flex-shrink: 0;
 }
 
-/* Chybný e-mail */
+/* Chybny e-mail */
 .email-box.invalid input {
   border-color: #D64545;
 }
@@ -317,7 +317,7 @@ p {
   display: flex;
 }
 
-/* Správný e-mail */
+/* Spravny e-mail */
 .email-box.valid input {
   border-color: #3F8F5B;
 }
@@ -327,7 +327,7 @@ p {
   color: #3F8F5B;
 }
 
-/* Prázdné heslo */
+/* Prazdne heslo */
 .password-field.invalid input {
   border-color: #D64545;
 }

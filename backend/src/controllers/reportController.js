@@ -5,11 +5,11 @@ const {
   ApiChyba, STAVY, PRIORITY, jeSpravce, esc, zkratit, formatDen, lidi, ciselneId, text, fotka, fotky
 } = require('../utils/pomocne');
 
-const MAX_FOTKA = 3 * 1024 * 1024;     // jedna fotka závady (web ji zmenší na ~200 kB)
-const MAX_FOTEK = 5;                   // kolik fotek jde přiložit k jednomu hlášení
+const MAX_FOTKA = 3 * 1024 * 1024;     // jedna fotka zavady (web ji zmensi na ~200 kB)
+const MAX_FOTEK = 5;                   // kolik fotek jde prilozit k jednomu hlaseni
 
-/* Fotky z formuláře: nově pole `fotky`, starší web posílá jednu `foto`.
-   Vrací pole, nebo null, když požadavek fotky vůbec neobsahuje (= neměnit). */
+/* Fotky z formulare: nove pole `fotky`, starsi web posila jednu `foto`.
+   Vraci pole, nebo null, kdyz pozadavek fotky vubec neobsahuje (= nemenit). */
 function fotkyZFormulare(body) {
   if ('fotky' in body) return fotky(body.fotky, MAX_FOTKA, MAX_FOTEK);
   if ('foto' in body) {
@@ -21,14 +21,14 @@ function fotkyZFormulare(body) {
 const nazevTag = (titulek) => '<strong>' + esc(titulek) + '</strong>';
 const jeOtevrene = (h) => h.stav === 'nove' || h.stav === 'v_reseni';
 
-/* Načte hlášení, nebo vyhodí 404 */
+/* Nacte hlaseni, nebo vyhodi 404 */
 async function najitHlaseni(id, uzivatelId) {
   const h = await dotazy.jednoHlaseni(ciselneId(id, 'Hlášení'), uzivatelId, false);
   if (!h) throw new ApiChyba(404, 'Hlášení nenalezeno.');
   return h;
 }
 
-/* Místnost podle ID nebo názvu. Neznámý název = „Jiné místo" napsané rukou. */
+/* Mistnost podle ID nebo nazvu. Neznamy nazev = "Jine misto" napsane rukou. */
 async function urcitMistnost(body) {
   if (body.mistnost_id) {
     const r = await db.query('SELECT id FROM mistnosti WHERE id = $1', [Number(body.mistnost_id)]);
@@ -37,7 +37,7 @@ async function urcitMistnost(body) {
   }
   const nazev = text(body.mistnost, 50, 'Místo');
   if (!nazev) throw new ApiChyba(400, 'Vyberte prosím místnost.');
-  // Název může být i s budovou a patrem: „WC muži (VOŠ, 2. patro)"
+  // Nazev muze byt i s budovou a patrem: "WC muzi (VOS, 2. patro)"
   const r = await db.query(
     `SELECT id FROM mistnosti
      WHERE lower(mistnost_popisek(id)) = lower($1) OR lower(nazev) = lower($1)
@@ -48,8 +48,8 @@ async function urcitMistnost(body) {
     : { mistnost_id: null, mistnost_vlastni: nazev };
 }
 
-/* Kategorie podle ID nebo názvu – musí existovat.
-   Výjimka: „Ostatní" je ve formuláři vždy, takže když v databázi chybí, založí se. */
+/* Kategorie podle ID nebo nazvu - musi existovat.
+   Vyjimka: "Ostatni" je ve formulari vzdy, takze kdyz v databazi chybi, zalozi se. */
 async function urcitKategorii(body) {
   const nazev = body.kategorie_id ? '' : text(body.kategorie, 50, 'Kategorie');
   const r = body.kategorie_id
@@ -67,14 +67,14 @@ async function urcitKategorii(body) {
   throw new ApiChyba(400, 'Vyberte prosím kategorii.');
 }
 
-/* Kontrola formuláře hlášení (nové i úprava) */
+/* Kontrola formulare hlaseni (nove i uprava) */
 async function udajeZFormulare(body) {
   const titulek = text(body.titulek, 120, 'Název závady');
   if (titulek.length < 4) throw new ApiChyba(400, 'Popište závadu alespoň pár slovy.');
   const popis = text(body.popis, 2000, 'Popis');
   const mistnost = await urcitMistnost(body);
   const kategorie_id = await urcitKategorii(body);
-  // Priorita od nahlašovatele (nepovinná, správce ji může změnit)
+  // Priorita od nahlasovatele (nepovinna, spravce ji muze zmenit)
   let priorita = null;
   if (body.priorita != null && body.priorita !== '') {
     if (!Object.prototype.hasOwnProperty.call(PRIORITY, body.priorita)) throw new ApiChyba(400, 'Neplatná priorita.');
@@ -85,7 +85,7 @@ async function udajeZFormulare(body) {
 
 
 /* =========================================================
-   Číselníky – místnosti a kategorie
+   Ciselniky - mistnosti a kategorie
    ========================================================= */
 
 exports.getMistnosti = async (req, res) => {
@@ -102,7 +102,7 @@ exports.addMistnost = async (req, res) => {
   const budova = text(req.body.budova, 40, 'Budova') || null;
   const patro = budova ? (text(req.body.patro, 30, 'Patro') || null) : null;
 
-  // Stejný název smí být v jiné budově nebo na jiném patře (např. „WC muži")
+  // Stejny nazev smi byt v jine budove nebo na jinem patre (napr. "WC muzi")
   const stejna = await db.query(
     `SELECT id, aktivni FROM mistnosti
      WHERE lower(nazev) = lower($1) AND budova IS NOT DISTINCT FROM $2 AND patro IS NOT DISTINCT FROM $3`,
@@ -110,7 +110,7 @@ exports.addMistnost = async (req, res) => {
   );
   if (stejna.rows.some((m) => m.aktivni)) throw new ApiChyba(400, 'Tato místnost už v seznamu je.');
 
-  // Dříve smazanou místnost jen znovu zapneme
+  // Drive smazanou mistnost jen znovu zapneme
   if (stejna.rows.length) {
     await db.query('UPDATE mistnosti SET aktivni = TRUE, nazev = $2 WHERE id = $1', [stejna.rows[0].id, nazev]);
   } else {
@@ -154,15 +154,15 @@ exports.deleteKategorie = async (req, res) => {
 
 
 /* =========================================================
-   Hlášení
+   Hlaseni
    ========================================================= */
 
-// Seznam všech hlášení (bez fotek)
+// Seznam vsech hlaseni (bez fotek)
 exports.getHlaseni = async (req, res) => {
   res.json(await dotazy.seznamHlaseni(req.uzivatel.id));
 };
 
-// Detail hlášení i s fotkou, komentáři a historií (poznámky jen pro správce)
+// Detail hlaseni i s fotkou, komentari a historii (poznamky jen pro spravce)
 exports.getDetail = async (req, res) => {
   const id = ciselneId(req.params.id, 'Hlášení');
   const hlaseni = await dotazy.jednoHlaseni(id, req.uzivatel.id, true);
@@ -174,12 +174,12 @@ exports.getDetail = async (req, res) => {
   res.json(hlaseni);
 };
 
-// Nové hlášení
+// Nove hlaseni
 exports.createHlaseni = async (req, res) => {
   const u = await udajeZFormulare(req.body);
   const seznamFotek = fotkyZFormulare(req.body) || [];
 
-  // Sloupec foto = první fotka (podle něj se pozná „má fotku“), fotky = všechny
+  // Sloupec foto = prvni fotka (podle nej se pozna "ma fotku"), fotky = vsechny
   const noveHlaseni = await db.query(
     `INSERT INTO hlaseni (uzivatel_id, mistnost_id, mistnost_vlastni, kategorie_id, titulek, popis, foto, fotky, stav, priorita)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'nove', COALESCE($9, 'stredni'))
@@ -201,7 +201,7 @@ exports.createHlaseni = async (req, res) => {
   });
 };
 
-// Nahlašovatel upraví své hlášení (jen dokud je „Nové")
+// Nahlasovatel upravi sve hlaseni (jen dokud je "Nove")
 exports.updateHlaseni = async (req, res) => {
   const h = await najitHlaseni(req.params.id, req.uzivatel.id);
   if (!h.je_moje) throw new ApiChyba(403, 'Upravit můžete jen své hlášení.');
@@ -227,7 +227,7 @@ exports.updateHlaseni = async (req, res) => {
   res.json({ message: 'Změny byly uloženy.', hlaseni: await dotazy.jednoHlaseni(h.id, req.uzivatel.id, false) });
 };
 
-// Nahlašovatel hlášení stáhne (jen dokud je „Nové")
+// Nahlasovatel hlaseni stahne (jen dokud je "Nove")
 exports.withdrawHlaseni = async (req, res) => {
   const h = await najitHlaseni(req.params.id, req.uzivatel.id);
   if (!h.je_moje) throw new ApiChyba(403, 'Zrušit můžete jen svou poruchu.');
@@ -243,8 +243,8 @@ exports.withdrawHlaseni = async (req, res) => {
   res.json({ message: 'Hlášení bylo staženo.' });
 };
 
-/* Správce mění stav / prioritu / přiřazení / termín.
-   Změny se zapíšou do historie a nahlašovatel (i lidé s „Mám to taky") dostanou oznámení. */
+/* Spravce meni stav / prioritu / prirazeni / termin.
+   Zmeny se zapisou do historie a nahlasovatel (i lide s "Mam to taky") dostanou oznameni. */
 exports.updateSprava = async (req, res) => {
   const h = await najitHlaseni(req.params.id, req.uzivatel.id);
   const b = req.body;
@@ -252,7 +252,7 @@ exports.updateSprava = async (req, res) => {
   const zaznamy = [];
   let oznameni = null;
 
-  if (b.stav === 'reseni') b.stav = 'v_reseni';   // web používá zkratku „reseni"
+  if (b.stav === 'reseni') b.stav = 'v_reseni';   // web pouziva zkratku "reseni"
 
   if (b.stav !== undefined && b.stav !== h.stav) {
     if (!['nove', 'v_reseni', 'vyreseno', 'zamitnuto'].includes(b.stav)) {
@@ -325,7 +325,7 @@ exports.updateSprava = async (req, res) => {
   });
 };
 
-// Původní endpoint pro změnu stavu (PATCH /:id/stav) – dělá totéž co správa
+// Puvodni endpoint pro zmenu stavu (PATCH /:id/stav) - dela totez co sprava
 exports.updateStav = async (req, res) => {
   req.body = { stav: req.body.stav };
   if (!['nove', 'v_reseni', 'reseni', 'vyreseno', 'zamitnuto'].includes(req.body.stav)) {
@@ -334,7 +334,7 @@ exports.updateStav = async (req, res) => {
   return exports.updateSprava(req, res);
 };
 
-// Nahlašovatel potvrdí opravu (funguje: true), nebo řekne, že závada trvá
+// Nahlasovatel potvrdi opravu (funguje: true), nebo rekne, ze zavada trva
 exports.potvrditOpravu = async (req, res) => {
   const h = await najitHlaseni(req.params.id, req.uzivatel.id);
   if (!h.je_moje) throw new ApiChyba(403, 'Potvrdit opravu může jen nahlašovatel.');
@@ -370,7 +370,7 @@ exports.potvrditOpravu = async (req, res) => {
 
 
 /* =========================================================
-   „Mám to taky" a slučování duplicit
+   "Mam to taky" a slucovani duplicit
    ========================================================= */
 
 exports.addMamToTaky = async (req, res) => {
@@ -398,7 +398,7 @@ exports.removeMamToTaky = async (req, res) => {
   res.json({ message: 'Odebráno.' });
 };
 
-// Správce sloučí duplicitní hlášení (id) do jiného (cil_id)
+// Spravce slouci duplicitni hlaseni (id) do jineho (cil_id)
 exports.sloucit = async (req, res) => {
   const zdroj = await najitHlaseni(req.params.id, req.uzivatel.id);
   const cil = await najitHlaseni(req.body.cil_id, req.uzivatel.id);
@@ -412,7 +412,7 @@ exports.sloucit = async (req, res) => {
     [zdroj.id, cil.id]
   );
 
-  // Autor duplicity a jeho podporovatelé teď „mají to taky" u cílového hlášení
+  // Autor duplicity a jeho podporovatele ted "maji to taky" u ciloveho hlaseni
   await db.query(
     `INSERT INTO mam_to_taky (hlaseni_id, uzivatel_id)
      SELECT $2, x.uzivatel_id FROM (
@@ -437,10 +437,10 @@ exports.sloucit = async (req, res) => {
 
 
 /* =========================================================
-   Komentáře a interní poznámky
+   Komentare a interni poznamky
    ========================================================= */
 
-// Přidání komentáře k hlášení
+// Pridani komentare k hlaseni
 exports.addKomentar = async (req, res) => {
   const h = await najitHlaseni(req.params.id, req.uzivatel.id);
   const obsah = text(req.body.obsah, 500, 'Komentář');
@@ -455,13 +455,13 @@ exports.addKomentar = async (req, res) => {
 
   const citace = ': <em>„' + esc(zkratit(obsah)) + '“</em>';
   if (jeSpravce(req.uzivatel)) {
-    // Správce odpověděl → oznámení nahlašovateli
+    // Spravce odpovedel -> oznameni nahlasovateli
     await upozornit(h.uzivatel_id, {
       typ: 'comment', hlaseniId: h.id, autor: req.uzivatel.jmeno, nastaveni: 'komentare', krome: req.uzivatel.id,
       text: 'Správce přidal komentář k vašemu hlášení ' + nazevTag(h.titulek) + citace
     });
   } else {
-    // Uživatel napsal → oznámení správcům
+    // Uzivatel napsal -> oznameni spravcum
     await upozornitSpravce({
       typ: 'comment', hlaseniId: h.id, autor: req.uzivatel.jmeno, nastaveni: 'komentare', krome: req.uzivatel.id,
       text: 'Nový komentář od ' + esc(req.uzivatel.jmeno) + ' u hlášení ' + nazevTag(h.titulek) + citace
@@ -474,7 +474,7 @@ exports.addKomentar = async (req, res) => {
   });
 };
 
-// Seznam komentářů pro konkrétní hlášení
+// Seznam komentaru pro konkretni hlaseni
 exports.getKomentare = async (req, res) => {
   const id = ciselneId(req.params.id, 'Hlášení');
   res.json(await dotazy.komentare(id, req.uzivatel.id));

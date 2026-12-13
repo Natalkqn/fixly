@@ -1,4 +1,4 @@
-/* Očička u hesel – fungují nezávisle */
+/* Ocicka u hesel - funguji nezavisle */
 const passwordButtons = document.querySelectorAll(".toggle-password");
 
 passwordButtons.forEach(function (button) {
@@ -30,11 +30,11 @@ const logoDot = document.querySelector(".logo .b");
 
 const emailRegex = /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
-/* Registrovat se jde jen školním e-mailem (doména je v js/core.js) */
+/* Registrovat se jde jen skolnim e-mailem (domena je v js/core.js) */
 const EMAIL_EXAMPLE = "Zadejte platný e-mail, například novak12345@" + Fixly.config.emailDomain;
 const SCHOOL_EMAIL_MSG = "Použijte prosím školní e-mail končící na @" + Fixly.config.emailDomain;
 
-/* Zobrazí červené upozornění */
+/* Zobrazi cervene upozorneni */
 function showError(input, message) {
   const box = input.closest(".okynko");
   const text = box.querySelector(".field-message span");
@@ -43,19 +43,19 @@ function showError(input, message) {
   box.classList.add("invalid");
 }
 
-/* Skryje upozornění */
+/* Skryje upozorneni */
 function clearError(input) {
   input.closest(".okynko").classList.remove("invalid");
 }
 
-/* Při psaní se upozornění schová */
+/* Pri psani se upozorneni schova */
 [fullname, email, password, confirmPassword].forEach(function (input) {
   input.addEventListener("input", function () {
     clearError(input);
   });
 });
 
-/* E-mail kontrolujeme až po opuštění políčka */
+/* E-mail kontrolujeme az po opusteni policka */
 email.addEventListener("blur", function () {
   email.value = email.value.trim().toLowerCase();
 
@@ -68,11 +68,11 @@ email.addEventListener("blur", function () {
   }
 });
 
-/* Kontrola registrace po kliknutí na tlačítko */
+/* Kontrola registrace po kliknuti na tlacitko */
 registerBtn.addEventListener("click", function () {
   let valid = true;
 
-  /* Stejná pravidla jako v Nastavení: jméno aspoň 3 znaky */
+  /* Stejna pravidla jako v Nastaveni: jmeno aspon 3 znaky */
   if (fullname.value.trim().length < 3) {
     showError(fullname, "Zadejte prosím jméno a příjmení.");
     valid = false;
@@ -108,12 +108,12 @@ registerBtn.addEventListener("click", function () {
     valid = false;
   }
 
-  /* Pokud některý údaj není v pořádku, ukončíme funkci */
+  /* Pokud nektery udaj neni v poradku, ukoncime funkci */
   if (!valid) {
     return;
   }
 
-  /* S backendem: účet vytvoří server a rovnou přihlásí */
+  /* S backendem: ucet vytvori server a rovnou prihlasi */
   if (Fixly.config.apiUrl) {
     registerBtn.disabled = true;
     Fixly.api("/auth/register", {
@@ -133,13 +133,13 @@ registerBtn.addEventListener("click", function () {
     return;
   }
 
-  /* Ukázkový režim: každý nový účet je běžný uživatel. O roli správce lze požádat v Nastavení. */
+  /* Ukazkovy rezim: kazdy novy ucet je bezny uzivatel. O roli spravce lze pozadat v Nastaveni. */
   try {
     const user = JSON.parse(localStorage.getItem("fixlyUser") || "{}");
     user.role = "uzivatel";
     user.name = fullname.value.trim();
     user.email = email.value.trim().toLowerCase();
-    user.phone = "";     /* nový účet nepřebírá telefon ani fotku po předchozím */
+    user.phone = "";     /* novy ucet neprebira telefon ani fotku po predchozim */
     user.photo = null;
     user.loggedIn = true;
     localStorage.setItem("fixlyUser", JSON.stringify(user));
@@ -148,24 +148,24 @@ registerBtn.addEventListener("click", function () {
   finish();
 });
 
-/* Úspěšná registrace – rozsvítí fajfku a přesměruje na hlavní stránku */
+/* Uspesna registrace - rozsviti fajfku a presmeruje na hlavni stranku */
 function finish() {
   logoDot.classList.add("success");
-  registerBtn.disabled = true;   /* ať se neregistruje dvakrát */
+  registerBtn.disabled = true;   /* at se neregistruje dvakrat */
 
   setTimeout(function () {
     window.location.href = "uzivatelHlavni.html";
   }, 1500);
 }
 
-/* Enter v políčku odešle registraci (stránka nemá <form>) */
+/* Enter v policku odesle registraci (stranka nema <form>) */
 [fullname, email, password, confirmPassword].forEach(function (input) {
   input.addEventListener("keydown", function (e) {
     if (e.key === "Enter") registerBtn.click();
   });
 });
 
-/* Návrat tlačítkem Zpět – vrátit tlačítko a logo do původního stavu */
+/* Navrat tlacitkem Zpet - vratit tlacitko a logo do puvodniho stavu */
 window.addEventListener("pageshow", function (e) {
   if (!e.persisted) return;
   registerBtn.disabled = false;

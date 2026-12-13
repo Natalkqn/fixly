@@ -6,12 +6,12 @@ Fixly.ready(function () {
   document.getElementById("emailInput").value = user.email || "";
   document.getElementById("phoneInput").value = user.phone || "";
 
-  /* Odhlášení – rovnou na přihlašovací obrazovku */
+  /* Odhlaseni - rovnou na prihlasovaci obrazovku */
   var logoutBtn = document.getElementById("logoutBtn");
   logoutBtn.setAttribute("href", Fixly.config.loginUrl);
   logoutBtn.addEventListener("click", function () { Fixly.data.logout(); });
 
-  /* Chybové hlášky u políček */
+  /* Chybove hlasky u policek */
   function setError(input, message) {
     var g = input.closest(".form-group");
     g.classList.add("invalid");
@@ -31,7 +31,7 @@ Fixly.ready(function () {
 
   var emailRegex = /^[A-Za-z0-9_+\-]+(?:\.[A-Za-z0-9_+\-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 
-  /* Uložení profilu */
+  /* Ulozeni profilu */
   var profileForm = document.getElementById("profileForm");
   profileForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -47,7 +47,7 @@ Fixly.ready(function () {
 
     if (name.length < 3) { setError(nameInput, "Zadejte prosím jméno a příjmení."); valid = false; }
     if (email && !emailRegex.test(email)) { setError(emailInput, "Zadejte platný e-mail, například novak12345@" + Fixly.config.emailDomain + "."); valid = false; }
-    /* Nový e-mail musí být školní (stávající účty s jiným e-mailem si ho můžou nechat) */
+    /* Novy e-mail musi byt skolni (stavajici ucty s jinym e-mailem si ho muzou nechat) */
     else if (email && email !== (user.email || "").toLowerCase() && !Fixly.isSchoolEmail(email)) {
       setError(emailInput, "Použijte prosím školní e-mail končící na @" + Fixly.config.emailDomain + "."); valid = false;
     }
@@ -61,13 +61,13 @@ Fixly.ready(function () {
       }
       emailInput.value = email;
       document.getElementById("profileName").textContent = name;
-      Fixly.renderAvatars();   /* iniciály podle nového jména */
+      Fixly.renderAvatars();   /* inicialy podle noveho jmena */
       Fixly.toast("Změny profilu byly uloženy");
     });
   });
 
-  /* Změna hesla – s backendem ověří současné heslo a uloží nové
-     (v ukázkovém režimu se jen zkontroluje formulář) */
+  /* Zmena hesla - s backendem overi soucasne heslo a ulozi nove
+     (v ukazkovem rezimu se jen zkontroluje formular) */
   var passwordForm = document.getElementById("passwordForm");
   passwordForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -100,7 +100,7 @@ Fixly.ready(function () {
     });
   });
 
-  /* Nahrání profilovky – zmenší se, ať se vejde do úložiště */
+  /* Nahrani profilovky - zmensi se, at se vejde do uloziste */
   document.getElementById("avatarInput").addEventListener("change", function (e) {
     var file = e.target.files[0];
     e.target.value = "";
@@ -115,7 +115,7 @@ Fixly.ready(function () {
     });
   });
 
-  /* Tmavý režim přepínač */
+  /* Tmavy rezim prepinac */
   var darkSw = document.getElementById("darkSwitch");
   function syncDark() {
     darkSw.setAttribute("aria-checked", String(Fixly.theme.get() === "dark"));
@@ -126,14 +126,14 @@ Fixly.ready(function () {
     syncDark();
   });
 
-  /* Notifikace přepínače */
+  /* Notifikace prepinace */
   var statusSw = document.getElementById("notifStatusSwitch");
   var commentSw = document.getElementById("notifCommentSwitch");
 
   statusSw.setAttribute("aria-checked", String(user.notifyStatus));
   commentSw.setAttribute("aria-checked", String(user.notifyComments));
 
-  /* Přepínač se přepne hned; když se uložení nepovede, vrátí se zpět */
+  /* Prepinac se prepne hned; kdyz se ulozeni nepovede, vrati se zpet */
   function toggleSetting(sw, key) {
     var val = sw.getAttribute("aria-checked") !== "true";
     sw.setAttribute("aria-checked", String(val));
@@ -147,7 +147,7 @@ Fixly.ready(function () {
   statusSw.addEventListener("click", function () { toggleSetting(statusSw, "notifyStatus"); });
   commentSw.addEventListener("click", function () { toggleSetting(commentSw, "notifyComments"); });
 
-  /* Upozornění v telefonu (vyžaduje povolení prohlížeče) */
+  /* Upozorneni v telefonu (vyzaduje povoleni prohlizece) */
   var pushSw = document.getElementById("notifPushSwitch");
   var pushSub = document.getElementById("notifPushSub");
   var pushOn = user.notifyPush && Fixly.push.supported() && Notification.permission === "granted";
@@ -182,7 +182,7 @@ Fixly.ready(function () {
 
   document.getElementById("profileRole").textContent = data.roleLabel[user.role];
 
-  /* Správce má jiné texty u upozornění */
+  /* Spravce ma jine texty u upozorneni */
   if (isAdmin) {
     document.getElementById("notifStatusLabel").textContent = "Nová hlášení";
     document.getElementById("notifStatusSub").textContent = "Upozornění, když někdo nahlásí závadu";
@@ -196,7 +196,7 @@ Fixly.ready(function () {
     rejected: '<span class="role-pill rejected"><i class="ti ti-x" aria-hidden="true"></i> Zamítnuto</span>'
   };
 
-  /* ---------- Běžný uživatel: žádost o roli správce ---------- */
+  /* ---------- Bezny uzivatel: zadost o roli spravce ---------- */
   function renderUserRole() {
     var req = data.myRoleRequest();
     var status = req ? req.status : null;
@@ -233,7 +233,7 @@ Fixly.ready(function () {
     roleCard.innerHTML = html;
   }
 
-  /* ---------- Správce: schvalování žádostí ---------- */
+  /* ---------- Spravce: schvalovani zadosti ---------- */
   function renderRequests() {
     var order = { pending: 0, approved: 1, rejected: 1 };
     var list = data.roleRequests().slice().sort(function (a, b) {
@@ -274,12 +274,12 @@ Fixly.ready(function () {
     document.getElementById("roleSectionLabel").textContent = "Žádosti o roli správce";
     document.getElementById("adminOnly").hidden = false;
     document.getElementById("adminsGroup").hidden = false;
-    document.getElementById("contactsGroup").hidden = true;   /* správce má seznam správců */
+    document.getElementById("contactsGroup").hidden = true;   /* spravce ma seznam spravcu */
   }
 
   renderRole();
 
-  /* ---------- Správci (jen pro správce) ---------- */
+  /* ---------- Spravci (jen pro spravce) ---------- */
   var adminsCard = document.getElementById("adminsCard");
 
   function renderAdmins() {
@@ -316,7 +316,7 @@ Fixly.ready(function () {
     });
   }
 
-  /* ---------- Kontakty a pomoc (pro běžné uživatele) ---------- */
+  /* ---------- Kontakty a pomoc (pro bezne uzivatele) ---------- */
   var contactsCard = document.getElementById("contactsCard");
 
   function renderContacts() {
@@ -355,12 +355,12 @@ Fixly.ready(function () {
   }
   document.getElementById("phoneHint").hidden = !isAdmin;
 
-  /* Odkaz z oznámení: uzivatelNastaveni.html#zadosti */
+  /* Odkaz z oznameni: uzivatelNastaveni.html#zadosti */
   if (window.location.hash === "#zadosti") {
     setTimeout(function () { roleCard.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150);
   }
 
-  /* Kliknutí na tlačítka v kartě role */
+  /* Kliknuti na tlacitka v karte role */
   var roleSheet = Fixly.sheet("roleSheet");
 
   roleCard.addEventListener("click", function (e) {
@@ -381,14 +381,14 @@ Fixly.ready(function () {
       var decision = action === "approve" ? "approved" : "rejected";
       Fixly.after(data.decideRoleRequest(Number(btn.getAttribute("data-id")), decision), function () {
         renderRole();
-        if (isAdmin) renderAdmins();   /* schválený člověk přibude mezi správce */
+        if (isAdmin) renderAdmins();   /* schvaleny clovek pribude mezi spravce */
         Fixly.toast(action === "approve" ? "Žádost schválena" : "Žádost zamítnuta",
                     action === "approve" ? "ti-circle-check" : "ti-circle-x");
       }, function () { btn.disabled = false; });
     }
   });
 
-  /* Odeslání žádosti */
+  /* Odeslani zadosti */
   var reasonField = document.getElementById("roleReasonField");
   var reasonInput = document.getElementById("roleReason");
 
@@ -403,7 +403,7 @@ Fixly.ready(function () {
       return;
     }
 
-    /* Všichni správci mají stejnou pozici „Správce" */
+    /* Vsichni spravci maji stejnou pozici "Spravce" */
     Fixly.after(data.requestRole("Správce", reason), function () {
       reasonInput.value = "";
       roleSheet.close();

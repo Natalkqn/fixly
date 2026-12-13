@@ -35,11 +35,11 @@ Fixly.ready(function () {
   var currentFilter = "all";
   var currentSort = "newest";
   var currentCat = "all";
-  var placeFilter = null;      /* budova a patro – vytvoří se níž */
-  var priorityFilter = null;   /* priorita – vytvoří se níž */
+  var placeFilter = null;      /* budova a patro - vytvori se niz */
+  var priorityFilter = null;   /* priorita - vytvori se niz */
   var query = "";
 
-  /* Odkaz z hlavní stránky: spravceSeznam.html?stav=nove */
+  /* Odkaz z hlavni stranky: spravceSeznam.html?stav=nove */
   var wanted = new URLSearchParams(window.location.search).get("stav");
   if (wanted && FILTERS.some(function (f) { return f[0] === wanted; })) currentFilter = wanted;
 
@@ -63,7 +63,7 @@ Fixly.ready(function () {
   }
 
   function render() {
-    /* Sloučená hlášení se nezobrazují – jsou připojená k hlavnímu hlášení */
+    /* Sloucena hlaseni se nezobrazuji - jsou pripojena k hlavnimu hlaseni */
     var all = data.reports().filter(function (r) { return r.status !== "slouceno"; });
     renderChips(all);
 
@@ -138,7 +138,7 @@ Fixly.ready(function () {
     }, 150);
   });
 
-  /* Panel s řazením a kategoriemi */
+  /* Panel s razenim a kategoriemi */
   var sheet = Fixly.sheet("filterSheet");
   filterBtn.addEventListener("click", sheet.open);
 
@@ -166,5 +166,5 @@ Fixly.ready(function () {
 
   renderCats();
   render();
-  Fixly.onRefresh(function () { renderCats(); render(); });   /* nové hlášení se objeví samo */
+  Fixly.onRefresh(function () { renderCats(); render(); });   /* nove hlaseni se objevi samo */
 });

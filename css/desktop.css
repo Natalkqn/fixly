@@ -1,24 +1,24 @@
 /* =========================================================
-   Fixly – zobrazení na počítači
-   Načítá se na stránkách aplikace AŽ ZA stylem stránky (<style>),
-   aby mohl mobilní vzhled přepsat.
+   Fixly - zobrazeni na pocitaci
+   Nacita se na strankach aplikace AZ ZA stylem stranky (<style>),
+   aby mohl mobilni vzhled prepsat.
 
-   - do 1023 px se nic nemění (platí mobilní vzhled)
-   - od 1024 px: boční menu místo spodní lišty, širší obsah,
-     okna uprostřed obrazovky místo vysouvacích panelů
-   - od 1200 px: některé stránky se rozdělí do dvou sloupců
+   - do 1023 px se nic nemeni (plati mobilni vzhled)
+   - od 1024 px: bocni menu misto spodni listy, sirsi obsah,
+     okna uprostred obrazovky misto vysouvacich panelu
+   - od 1200 px: nektere stranky se rozdeli do dvou sloupcu
 
-   Každá stránka má na <body> třídu pg-…, podle které se tu rozlišuje.
+   Kazda stranka ma na <body> tridu pg-..., podle ktere se tu rozlisuje.
    ========================================================= */
 
 :root { --side-w: 248px; }
 
-/* Boční menu je na mobilu schované (vytváří ho js/core.js) */
+/* Bocni menu je na mobilu schovane (vytvari ho js/core.js) */
 .side-nav { display: none; }
 
 @media (min-width: 1024px) {
 
-  /* ================= Základní rozvržení ================= */
+  /* ================= Zakladni rozvrzeni ================= */
   body { padding-left: var(--side-w); }
 
   .nav { display: none; }
@@ -32,7 +32,7 @@
 
   .header-row { margin-bottom: 24px; }
 
-  /* ================= Boční menu ================= */
+  /* ================= Bocni menu ================= */
   .side-nav {
     position: fixed;
     top: 0;
@@ -46,7 +46,7 @@
     background: var(--nav-bg);
     border-right: 1px solid var(--line);
     overflow-y: auto;
-    view-transition-name: fixly-side;   /* při přechodu mezi stránkami zůstane stát */
+    view-transition-name: fixly-side;   /* pri prechodu mezi strankami zustane stat */
     transition: background-color 0.3s ease, border-color 0.3s ease;
   }
 
@@ -65,7 +65,7 @@
     text-decoration: none;
   }
 
-  /* Zelené kolečko s fajfkou jako v logu */
+  /* Zelene kolecko s fajfkou jako v logu */
   .side-logo-dot {
     position: relative;
     width: 0.3em;
@@ -143,7 +143,7 @@
     color: var(--accent-ink);
   }
 
-  /* Počet nepřečtených oznámení */
+  /* Pocet neprectenych oznameni */
   .side-count {
     display: none;
     align-items: center;
@@ -205,7 +205,7 @@
     margin-top: 1px;
   }
 
-  /* ================= Okna uprostřed místo vysouvacích panelů ================= */
+  /* ================= Okna uprostred misto vysouvacich panelu ================= */
   .sheet-overlay,
   .filter-modal-overlay {
     align-items: center;
@@ -232,13 +232,13 @@
     transform: none;
   }
 
-  /* Hláška dole – uprostřed obsahu, ne celé obrazovky */
+  /* Hlaska dole - uprostred obsahu, ne cele obrazovky */
   .toast {
     left: calc(50% + var(--side-w) / 2);
     bottom: 32px;
   }
 
-  /* ================= Domů – uživatel ================= */
+  /* ================= Domu - uzivatel ================= */
   .pg-home .page {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -285,7 +285,7 @@
 
   .pg-home .news-item { padding: 12px 0; }
 
-  /* ================= Domů – správce ================= */
+  /* ================= Domu - spravce ================= */
   .pg-admin-home .greeting { font-size: 19px; }
 
   .pg-admin-home .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -302,7 +302,7 @@
   .pg-admin-home .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pg-admin-home .stat { padding: 20px; }
 
-  /* ================= Seznamy hlášení ================= */
+  /* ================= Seznamy hlaseni ================= */
   .pg-list .page {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -312,7 +312,7 @@
 
   .pg-list .page > * { grid-column: 1 / -1; }
 
-  /* Přepínač Moje / Všechna vedle vyhledávání */
+  /* Prepinac Moje / Vsechna vedle vyhledavani */
   .pg-list .tab-switch {
     grid-column: 1;
     width: 380px;
@@ -337,7 +337,7 @@
     gap: 16px;
   }
 
-  /* ================= Oznámení ================= */
+  /* ================= Oznameni ================= */
   .pg-notif .page {
     max-width: 880px;
     display: grid;
@@ -357,7 +357,7 @@
 
   .pg-notif .notif-list { grid-column: 1 / -1; }
 
-  /* ================= Detail hlášení ================= */
+  /* ================= Detail hlaseni ================= */
   .pg-detail .page { max-width: 820px; }
   .pg-detail h1 { font-size: 24px; }
 
@@ -374,7 +374,7 @@
     padding: 0;
   }
 
-  /* ================= Nahlásit poruchu ================= */
+  /* ================= Nahlasit poruchu ================= */
   .pg-report .page { max-width: 900px; }
 
   .pg-report #reportForm {
@@ -390,13 +390,13 @@
 
   .pg-report #reportForm > * { grid-column: 1 / -1; }
 
-  /* Místo a kategorie vedle sebe, popis a fotka vedle sebe */
+  /* Misto a kategorie vedle sebe, popis a fotka vedle sebe */
   .pg-report #roomGroup     { grid-column: 1; grid-row: 2; }
   .pg-report #categoryGroup { grid-column: 2; grid-row: 2; }
   .pg-report #descGroup     { grid-column: 1; }
   .pg-report #photoGroup    { grid-column: 2; }
 
-  /* Pole uvnitř karty mají barvu pozadí, ať jsou vidět */
+  /* Pole uvnitr karty maji barvu pozadi, at jsou videt */
   .pg-report .form-group .field-control { background-color: var(--bg); }
 
   .pg-report .textarea-control { min-height: 168px; }
@@ -415,7 +415,7 @@
 
   .pg-report .btn-submit { margin-top: 12px; }
 
-  /* ================= Nastavení ================= */
+  /* ================= Nastaveni ================= */
   .pg-settings .page { max-width: 760px; }
 
   /* ================= Statistiky ================= */
@@ -429,7 +429,7 @@
 
   .pg-stats .page > * { grid-column: 1 / -1; }
 
-  /* Kategorie a místnosti vedle sebe */
+  /* Kategorie a mistnosti vedle sebe */
   .pg-stats .page > section[aria-labelledby="catTitle"],
   .pg-stats .page > section[aria-labelledby="roomTitle"] { grid-column: auto; }
 
@@ -442,7 +442,7 @@
     gap: 8px 24px;
   }
 
-  /* ================= Místnosti a kategorie ================= */
+  /* ================= Mistnosti a kategorie ================= */
   .pg-catalog .page { max-width: 1040px; }
 
   .pg-catalog .intro {
@@ -458,10 +458,10 @@
   }
 }
 
-/* ================= Široký monitor – dva sloupce ================= */
+/* ================= Siroky monitor - dva sloupce ================= */
 @media (min-width: 1200px) {
 
-  /* Domů – správce: fronta vlevo, oznámení vpravo */
+  /* Domu - spravce: fronta vlevo, oznameni vpravo */
   .pg-admin-home .page {
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -477,7 +477,7 @@
   .pg-admin-home .sh-announce  { grid-column: 2; grid-row: 5; }
   .pg-admin-home .announce-card { grid-column: 2; grid-row: 6; }
 
-  /* Detail: popis a komentáře vlevo, průběh / správa vpravo */
+  /* Detail: popis a komentare vlevo, prubeh / sprava vpravo */
   .pg-detail .page { max-width: 1160px; }
 
   .pg-detail #detailContent {
@@ -495,13 +495,13 @@
   .pg-detail .detail-side { grid-area: side; }
   .pg-detail .detail-rest { grid-area: rest; }
 
-  /* U uživatele je pravý sloupec krátký – při posouvání zůstane na očích */
+  /* U uzivatele je pravy sloupec kratky - pri posouvani zustane na ocich */
   .pg-user-detail .detail-side {
     position: sticky;
     top: 24px;
   }
 
-  /* Nastavení: skupiny ve dvou sloupcích */
+  /* Nastaveni: skupiny ve dvou sloupcich */
   .pg-settings .page {
     max-width: 1080px;
     display: grid;
@@ -514,7 +514,7 @@
 
   .pg-settings .settings-group[hidden] { display: none; }
 
-  /* Odkazy (Místnosti a kategorie, Ochrana údajů) pod sebou v pravém sloupci */
+  /* Odkazy (Mistnosti a kategorie, Ochrana udaju) pod sebou v pravem sloupci */
   .pg-settings .settings-links .link-card { margin-bottom: 0; }
 
   .pg-settings .settings-group {
@@ -525,7 +525,7 @@
 
   .pg-settings .settings-group .section-label { margin-top: 28px; }
 
-  /* Karty v jednom řádku mají stejnou výšku */
+  /* Karty v jednom radku maji stejnou vysku */
   .pg-settings .settings-group > .card {
     flex: 1;
     margin-bottom: 0;
@@ -533,7 +533,7 @@
 
   .pg-settings .settings-group > .link-card { flex: 0 0 auto; }
 
-  /* Tlačítka Uložit / Změnit heslo ve stejné výšce (dole v kartě) */
+  /* Tlacitka Ulozit / Zmenit heslo ve stejne vysce (dole v karte) */
   .pg-settings .settings-group > .card > form {
     height: 100%;
     display: flex;
@@ -550,7 +550,7 @@
     width: 320px;
   }
 
-  /* Statistiky: všech 5 čísel v jedné řadě */
+  /* Statistiky: vsech 5 cisel v jedne rade */
   .pg-stats .kpis { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
   .pg-stats .kpi.wide { grid-column: auto; }
 }

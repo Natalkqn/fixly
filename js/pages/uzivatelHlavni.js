@@ -1,4 +1,4 @@
-/* Jméno a pozdrav podle denní doby */
+/* Jmeno a pozdrav podle denni doby */
 Fixly.ready(function () {
   document.getElementById("userName").textContent = Fixly.data.user.name;
 
@@ -9,8 +9,8 @@ Fixly.ready(function () {
     "Dobrý večer,";
 });
 
-/* Oznámení od správce + jeho zavření (pamatuje si, které oznámení už uživatel zavřel,
-   takže nové oznámení se zase ukáže) */
+/* Oznameni od spravce + jeho zavreni (pamatuje si, ktere oznameni uz uzivatel zavrel,
+   takze nove oznameni se zase ukaze) */
 Fixly.ready(function () {
   var banner = document.getElementById("noticeBanner");
   var closeBtn = document.getElementById("noticeCloseBtn");
@@ -36,7 +36,7 @@ Fixly.ready(function () {
   });
 });
 
-/* Nedávno opraveno – poslední 3 vyřešená hlášení ve škole */
+/* Nedavno opraveno - posledni 3 vyresena hlaseni ve skole */
 Fixly.ready(function () {
   var data = Fixly.data;
   var esc = Fixly.esc;
@@ -62,7 +62,7 @@ Fixly.ready(function () {
 
   renderNews();
 
-  /* Živé aktualizace – opravené závady a čísla se změní samy */
+  /* Zive aktualizace - opravene zavady a cisla se zmeni samy */
   Fixly.onRefresh(function () {
     renderNews();
     var stats = data.stats();
@@ -71,7 +71,7 @@ Fixly.ready(function () {
   });
 });
 
-/* Přepínač světlého a tmavého režimu (měsíček ↔ sluníčko) */
+/* Prepinac svetleho a tmaveho rezimu (mesicek <-> slunicko) */
 (function () {
   var btn = document.getElementById("themeToggle");
   var icon = btn.querySelector("i");
@@ -93,11 +93,11 @@ Fixly.ready(function () {
   });
 })();
 
-/* Čísla se při načtení rozpočítají od 0 stejným tempem – vyšší číslo trvá déle */
+/* Cisla se pri nacteni rozpocitaji od 0 stejnym tempem - vyssi cislo trva dele */
 Fixly.ready(function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Skutečná čísla z dat */
+  /* Skutecna cisla z dat */
   var stats = Fixly.data.stats();
   document.getElementById("statTotal").dataset.count = String(stats.total);
   document.getElementById("statActive").dataset.count = String(stats.active);
@@ -123,7 +123,7 @@ Fixly.ready(function () {
 
     function step(now) {
       var progress = Math.min((now - startTime) / duration, 1);
-      var animated = progress * maxTarget;   /* lineární = stále stejné tempo */
+      var animated = progress * maxTarget;   /* linearni = stale stejne tempo */
 
       counters.forEach(function (c) {
         var value = Math.min(c.target, Math.floor(animated));

@@ -1,13 +1,13 @@
 /* =========================================================
-   Fixly – napojení na backend
-   Načítá se v <head> hned po js/data.js.
+   Fixly - napojeni na backend
+   Nacita se v <head> hned po js/data.js.
 
-   Když je nastavená adresa API (Fixly.config.apiUrl v js/core.js),
-   přepíše funkce Fixly.data tak, že:
-   - čtou data z mezipaměti, kterou naplní jeden požadavek GET /api/bootstrap
-     (na detailu hlášení i s fotkou, komentáři a historií),
-   - změny posílají na server a vrací Promise (stránky je zpracují přes Fixly.after).
-   Bez adresy API (ukázkový režim) tento soubor nic nedělá.
+   Kdyz je nastavena adresa API (Fixly.config.apiUrl v js/core.js),
+   prepise funkce Fixly.data tak, ze:
+   - ctou data z mezipameti, kterou naplni jeden pozadavek GET /api/bootstrap
+     (na detailu hlaseni i s fotkou, komentari a historii),
+   - zmeny posilaji na server a vraci Promise (stranky je zpracuji pres Fixly.after).
+   Bez adresy API (ukazkovy rezim) tento soubor nic nedela.
    ========================================================= */
 (function () {
   "use strict";
@@ -18,11 +18,11 @@
   var data = Fixly.data;
   var cache = null;
 
-  /* Detail hlášení (?id=5) nebo úprava hlášení (?edit=5) – načteme i jeho fotku a komentáře */
+  /* Detail hlaseni (?id=5) nebo uprava hlaseni (?edit=5) - nacteme i jeho fotku a komentare */
   var params = new URLSearchParams(window.location.search);
   var detailId = Number(params.get("id") || params.get("edit")) || null;
 
-  /* ---------- Pomocné ---------- */
+  /* ---------- Pomocne ---------- */
   function readLocal(key, fallback) {
     try { var v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
     catch (e) { return fallback; }
@@ -34,7 +34,7 @@
 
   function isAdminRole(role) { return role === "janitor" || role === "admin"; }
 
-  /* ---------- Převod dat ze serveru na tvar, se kterým pracují stránky ---------- */
+  /* ---------- Prevod dat ze serveru na tvar, se kterym pracuji stranky ---------- */
   function mapUser(u) {
     return {
       id: u.id,
@@ -75,7 +75,7 @@
       mine: !!r.je_moje,
       author: r.autor_jmeno,
       hasPhoto: !!r.ma_foto,
-      /* fotky se posílají jen u otevřeného detailu (jsou velké) */
+      /* fotky se posilaji jen u otevreneho detailu (jsou velke) */
       photos: photos,
       photo: photos[0] || null
     };
@@ -89,7 +89,7 @@
       link: n.odkaz || null,
       unread: !n.precteno,
       date: n.vytvoreno_at,
-      text: n.text,   /* HTML ze serveru – hodnoty v něm jsou už ošetřené */
+      text: n.text,   /* HTML ze serveru - hodnoty v nem jsou uz osetrene */
       time: data.when({ date: n.vytvoreno_at })
     };
   }
@@ -107,7 +107,7 @@
     };
   }
 
-  /* Údaje pro js/pages/loading.js (rozhodne, kam po spuštění aplikace) */
+  /* Udaje pro js/pages/loading.js (rozhodne, kam po spusteni aplikace) */
   function saveLocalUser() {
     var stored = readLocal("fixlyUser", {});
     stored.name = cache.user.name;
@@ -117,19 +117,19 @@
     writeLocal("fixlyUser", stored);
   }
 
-  /* ---------- Mezipaměť dat mezi stránkami ----------
-     Každá stránka je samostatný soubor, takže by při každém kliknutí čekala
-     na GET /bootstrap. Odpověď si proto pamatujeme v sessionStorage:
-     další stránka se vykreslí hned z ní a čerstvá data se stáhnou na pozadí.
-     Když se mezitím něco změnilo (např. správce změnil stav), stránka se
-     sama obnoví. Společná data a detaily hlášení se ukládají zvlášť. */
+  /* ---------- Mezipamet dat mezi strankami ----------
+     Kazda stranka je samostatny soubor, takze by pri kazdem kliknuti cekala
+     na GET /bootstrap. Odpoved si proto pamatujeme v sessionStorage:
+     dalsi stranka se vykresli hned z ni a cerstva data se stahnou na pozadi.
+     Kdyz se mezitim neco zmenilo (napr. spravce zmenil stav), stranka se
+     sama obnovi. Spolecna data a detaily hlaseni se ukladaji zvlast. */
   var BOOT_KEY = "fixlyBoot";
   var DETAIL_KEY = "fixlyBootDetail:";
-  var MAX_AGE = 10 * 60 * 1000;      /* starší data se nepoužijí, čeká se na server */
-  var MAX_DETAILS = 4;               /* kolik detailů (i s fotkami) si pamatovat */
-  var raw = null;                    /* poslední odpověď serveru (kvůli uložení) */
+  var MAX_AGE = 10 * 60 * 1000;      /* starsi data se nepouziji, ceka se na server */
+  var MAX_DETAILS = 4;               /* kolik detailu (i s fotkami) si pamatovat */
+  var raw = null;                    /* posledni odpoved serveru (kvuli ulozeni) */
   var bootTime = 0;
-  var mutated = false;               /* tahle stránka už něco změnila */
+  var mutated = false;               /* tahle stranka uz neco zmenila */
 
   function storeGet(key) {
     try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; }
@@ -166,14 +166,14 @@
     if (!onlyDetail) {
       var common = { t: time, token: token, b: withoutDetail(b) };
       if (!storeSet(BOOT_KEY, common)) {
-        /* plno (fotky v detailech) → detaily zahodit, společná data jsou důležitější */
+        /* plno (fotky v detailech) -> detaily zahodit, spolecna data jsou dulezitejsi */
         bootKeys(DETAIL_KEY).forEach(function (k) { sessionStorage.removeItem(k); });
         storeSet(BOOT_KEY, common);
       }
     }
     if (!b.detail) return;
 
-    /* Detailů si pamatujeme jen pár (fotky jsou velké), nejstarší pryč */
+    /* Detailu si pamatujeme jen par (fotky jsou velke), nejstarsi pryc */
     var old = bootKeys(DETAIL_KEY)
       .filter(function (k) { return k !== DETAIL_KEY + b.detail.id; })
       .map(function (k) { return { k: k, t: (storeGet(k) || {}).t || 0 }; })
@@ -182,7 +182,7 @@
 
     var entry = { t: time, token: token, d: b.detail };
     if (!storeSet(DETAIL_KEY + b.detail.id, entry)) {
-      old.forEach(function (o) { sessionStorage.removeItem(o.k); });   /* plno → uvolnit a zkusit znovu */
+      old.forEach(function (o) { sessionStorage.removeItem(o.k); });   /* plno -> uvolnit a zkusit znovu */
       storeSet(DETAIL_KEY + b.detail.id, entry);
     }
   }
@@ -191,7 +191,7 @@
     return entry && entry.token === token && Date.now() - entry.t < MAX_AGE;
   }
 
-  /* Data z mezipaměti pro tuto stránku, nebo null */
+  /* Data z mezipameti pro tuto stranku, nebo null */
   function cachedBoot() {
     var token = Fixly.token.get();
     var c = storeGet(BOOT_KEY);
@@ -206,12 +206,12 @@
     return b;
   }
 
-  /* Podpis dat – když se liší, server má něco nového */
+  /* Podpis dat - kdyz se lisi, server ma neco noveho */
   function signature(b) {
     return JSON.stringify(withoutDetail(b)) + JSON.stringify(b.detail || null);
   }
 
-  /* Drobná změna jen u nás (přečtené oznámení…) → uložit, ať ji vidí i další stránka */
+  /* Drobna zmena jen u nas (prectene oznameni...) -> ulozit, at ji vidi i dalsi stranka */
   function persistLocal() {
     mutated = true;
     if (!raw) return;
@@ -219,11 +219,11 @@
     saveBoot(raw, bootTime);
   }
 
-  /* Rozepsaný formulář nepřepisujeme obnovením stránky */
+  /* Rozepsany formular neprepisujeme obnovenim stranky */
   var dirty = false;
   document.addEventListener("input", function () { dirty = true; }, true);
 
-  /* Předběžné načtení detailu hlášení, když uživatel najede / klepne na odkaz */
+  /* Predbezne nacteni detailu hlaseni, kdyz uzivatel najede / klepne na odkaz */
   var prefetched = {};
   function prefetch(e) {
     var a = e.target && e.target.closest && e.target.closest("a[href]");
@@ -264,9 +264,9 @@
     });
   }
 
-  /* Oznámení, která uživatel otevřel, ale server to ještě nemusel stihnout uložit
-     (detail hlášení si stáhne data dřív, než doběhne „přečteno“). Dokud server
-     nepotvrdí, že jsou přečtená, ukazujeme je jako přečtená. */
+  /* Oznameni, ktera uzivatel otevrel, ale server to jeste nemusel stihnout ulozit
+     (detail hlaseni si stahne data driv, nez dobehne "precteno"). Dokud server
+     nepotvrdi, ze jsou prectena, ukazujeme je jako prectena. */
   var READ_KEY = "fixlyReadIds";
 
   function rememberRead(ids) {
@@ -305,10 +305,10 @@
       saveLocalUser();
   }
 
-  /* Pošle změnu na server; při vypršelém přihlášení pošle uživatele na přihlášení.
-     Změna dat = zapamatovaná data už neplatí (další stránka si stáhne čerstvá).
-     Výjimka: drobnosti s oznámeními (keepalive) si mezipaměť upraví samy (persistLocal). */
-  var pending = 0;                   /* kolik vlastních změn je zrovna na cestě na server */
+  /* Posle zmenu na server; pri vyprselem prihlaseni posle uzivatele na prihlaseni.
+     Zmena dat = zapamatovana data uz neplati (dalsi stranka si stahne cerstva).
+     Vyjimka: drobnosti s oznamenimi (keepalive) si mezipamet upravi samy (persistLocal). */
+  var pending = 0;                   /* kolik vlastnich zmen je zrovna na ceste na server */
 
   function send(method, path, body, keepalive) {
     mutated = true;
@@ -324,7 +324,7 @@
     });
   }
 
-  /* Pošle změnu a znovu načte data, ať stránka hned vidí aktuální stav */
+  /* Posle zmenu a znovu nacte data, at stranka hned vidi aktualni stav */
   function sendAndReload(method, path, body) {
     return send(method, path, body).then(function (res) {
       return load().then(function () {
@@ -334,8 +334,8 @@
     });
   }
 
-  /* Čerstvá data dotáhnout na pozadí a stránku pak překreslit
-     (stránka nemusí čekat na celé /bootstrap, než ukáže výsledek akce) */
+  /* Cerstva data dotahnout na pozadi a stranku pak prekreslit
+     (stranka nemusi cekat na cele /bootstrap, nez ukaze vysledek akce) */
   function reloadInBackground() {
     load().then(function () {
       if (Fixly.refreshNav) Fixly.refreshNav();
@@ -343,7 +343,7 @@
     }).catch(function () {});
   }
 
-  /* Hlášení ze serveru (po změně) přepíše to v mezipaměti */
+  /* Hlaseni ze serveru (po zmene) prepise to v mezipameti */
   function replaceReport(h) {
     if (!h) return;
     var mapped = mapReport(h, cache.detail);
@@ -373,18 +373,18 @@
     return null;
   }
 
-  /* Drobné akce s oznámeními se projeví hned a na server odejdou na pozadí */
+  /* Drobne akce s oznamenimi se projevi hned a na server odejdou na pozadi */
   function quiet(promise) {
     promise.catch(function () {});
   }
 
   /* =========================================================
-     Funkce Fixly.data napojené na server
-     (ostatní – byId, stats, findSimilar… – počítají z těchto)
+     Funkce Fixly.data napojene na server
+     (ostatni - byId, stats, findSimilar... - pocitaji z techto)
      ========================================================= */
   var serverData = {
 
-    /* ---------- Čtení ---------- */
+    /* ---------- Cteni ---------- */
     reports: function () {
       return cache.reports.map(function (r) { return Object.assign({}, r); });
     },
@@ -419,7 +419,7 @@
       return cache.rooms.map(function (m) { return m.popisek || m.nazev; });
     },
 
-    /* Místnosti i s budovou a patrem (výběr budova → patro → místnost) */
+    /* Mistnosti i s budovou a patrem (vyber budova -> patro -> mistnost) */
     roomList: function () {
       return cache.rooms.map(function (m) {
         return { id: m.id, label: m.popisek || m.nazev, name: m.nazev, building: m.budova || "", floor: m.patro || "" };
@@ -441,7 +441,7 @@
       });
     },
 
-    /* Kontakty na správce (vidí je všichni přihlášení) */
+    /* Kontakty na spravce (vidi je vsichni prihlaseni) */
     contacts: function () {
       return cache.contacts.map(function (k) {
         return { name: k.jmeno, position: k.pozice || "Správce", email: k.email, phone: k.telefon || "" };
@@ -466,7 +466,7 @@
       return cache.notifications.map(mapNotification);
     },
 
-    /* ---------- Hlášení ---------- */
+    /* ---------- Hlaseni ---------- */
     addReport: function (form) {
       return send("POST", "/reports", reportBody(form)).then(function (res) {
         return mapReport(res.hlaseni, null);
@@ -489,7 +489,7 @@
       if ("plannedDate" in patch) body.planovano = patch.plannedDate || null;
       var self = this;
       return send("PATCH", "/reports/" + id + "/sprava", body).then(function (res) {
-        replaceReport(res.hlaseni);     /* změna je vidět hned, historie se dotáhne na pozadí */
+        replaceReport(res.hlaseni);     /* zmena je videt hned, historie se dotahne na pozadi */
         reloadInBackground();
         return self.byId(id);
       });
@@ -516,8 +516,8 @@
       return send("POST", "/reports/" + sourceId + "/sloucit", { cil_id: targetId }).then(function () { return true; });
     },
 
-    /* Komentář se ukáže HNED (s „Odesílá se…“) a na server jde na pozadí.
-       Když se odeslání nepovede, zase zmizí a Promise skončí chybou. */
+    /* Komentar se ukaze HNED (s "Odesila se...") a na server jde na pozadi.
+       Kdyz se odeslani nepovede, zase zmizi a Promise skonci chybou. */
     addComment: function (id, text) {
       var d = detailOf(id);
       var temp = null;
@@ -543,12 +543,12 @@
     addNote: function (id, text) {
       return send("POST", "/reports/" + id + "/poznamky", { obsah: text }).then(function (notes) {
         var d = detailOf(id);
-        if (d && Array.isArray(notes)) d.poznamky = notes;   /* server vrací rovnou všechny poznámky */
+        if (d && Array.isArray(notes)) d.poznamky = notes;   /* server vraci rovnou vsechny poznamky */
         return true;
       });
     },
 
-    /* ---------- Místnosti a kategorie ---------- */
+    /* ---------- Mistnosti a kategorie ---------- */
     addRoom: function (name, building, floor) {
       return sendAndReload("POST", "/reports/mistnosti", { nazev: name, budova: building || "", patro: floor || "" })
         .then(function () { return true; });
@@ -578,7 +578,7 @@
       return Promise.reject(new Error("S backendem použijte addCategory / removeCategory."));
     },
 
-    /* ---------- Správci, oznámení pro školu, žádosti o roli ---------- */
+    /* ---------- Spravci, oznameni pro skolu, zadosti o roli ---------- */
     removeAdmin: function (id) {
       return sendAndReload("DELETE", "/spravci/" + id).then(function () { return true; });
     },
@@ -603,7 +603,7 @@
       return sendAndReload("PATCH", "/zadosti/" + id, { stav: status }).then(function () { return true; });
     },
 
-    /* ---------- Uživatel ---------- */
+    /* ---------- Uzivatel ---------- */
     saveUser: function (patch) {
       var body = {};
       if ("name" in patch) body.jmeno = patch.name;
@@ -613,7 +613,7 @@
       if ("notifyStatus" in patch) body.upozorneni_stav = patch.notifyStatus;
       if ("notifyComments" in patch) body.upozorneni_komentare = patch.notifyComments;
 
-      /* Upozornění v telefonu jsou nastavení tohoto zařízení – zůstávají v prohlížeči */
+      /* Upozorneni v telefonu jsou nastaveni tohoto zarizeni - zustavaji v prohlizeci */
       if ("notifyPush" in patch) {
         var stored = readLocal("fixlyUser", {});
         stored.notifyPush = !!patch.notifyPush;
@@ -644,7 +644,7 @@
 
     reset: function () {},
 
-    /* ---------- Oznámení ---------- */
+    /* ---------- Oznameni ---------- */
     markRead: function (id) {
       var n = findNotification(id);
       if (!n || n.precteno) return;
@@ -677,7 +677,7 @@
       quiet(send("DELETE", "/notifications", undefined, true));
     },
 
-    /* Která oznámení už se ukázala jako upozornění v telefonu (pamatuje si zařízení) */
+    /* Ktera oznameni uz se ukazala jako upozorneni v telefonu (pamatuje si zarizeni) */
     unpushed: function () {
       var pushed = readLocal("fixlyPushedApi", []);
       return this.notifications().filter(function (n) { return n.unread && pushed.indexOf(n.id) === -1; });
@@ -699,16 +699,16 @@
     }
   });
 
-  /* ---------- Spuštění stránky ---------- */
+  /* ---------- Spusteni stranky ---------- */
   if (!Fixly.token.get()) {
     goLogin();
     return;
   }
 
-  /* ---------- Nová data ze serveru → překreslit stránku ----------
-     Stránka, která zaregistrovala Fixly.onRefresh, se překreslí na místě
-     (rozepsaný komentář zůstane). Ostatní se tiše obnoví – ale ne, když
-     uživatel něco rozepsal, a nejvýš jednou za 10 s (pojistka proti cyklu). */
+  /* ---------- Nova data ze serveru -> prekreslit stranku ----------
+     Stranka, ktera zaregistrovala Fixly.onRefresh, se prekresli na miste
+     (rozepsany komentar zustane). Ostatni se tise obnovi - ale ne, kdyz
+     uzivatel neco rozepsal, a nejvys jednou za 10 s (pojistka proti cyklu). */
   function showFresh(b) {
     var unreadBefore = data.unreadCount();
     apply(b);
@@ -728,10 +728,10 @@
     location.reload();
   }
 
-  /* ---------- Živé aktualizace ----------
-     Každé 4 s (jen když je stránka vidět) se zeptáme GET /api/verze, jestli se
-     na serveru něco změnilo. Když ano, stáhneme čerstvá data a překreslíme.
-     Funguje i na Vercelu (ten neumí trvalé WebSocket spojení). */
+  /* ---------- Zive aktualizace ----------
+     Kazde 4 s (jen kdyz je stranka videt) se zeptame GET /api/verze, jestli se
+     na serveru neco zmenilo. Kdyz ano, stahneme cerstva data a prekreslime.
+     Funguje i na Vercelu (ten neumi trvale WebSocket spojeni). */
   var LIVE_MS = 4000;
   var liveVersion = null;
   var liveBusy = false;
@@ -742,7 +742,7 @@
     Fixly.api("/verze").then(function (r) {
       if (liveVersion === null || r.verze === liveVersion) { liveVersion = r.verze; return; }
       return fetchBoot().then(function (b) {
-        if (pending > 0) return;                   /* právě posíláme vlastní změnu – zkusíme příště */
+        if (pending > 0) return;                   /* prave posilame vlastni zmenu - zkusime priste */
         liveVersion = r.verze;
         bootTime = Date.now();
         saveBoot(b, bootTime);
@@ -762,18 +762,18 @@
   var cached = cachedBoot();
 
   if (cached) {
-    /* Hned vykreslit z mezipaměti, čerstvá data stáhnout na pozadí */
+    /* Hned vykreslit z mezipameti, cerstva data stahnout na pozadi */
     var before = signature(cached);
     apply(cached);
     Fixly.start();
 
     fetchBoot().then(function (b) {
-      if (mutated) return;                         /* mezitím jsme sami něco změnili – necháme to být */
+      if (mutated) return;                         /* mezitim jsme sami neco zmenili - nechame to byt */
       bootTime = Date.now();
       saveBoot(b, bootTime);
       if (signature(b) !== before) showFresh(b);
     }, function (err) {
-      if (err.status === 401) goLogin();           /* jinak nevadí – stránka už data má */
+      if (err.status === 401) goLogin();           /* jinak nevadi - stranka uz data ma */
     }).then(startLive);
   } else {
     Fixly.loader.show();

@@ -1,10 +1,10 @@
-/* Dotazy, které používá víc controllerů (seznam hlášení, komentáře, oznámení…) */
+/* Dotazy, ktere pouziva vic controlleru (seznam hlaseni, komentare, oznameni...) */
 const db = require('./index');
 const { ROLE_SPRAVCU, esc, STAVY } = require('../utils/pomocne');
 
-/* Hlášení i se jménem autora, místností, kategorií a „Mám to taky".
-   $1 = ID přihlášeného uživatele (kvůli je_moje a mam_to_taky).
-   Fotka se tu neposílá (je velká) – jen ma_foto; celá je v detailu. */
+/* Hlaseni i se jmenem autora, mistnosti, kategorii a "Mam to taky".
+   $1 = ID prihlaseneho uzivatele (kvuli je_moje a mam_to_taky).
+   Fotka se tu neposila (je velka) - jen ma_foto; cela je v detailu. */
 const HLASENI_SELECT = `
   SELECT
     h.id, h.titulek, h.popis, h.stav, h.priorita, h.prirazeno,
@@ -31,7 +31,7 @@ async function seznamHlaseni(uzivatelId) {
   return r.rows;
 }
 
-/* Jedno hlášení (nebo null). sFotkou = přidá i fotky (foto = první, fotky = všechny). */
+/* Jedno hlaseni (nebo null). sFotkou = prida i fotky (foto = prvni, fotky = vsechny). */
 async function jednoHlaseni(id, uzivatelId, sFotkou) {
   const r = await db.query(HLASENI_SELECT + ' AND h.id = $2', [uzivatelId, id]);
   const hlaseni = r.rows[0] || null;
@@ -78,15 +78,15 @@ async function historie(hlaseniId) {
   return r.rows;
 }
 
-/* Zapíše jeden nebo víc řádků do historie hlášení */
+/* Zapise jeden nebo vic radku do historie hlaseni */
 async function zapsatHistorii(hlaseniId, texty) {
   for (const t of [].concat(texty)) {
     await db.query('INSERT INTO historie (hlaseni_id, text) VALUES ($1, $2)', [hlaseniId, t]);
   }
 }
 
-/* Oznámení přihlášeného uživatele.
-   Starší oznámení bez textu (typ + autor) dostanou text dopočítaný tady. */
+/* Oznameni prihlaseneho uzivatele.
+   Starsi oznameni bez textu (typ + autor) dostanou text dopocitany tady. */
 async function oznameni(uzivatelId) {
   const r = await db.query(
     `SELECT o.id, o.hlaseni_id, o.typ, o.autor_jmeno, o.precteno, o.vytvoreno_at, o.text, o.odkaz,
@@ -119,7 +119,7 @@ async function mistnosti() {
   return r.rows;
 }
 
-/* „Ostatní" vždy na konci */
+/* "Ostatni" vzdy na konci */
 async function kategorie() {
   const r = await db.query(
     "SELECT id, nazev, napoveda FROM kategorie WHERE aktivni ORDER BY (lower(nazev) = 'ostatní'), id ASC"
@@ -135,8 +135,8 @@ async function spravci() {
   return r.rows;
 }
 
-/* Kontakty na správce pro všechny přihlášené (Nastavení → Kontakty a pomoc).
-   Telefon jen ten, který si správce sám vyplnil v Nastavení. */
+/* Kontakty na spravce pro vsechny prihlasene (Nastaveni -> Kontakty a pomoc).
+   Telefon jen ten, ktery si spravce sam vyplnil v Nastaveni. */
 async function kontakty() {
   const r = await db.query(
     'SELECT jmeno, pozice, email, telefon FROM uzivatele WHERE role = ANY($1::text[]) ORDER BY jmeno ASC',
@@ -152,7 +152,7 @@ async function skolniOznameni() {
   return r.rows[0] || null;
 }
 
-/* Žádosti o roli: správce vidí všechny, ostatní jen své */
+/* Zadosti o roli: spravce vidi vsechny, ostatni jen sve */
 async function zadosti(uzivatel, vsechny) {
   const r = await db.query(
     `SELECT z.id, z.pozice, z.duvod, z.stav, z.vytvoreno_at, z.rozhodnuto_at,
