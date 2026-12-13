@@ -26,10 +26,10 @@
   <text x="84" y="388" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#222222" text-anchor="middle">Školka</text>
   <rect x="142" y="336" width="104" height="66" rx="12" fill="#222222" stroke="#222222" stroke-width="1.5"/>
   <rect x="184" y="346" width="20" height="20" rx="4" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
-  <text x="194" y="388" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Hlavní budova</text>
+  <text x="194" y="388" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Věž</text>
   <rect x="252" y="336" width="104" height="66" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
   <rect x="294" y="346" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
-  <text x="304" y="388" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#222222" text-anchor="middle">Pavilon</text>
+  <text x="304" y="388" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#222222" text-anchor="middle">Hlavní budova</text>
   <rect x="20" y="432" width="350" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
   <text x="34" y="460.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">2. patro</text>
   <text x="352" y="460.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="middle">▾</text>
