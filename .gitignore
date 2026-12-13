@@ -1,0 +1,4 @@
+# Závislosti a tajné údaje se do GitHubu nenahrávají
+node_modules/
+.env
+*.log
