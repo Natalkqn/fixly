@@ -320,11 +320,11 @@
      maji zarazene mistnosti. */
   /* Skola -> budova: OA ma tri budovy, VOS je sama budovou */
   Fixly.SCHOOLS = [
-    { name: "OA", buildings: ["Školka", "Hlavní budova", "Pavilon"] },
+    { name: "OA", buildings: ["Školka", "Věž", "Hlavní budova"] },
     { name: "VOŠ", buildings: ["VOŠ"] },
     { name: "Ostatní", buildings: ["Ostatní"] }   /* napr. koridor mezi budovami, bez pater */
   ];
-  Fixly.BUILDINGS = ["Školka", "Hlavní budova", "Pavilon", "VOŠ", "Ostatní"];
+  Fixly.BUILDINGS = ["Školka", "Věž", "Hlavní budova", "VOŠ", "Ostatní"];
   Fixly.schoolOf = function (building) {
     for (var i = 0; i < Fixly.SCHOOLS.length; i++) {
       if (Fixly.SCHOOLS[i].buildings.indexOf(building) !== -1) return Fixly.SCHOOLS[i].name;
@@ -333,13 +333,18 @@
   };
   /* Patra, ktera sprava mistnosti nabizi i bez mistnosti */
   Fixly.BUILDING_FLOORS = {
-    "Školka": ["1. patro", "2. patro", "3. patro"],
-    "Hlavní budova": ["1. patro", "2. patro", "3. patro"],
-    "Pavilon": ["1. patro", "2. patro", "3. patro"],
-    "VOŠ": ["1. patro", "2. patro", "3. patro", "4. patro"]
+    "Školka": ["přízemí", "2. patro", "3. patro"],
+    "Věž": ["přízemí", "2. patro", "3. patro"],
+    "Hlavní budova": ["přízemí", "2. patro", "3. patro"],
+    "VOŠ": ["přízemí", "2. patro", "3. patro", "4. patro"]
+  };
+  /* Razeni pater: prizemi vzdy prvni, pak podle cisla */
+  Fixly.compareFloors = function (a, b) {
+    var rank = function (f) { return f === "přízemí" ? 0 : 1; };
+    return rank(a) - rank(b) || a.localeCompare(b, "cs", { numeric: true });
   };
 
-  /* Mistnost i s umistenim: "4.D (OA, Pavilon, 3. patro)" */
+  /* Mistnost i s umistenim: "4.D (OA, Hlavni budova, 3. patro)" */
   Fixly.roomText = function (report) {
     var data = Fixly.data;
     var name = report.room || "";
@@ -383,7 +388,7 @@
     function floorsOf(b) {
       var f = [];
       rooms.forEach(function (r) { if (r.building === b && r.floor && f.indexOf(r.floor) === -1) f.push(r.floor); });
-      return f.sort(function (x, y) { return x.localeCompare(y, "cs", { numeric: true }); });
+      return f.sort(Fixly.compareFloors);
     }
 
     function chip(kind, value, label, on) {

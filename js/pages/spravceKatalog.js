@@ -40,7 +40,7 @@ Fixly.ready(function () {
     if (!b) roomFloor.value = "";
     var floors = ((Fixly.BUILDING_FLOORS || {})[b] || []).slice();
     allRooms().forEach(function (r) { if (r.building === b && r.floor && floors.indexOf(r.floor) === -1) floors.push(r.floor); });
-    document.getElementById("floorOptions").innerHTML = floors.sort(cmp).map(function (f) {
+    document.getElementById("floorOptions").innerHTML = floors.sort(Fixly.compareFloors).map(function (f) {
       return '<option value="' + esc(f) + '">';
     }).join("");
   }
@@ -83,7 +83,7 @@ Fixly.ready(function () {
     function buildingInner(b) {
       var floors = (FLOORS[b] || []).slice();
       rooms.forEach(function (r) { if (r.building === b && floors.indexOf(r.floor || "") === -1) floors.push(r.floor || ""); });
-      floors.sort(cmp);
+      floors.sort(Fixly.compareFloors);
       if (!floors.length) floors = [""];
       return floors.map(function (f) {
         var items = [];
@@ -101,7 +101,7 @@ Fixly.ready(function () {
       }).join("");
     }
     function countIn(b) { return rooms.filter(function (r) { return r.building === b; }).length; }
-    var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion", "Ostatní": "ti-dots" };
+    var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Věž": "ti-building-castle", "Hlavní budova": "ti-building-community", "Ostatní": "ti-dots" };
 
     /* skola (OA, VOS) -> budova -> patro; VOS je sama budovou, takze rovnou patra */
     var html = Fixly.SCHOOLS.map(function (sch) {

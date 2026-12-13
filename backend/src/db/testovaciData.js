@@ -21,7 +21,7 @@ const UZIVATELE = [
 const HLASENI = [
   ['test.zak1', ['VOŠ', '2. patro', '204V'], 'IT a technika', 'Projektor nejde zapnout',
     'Projektor ve 204V se nezapne, kontrolka bliká oranžově.', 'v_reseni', 'vysoka', 3],
-  ['test.zak2', ['VOŠ', '1. patro', 'jídelna'], 'Voda a sanita', 'Kape kohoutek u výdeje',
+  ['test.zak2', ['VOŠ', 'přízemí', 'jídelna'], 'Voda a sanita', 'Kape kohoutek u výdeje',
     'Kohoutek u výdeje jídla pořád kape.', 'nove', 'stredni', 1],
   ['test.ucitel', ['VOŠ', '3. patro', '309V'], 'Nábytek', 'Rozbitá židle u katedry',
     'Židle u katedry má prasklou nohu, nedá se na ní sedět.', 'vyreseno', 'nizka', 10],

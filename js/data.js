@@ -90,22 +90,22 @@
      [patro, [mistnosti], puvodni nazvy, ktere se tim zaradi] */
   var BUILDING_ROOMS = {
     "VOŠ": [
-      ["1. patro", ["127 WC zaměstnanci", "123 WC zaměstnanci", "122 WC zaměstnanci", "114V", "117V", "118V", "119V", "120V", "121V", "jídelna", "111 školník", "110 rozvodna", "WC dívky", "šatna", "chodba"]],
+      ["přízemí", ["127 WC zaměstnanci", "123 WC zaměstnanci", "122 WC zaměstnanci", "114V", "117V", "118V", "119V", "120V", "121V", "jídelna", "111 školník", "110 rozvodna", "WC dívky", "šatna", "chodba"]],
       ["2. patro", ["204V", "205V", "207V", "208V", "209V", "211V", "212V", "223 TV", "aula", "222 WC zaměstnanci", "213 WC muži", "chodba"]],
       ["3. patro", ["304V", "305V", "306V", "308V", "309V", "310V", "320 WC zaměstnanci", "312 WC muži", "319 úklid", "chodba"]],
       ["4. patro", ["404V", "405V", "406V", "408V", "409V", "410V", "411V", "ATE", "WC", "chodba"]]
     ],
     "Školka": [
-      ["1. patro", ["1C", "101", "129", "149", "150", "151", "Info", "Šatna", "WC zaměstnanci", "WC dívky", "WC muži", "chodba"]],
+      ["přízemí", ["1C", "101", "129", "149", "150", "151", "Info", "Šatna", "WC zaměstnanci", "WC dívky", "WC muži", "chodba"]],
       ["2. patro", ["201", "202", "203", "204", "205", "207", "208", "209", "216", "217", "WC dívky", "chodba"]]
     ],
-    "Hlavní budova": [
-      ["1. patro", ["101–108 vedení", "108 sborovna", "113", "114", "116 školník", "recepce", "vestibul", "papírnictví", "šatny", "WC zaměstnanci", "chodba"]],
+    "Věž": [
+      ["přízemí", ["101–108 vedení", "108 sborovna", "113", "114", "116 školník", "recepce", "vestibul", "papírnictví", "šatny", "WC zaměstnanci", "chodba"]],
       ["2. patro", ["243", "248", "254", "255", "1.E", "2.A", "2.B", "spisovna", "WC ženy", "chodba"]],
       ["3. patro", ["358", "364", "365", "367", "2.C", "2.D", "2.E", "spisovna", "WC muži", "chodba"]]
     ],
-    "Pavilon": [
-      ["1. patro", ["WC muži", "sklad", "1.A", "1.B", "125", "126", "128", "1.D", "tělocvična", "chodba"]],
+    "Hlavní budova": [
+      ["přízemí", ["WC muži", "sklad", "1.A", "1.B", "125", "126", "128", "1.D", "tělocvična", "chodba"]],
       ["2. patro", ["WC ženy", "3.A", "3.B", "3.C", "3.D", "3.E", "231", "234", "chodba"]],
       ["3. patro", ["WC ženy", "4.A", "4.B", "4.C", "4.D", "339", "344", "chodba"]]
     ],

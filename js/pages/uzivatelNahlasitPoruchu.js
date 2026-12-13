@@ -66,7 +66,7 @@ Fixly.ready(function () {
   function floorsIn(b) {
     var floors = [];
     roomsIn(b).forEach(function (r) { if (r.floor && floors.indexOf(r.floor) === -1) floors.push(r.floor); });
-    return floors.sort(function (x, y) { return x.localeCompare(y, "cs", { numeric: true }); });
+    return floors.sort(Fixly.compareFloors);
   }
 
   function fillRooms(list, placeholder) {
@@ -79,7 +79,7 @@ Fixly.ready(function () {
     if (keep === OTHER) roomSelect.value = OTHER;
   }
 
-  var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Hlavní budova": "ti-building-community", "Pavilon": "ti-building-pavilion", "Ostatní": "ti-dots" };
+  var ICONS = { "OA": "ti-school", "VOŠ": "ti-building", "Školka": "ti-horse-toy", "Věž": "ti-building-castle", "Hlavní budova": "ti-building-community", "Ostatní": "ti-dots" };
 
   function pickBtn(kind, value, on, label) {
     return '<button type="button" class="building-btn' + (on ? " active" : "") + '" role="radio" aria-checked="' + on +
