@@ -421,6 +421,36 @@
     };
   };
 
+  /* ---------- Filtr podle priority (seznamy hlášení) ----------
+     Vykreslí štítky Všechny / Vysoká / Střední / Nízká do el. */
+  Fixly.priorityFilter = function (el, onChange) {
+    var OPTIONS = [["", "Všechny"], ["vysoka", "Vysoká"], ["stredni", "Střední"], ["nizka", "Nízká"]];
+    var current = "";
+
+    function render() {
+      el.innerHTML = '<div class="place-label">Priorita</div><div class="place-chips">' +
+        OPTIONS.map(function (o) {
+          var on = o[0] === current;
+          return '<button type="button" class="filter-chip priority-chip' + (on ? " active" : "") +
+            '" data-priority="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
+        }).join("") + '</div>';
+    }
+
+    el.addEventListener("click", function (e) {
+      var btn = e.target.closest(".priority-chip");
+      if (!btn) return;
+      current = btn.getAttribute("data-priority");
+      render();
+      if (onChange) onChange();
+    });
+
+    render();
+    return {
+      matches: function (r) { return !current || (r.priority || "stredni") === current; },
+      active: function () { return !!current; }
+    };
+  };
+
   /* ---------- Textové pole, které roste s textem ---------- */
   Fixly.autosize = function (textarea) {
     function fit() {

@@ -4,7 +4,8 @@ Fixly.ready(function () {
 
   var tabMy = document.getElementById("tabMy");
   var tabAll = document.getElementById("tabAll");
-  var chips = document.querySelectorAll(".filter-chip");
+  var chips = document.querySelectorAll(".filters .filter-chip");   /* štítky stavu nad seznamem */
+  var rank = { vysoka: 0, stredni: 1, nizka: 2 };
   var listEl = document.getElementById("reportList");
   var emptyState = document.getElementById("emptyState");
 
@@ -20,7 +21,7 @@ Fixly.ready(function () {
 
   /* Odkaz z hlavní stránky: uzivatelSeznam.html?stav=aktivni */
   var wanted = new URLSearchParams(window.location.search).get("stav");
-  if (wanted && document.querySelector('.filter-chip[data-filter="' + wanted + '"]')) {
+  if (wanted && document.querySelector('.filters .filter-chip[data-filter="' + wanted + '"]')) {
     currentFilter = wanted;
     chips.forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-filter") === wanted);
@@ -58,12 +59,13 @@ Fixly.ready(function () {
     var visible = all.filter(function (r) {
       var ownerOk = currentTab === "all" || isMine(r);
       var textOk = !query || (r.title + " " + r.room + " " + r.category).toLowerCase().indexOf(query) !== -1;
-      return ownerOk && statusOk(r) && textOk && placeFilter.matches(r);
+      return ownerOk && statusOk(r) && textOk && priorityFilter.matches(r) && placeFilter.matches(r);
     });
 
     visible.sort(function (a, b) {
       if (currentSort === "oldest") return new Date(a.date) - new Date(b.date);
       if (currentSort === "room") return a.room.localeCompare(b.room, "cs");
+      if (currentSort === "priority") return (rank[a.priority] - rank[b.priority]) || (new Date(b.date) - new Date(a.date));
       return new Date(b.date) - new Date(a.date);
     });
 
@@ -81,7 +83,10 @@ Fixly.ready(function () {
         '</div>' +
         '<div class="report-meta">' +
           '<span class="report-location"><i class="ti ti-map-pin" aria-hidden="true"></i> ' + esc(r.room) + '</span>' +
-          '<span>' + esc(data.when(r)) + '</span>' +
+          '<span class="report-side">' +
+            '<span class="priority-tag ' + r.priority + '"><i class="ti ti-flag" aria-hidden="true"></i>' + data.priorityLabel[r.priority] + '</span>' +
+            '<span>' + esc(data.when(r)) + '</span>' +
+          '</span>' +
         '</div>' +
         (tags.length ? '<div class="report-tags">' + tags.join("") + '</div>' : "") +
       '</a>';
@@ -129,10 +134,12 @@ Fixly.ready(function () {
     });
   });
 
-  var placeFilter = Fixly.placeFilter(document.getElementById("placeFilter"), function () {
-    openBtn.classList.toggle("active", placeFilter.active());
+  function filtersChanged() {
+    openBtn.classList.toggle("active", priorityFilter.active() || placeFilter.active());
     render();
-  });
+  }
+  var priorityFilter = Fixly.priorityFilter(document.getElementById("priorityFilter"), filtersChanged);
+  var placeFilter = Fixly.placeFilter(document.getElementById("placeFilter"), filtersChanged);
 
   render();
   Fixly.onRefresh(render);   /* změny stavů se ukážou samy */

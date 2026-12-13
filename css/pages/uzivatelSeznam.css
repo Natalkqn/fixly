@@ -184,6 +184,15 @@
   min-width: 0;
 }
 
+/* Priorita a datum vpravo v řádku hlášení */
+.report-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .report-tags {
   display: flex;
   flex-wrap: wrap;
