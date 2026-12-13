@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <title>15_desktop_spravce_seznam</title>
+  <rect width="1440" height="900" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="248" height="900" rx="0" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="24" y="50" font-family="Inter, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#222222" text-anchor="start">fixly.</text>
+  <rect x="20" y="76" width="208" height="44" rx="10" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <text x="124.0" y="102.9" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">+ Nahlásit poruchu</text>
+  <rect x="28" y="150" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="60" y="165" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222222" text-anchor="start">Domů</text>
+  <rect x="12" y="186" width="224" height="38" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="28" y="194" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="60" y="209" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Všechna hlášení</text>
+  <rect x="28" y="238" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="60" y="253" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222222" text-anchor="start">Statistiky</text>
+  <rect x="28" y="282" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="60" y="297" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222222" text-anchor="start">Místnosti a kategorie</text>
+  <rect x="28" y="326" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="60" y="341" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222222" text-anchor="start">Oznámení</text>
+  <circle cx="214" cy="336" r="9" fill="#888888" stroke="#888888" stroke-width="1.5"/>
+  <text x="214" y="340" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <rect x="28" y="370" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="60" y="385" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222222" text-anchor="start">Nastavení</text>
+  <rect x="12" y="828" width="224" height="56" rx="10" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <circle cx="42" cy="856" r="16" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="66" y="852" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#222222" text-anchor="start">Natálie Táborská</text>
+  <text x="66" y="870" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Správce</text>
+  <text x="276" y="70" font-family="Inter, Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#222222" text-anchor="start">Všechna hlášení</text>
+  <rect x="1366" y="44" width="40" height="40" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="1386" y="70" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#222222" text-anchor="middle">⚙</text>
+  <rect x="276" y="96" width="1132" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="290" y="124.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">⌕  Hledat název, místnost, jméno…</text>
+  <rect x="276" y="158" width="73.0" height="32" rx="16" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <text x="312.5" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Vše 14</text>
+  <rect x="357.0" y="158" width="73.0" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="393.5" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Nové 2</text>
+  <rect x="438.0" y="158" width="103.0" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="489.5" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">V řešení 3</text>
+  <rect x="549.0" y="158" width="118.0" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="608.0" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Moje úkoly 0</text>
+  <rect x="675.0" y="158" width="103.0" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="726.5" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Urgentní 2</text>
+  <rect x="786.0" y="158" width="118.0" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="845.0" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Po termínu 1</text>
+  <rect x="912.0" y="158" width="103.0" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="963.5" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Vyřešené 8</text>
+  <rect x="1023.0" y="158" width="110.5" height="32" rx="16" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="1078.25" y="179" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Zamítnuté 1</text>
+  <text x="276" y="218" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#888888" text-anchor="start">Zobrazeno: 14 z 14</text>
+  <rect x="276" y="236" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="276" y="246" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="294" y="264" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Nefunkční zásuvka u zadní lavice</text>
+  <rect x="556" y="248" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="592.0" y="263" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">NOVÉ</text>
+  <rect x="294" y="278" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="314" y="290" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">204V · Natálie Táborská</text>
+  <text x="294" y="314" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Nepřiřazeno · ⚑ Střední</text>
+  <rect x="658" y="236" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="658" y="246" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="676" y="264" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Projektor nekomunikuje s kabelem</text>
+  <rect x="938" y="248" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="974.0" y="263" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">V ŘEŠENÍ</text>
+  <rect x="676" y="278" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="696" y="290" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">304V · Natálie Táborská</text>
+  <text x="676" y="314" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Jan Dvořák · ⚑ Vysoká</text>
+  <rect x="1040" y="236" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="1040" y="246" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="1058" y="264" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Rozbitá židle u počítačového st…</text>
+  <rect x="1320" y="248" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="1356.0" y="263" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">V ŘEŠENÍ</text>
+  <rect x="1058" y="278" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="1078" y="290" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">125 · Natálie Táborská</text>
+  <text x="1058" y="314" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Po termínu · ⚑ Nízká</text>
+  <rect x="276" y="348" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="276" y="358" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="294" y="376" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Zaseknutá roleta na okně</text>
+  <rect x="556" y="360" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="592.0" y="375" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">VYŘEŠENÉ</text>
+  <rect x="294" y="390" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="314" y="402" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">304V · Natálie Táborská</text>
+  <text x="294" y="426" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Petr Novák · ⚑ Nízká</text>
+  <rect x="658" y="348" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="658" y="358" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="676" y="376" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Vypadává Wi-Fi připojení</text>
+  <rect x="938" y="360" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="974.0" y="375" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">NOVÉ</text>
+  <rect x="676" y="390" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="696" y="402" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">koridor · Tomáš Kovář</text>
+  <text x="676" y="426" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Nepřiřazeno · ⚑ Vysoká</text>
+  <rect x="1040" y="348" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="1040" y="358" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="1058" y="376" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Kapající vodovodní kohoutek</text>
+  <rect x="1320" y="360" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="1356.0" y="375" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">V ŘEŠENÍ</text>
+  <rect x="1058" y="390" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="1078" y="402" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">WC · Eva Malá</text>
+  <text x="1058" y="426" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Petr Novák · ⚑ Střední</text>
+  <rect x="276" y="460" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="276" y="470" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="294" y="488" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Výměna prasklé zářivky</text>
+  <rect x="556" y="472" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="592.0" y="487" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">VYŘEŠENÉ</text>
+  <rect x="294" y="502" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="314" y="514" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Info · Mgr. Horáková</text>
+  <text x="294" y="538" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Petr Novák · ⚑ Střední</text>
+  <rect x="658" y="460" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="658" y="470" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="676" y="488" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Uvolněná klika u okna</text>
+  <rect x="938" y="472" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="974.0" y="487" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">VYŘEŠENÉ</text>
+  <rect x="676" y="502" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="696" y="514" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">tělocvična · O. Bílý</text>
+  <text x="676" y="538" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Petr Novák · ⚑ Nízká</text>
+  <rect x="1040" y="460" width="366" height="96" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="1040" y="470" width="4" height="76" rx="2" fill="#888888" stroke="#888888" stroke-width="0"/>
+  <text x="1058" y="488" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222222" text-anchor="start">Rozbitý reproduktor</text>
+  <rect x="1320" y="472" width="72" height="22" rx="11" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="1356.0" y="487" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">ZAMÍTNUTÉ</text>
+  <rect x="1058" y="502" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="1078" y="514" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">304V · Filip Dušek</text>
+  <text x="1058" y="538" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">Jan Dvořák · ⚑ Nízká</text>
+</svg>

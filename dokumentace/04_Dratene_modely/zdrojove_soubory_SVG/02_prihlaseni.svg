@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <title>02_prihlaseni</title>
+  <rect width="390" height="844" fill="#FFFFFF"/>
+  <text x="24" y="30" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">9:41</text>
+  <rect x="330" y="20" width="36" height="14" rx="4" fill="#FFFFFF" stroke="#222222" stroke-width="1"/>
+  <text x="195.0" y="140" font-family="Inter, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#222222" text-anchor="middle">fixly.</text>
+  <rect x="20" y="210" width="350" height="460" rx="24" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="195.0" y="262" font-family="Inter, Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#222222" text-anchor="middle">Vítejte zpátky!</text>
+  <text x="195.0" y="288" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="middle">Přihlaste se pro pokračování…</text>
+  <rect x="44" y="320" width="302" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="58" y="348.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">E-mail</text>
+  <rect x="44" y="380" width="302" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="58" y="408.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Heslo</text>
+  <rect x="312" y="393" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="346" y="452" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="end">Zapomněli jste heslo?</text>
+  <rect x="44" y="476" width="302" height="52" rx="10" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="507.25" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Přihlásit se  →</text>
+  <text x="195.0" y="580" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="middle">Nemáte účet? Vytvořte si ho</text>
+  <text x="195.0" y="640" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="middle">Jen se školním e-mailem …@oavm.cz</text>
+</svg>

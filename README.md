@@ -24,7 +24,7 @@ Aplikace běží na [getfixly.site](https://getfixly.site).
 | `img/` | ikony a obrázky |
 | `sw.js`, `manifest.webmanifest` | offline režim a instalace aplikace |
 | `backend/` | server (API) a databázové skripty – viz [backend/README.md](backend/README.md) |
-| `dokumentace/` | technická dokumentace a uživatelská příručka |
+| `dokumentace/` | seminární práce, uživatelská příručka, ER diagram a drátěné modely |
 
 ## Spuštění
 
@@ -43,6 +43,8 @@ běží v ukázkovém režimu bez backendu.
 
 ## Dokumentace
 
-- [Technická dokumentace](dokumentace/Fixly_dokumentace.docx)
-- [Uživatelská příručka](dokumentace/Fixly_uzivatelska_prirucka.docx)
+- [Technická dokumentace](dokumentace/01_Seminarni_prace/Fixly_dokumentace.docx)
+- [Uživatelská příručka](dokumentace/02_Uzivatelska_prirucka/Fixly_uzivatelska_prirucka.docx)
+- [ER diagram](dokumentace/03_ER_diagram/Fixly_ER_diagram_drawio.png)
+- [Drátěné modely](dokumentace/04_Dratene_modely/)
 - Databázové schéma: [backend/schema.sql](backend/schema.sql)

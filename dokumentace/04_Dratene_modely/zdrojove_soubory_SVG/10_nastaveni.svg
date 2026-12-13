@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1900" viewBox="0 0 390 1900">
+  <title>10_nastaveni</title>
+  <rect width="390" height="1900" fill="#FFFFFF"/>
+  <text x="24" y="30" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">9:41</text>
+  <rect x="330" y="20" width="36" height="14" rx="4" fill="#FFFFFF" stroke="#222222" stroke-width="1"/>
+  <text x="20" y="84" font-family="Inter, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#222222" text-anchor="start">Nastavení</text>
+  <rect x="20" y="106" width="350" height="84" rx="16" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <circle cx="64" cy="148" r="26" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="80" y="160" width="16" height="16" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="104" y="142" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222222" text-anchor="start">Natálie Táborská</text>
+  <text x="104" y="162" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#888888" text-anchor="start">Student / Uživatel</text>
+  <text x="20" y="222" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#888888" text-anchor="start">OSOBNÍ ÚDAJE</text>
+  <rect x="20" y="234" width="350" height="280" rx="14" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="36" y="266" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="start">Celé jméno</text>
+  <rect x="36" y="274" width="318" height="40" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="50" y="299.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Natálie Táborská</text>
+  <text x="36" y="332" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="start">E-mail</text>
+  <rect x="36" y="340" width="318" height="40" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="50" y="365.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">novak12345@oavm.cz</text>
+  <text x="36" y="398" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="start">Telefonní číslo</text>
+  <rect x="36" y="406" width="318" height="40" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="50" y="431.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">+420 123 456 789</text>
+  <rect x="36" y="468" width="318" height="42" rx="10" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="493.9" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Uložit změny</text>
+  <text x="20" y="540" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#888888" text-anchor="start">ZABEZPEČENÍ</text>
+  <rect x="20" y="552" width="350" height="300" rx="14" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="36" y="584" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="start">Současné heslo</text>
+  <rect x="36" y="592" width="318" height="40" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="50" y="617.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">••••••••</text>
+  <text x="36" y="650" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="start">Nové heslo</text>
+  <rect x="36" y="658" width="318" height="40" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="50" y="683.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">••••••••</text>
+  <text x="36" y="714" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Alespoň 8 znaků, z toho aspoň jedno číslo.</text>
+  <text x="36" y="734" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="start">Nové heslo znovu</text>
+  <rect x="36" y="742" width="318" height="40" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="50" y="767.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">••••••••</text>
+  <rect x="36" y="804" width="318" height="42" rx="10" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="829.9" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="middle">Změnit heslo</text>
+  <text x="20" y="878" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#888888" text-anchor="start">VZHLED A NOTIFIKACE</text>
+  <rect x="20" y="890" width="350" height="268" rx="14" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="36" y="916" width="22" height="22" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="72" y="926" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Tmavý režim</text>
+  <text x="72" y="944" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Šetří oči a baterii</text>
+  <rect x="306" y="918" width="48" height="26" rx="13" fill="#EEEEEE" stroke="#888888" stroke-width="1.5"/>
+  <circle cx="319" cy="931" r="10" fill="#FFFFFF" stroke="#888888" stroke-width="1.5"/>
+  <line x1="36" y1="964" x2="354" y2="964" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="36" y="980" width="22" height="22" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="72" y="990" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Změny stavu hlášení</text>
+  <text x="72" y="1008" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Když se změní stav vašeho hlášení</text>
+  <rect x="306" y="982" width="48" height="26" rx="13" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <circle cx="341" cy="995" r="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="36" y1="1028" x2="354" y2="1028" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="36" y="1044" width="22" height="22" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="72" y="1054" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Komentáře školníka</text>
+  <text x="72" y="1072" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Nové zprávy k hlášení</text>
+  <rect x="306" y="1046" width="48" height="26" rx="13" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <circle cx="341" cy="1059" r="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="36" y1="1092" x2="354" y2="1092" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="36" y="1108" width="22" height="22" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="72" y="1118" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Upozornění v telefonu</text>
+  <text x="72" y="1136" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Oznámení i mimo aplikaci</text>
+  <rect x="306" y="1110" width="48" height="26" rx="13" fill="#EEEEEE" stroke="#888888" stroke-width="1.5"/>
+  <circle cx="319" cy="1123" r="10" fill="#FFFFFF" stroke="#888888" stroke-width="1.5"/>
+  <text x="20" y="1184" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#888888" text-anchor="start">ROLE A OPRÁVNĚNÍ</text>
+  <rect x="20" y="1196" width="350" height="118" rx="14" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="36" y="1226" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Jste uživatel</text>
+  <text x="36" y="1246" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Správce může řešit hlášení celé školy.</text>
+  <rect x="36" y="1260" width="318" height="40" rx="10" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="1284.55" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Požádat o roli správce</text>
+  <text x="20" y="1340" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#888888" text-anchor="start">KONTAKTY A POMOC</text>
+  <rect x="20" y="1352" width="350" height="250" rx="14" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/>
+  <text x="36" y="1382" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#888888" text-anchor="start">Potřebujete poradit nebo spěchá oprava?</text>
+  <text x="36" y="1400" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#888888" text-anchor="start">Ozvěte se správcům.</text>
+  <circle cx="56" cy="1444" r="20" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="56" y="1449" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#222222" text-anchor="middle">PN</text>
+  <text x="88" y="1436" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Petr Novák</text>
+  <text x="88" y="1454" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Školník</text>
+  <rect x="88" y="1464" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="108" y="1476" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">novak@oavm.cz</text>
+  <rect x="88" y="1482" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="108" y="1494" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">+420 777 123 456</text>
+  <line x1="36" y1="1502" x2="354" y2="1502" stroke="#C8C8C8" stroke-width="1.5"/>
+  <circle cx="56" cy="1530" r="20" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="56" y="1535" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#222222" text-anchor="middle">JD</text>
+  <text x="88" y="1522" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Jan Dvořák</text>
+  <text x="88" y="1540" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Správce IT</text>
+  <rect x="88" y="1550" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="108" y="1562" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">dvorak@oavm.cz</text>
+  <rect x="88" y="1568" width="14" height="14" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="108" y="1580" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#222222" text-anchor="start">+420 604 987 654</text>
+  <text x="20" y="1640" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#888888" text-anchor="start">INFORMACE</text>
+  <rect x="20" y="1652" width="350" height="64" rx="14" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="36" y="1670" width="22" height="22" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="72" y="1680" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Ochrana osobních údajů</text>
+  <text x="72" y="1698" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Jaké údaje aplikace ukládá a kdo je vidí</text>
+  <text x="350" y="1688" font-family="Inter, Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#888888" text-anchor="end">›</text>
+  <text x="195.0" y="1748" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="middle">Fixly · verze 1.0</text>
+  <rect x="20" y="1768" width="350" height="44" rx="10" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="1794.9" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="middle">Odhlásit se</text>
+  <line x1="0" y1="1820" x2="390" y2="1820" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="0" y="1821" width="390" height="79" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="39" y="1836" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="49" y="1884" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">Domů</text>
+  <rect x="136" y="1836" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="146" y="1884" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">Hlášení</text>
+  <rect x="233" y="1836" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="243" y="1884" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">Oznámení</text>
+  <circle cx="340" cy="1846" r="22" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <rect x="331" y="1837" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="340" y="1884" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">Nastavení</text>
+</svg>

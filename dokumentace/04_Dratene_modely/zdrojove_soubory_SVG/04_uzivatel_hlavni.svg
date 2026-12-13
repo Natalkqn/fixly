@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <title>04_uzivatel_hlavni</title>
+  <rect width="390" height="844" fill="#FFFFFF"/>
+  <text x="24" y="30" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">9:41</text>
+  <rect x="330" y="20" width="36" height="14" rx="4" fill="#FFFFFF" stroke="#222222" stroke-width="1"/>
+  <circle cx="44" cy="80" r="22" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="44" y="85" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#222222" text-anchor="middle">NT</text>
+  <text x="76" y="74" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#888888" text-anchor="start">Dobrý večer,</text>
+  <text x="76" y="94" font-family="Inter, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#222222" text-anchor="start">Natálie Táborská!</text>
+  <circle cx="346" cy="80" r="18" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="346" y="85" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222222" text-anchor="middle">☾</text>
+  <rect x="20" y="122" width="350" height="86" rx="12" fill="#FFFFFF" stroke="#888888" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="34" y="136" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="64" y="150" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#222222" text-anchor="start">Oznámení pro školu</text>
+  <rect x="64" y="166" width="270" height="6" rx="3" fill="#EEEEEE"/>
+  <rect x="64" y="178" width="270" height="6" rx="3" fill="#EEEEEE"/>
+  <rect x="64" y="190" width="162.0" height="6" rx="3" fill="#EEEEEE"/>
+  <text x="356" y="150" font-family="Inter, Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#888888" text-anchor="end">×</text>
+  <rect x="20" y="222" width="350" height="150" rx="16" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="40" y="262" font-family="Inter, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#222222" text-anchor="start">Něco nefunguje?</text>
+  <text x="40" y="288" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Nahlaste závadu jednoduše a rychle.</text>
+  <rect x="40" y="310" width="310" height="46" rx="10" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="338.25" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Nahlásit poruchu  ›</text>
+  <text x="20" y="406" font-family="Inter, Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#222222" text-anchor="start">Moje hlášení</text>
+  <rect x="20" y="420" width="170" height="116" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="105" y="446" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Celkem hlášení</text>
+  <text x="105" y="494" font-family="Inter, Arial, Helvetica, sans-serif" font-size="36" font-weight="800" fill="#222222" text-anchor="middle">3</text>
+  <text x="105" y="520" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">všechna hlášení</text>
+  <rect x="200" y="420" width="170" height="116" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="285" y="446" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle">Aktivní</text>
+  <text x="285" y="494" font-family="Inter, Arial, Helvetica, sans-serif" font-size="36" font-weight="800" fill="#222222" text-anchor="middle">3</text>
+  <text x="285" y="520" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">nová a v řešení</text>
+  <rect x="20" y="552" width="350" height="196" rx="12" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <rect x="36" y="568" width="18" height="18" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="62" y="582" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222222" text-anchor="start">Nedávno opraveno ve škole</text>
+  <circle cx="46" cy="614" r="9" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="66" y="612" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Zaseknutá roleta na okně</text>
+  <rect x="66" y="622" width="180" height="6" rx="3" fill="#EEEEEE"/>
+  <circle cx="46" cy="658" r="9" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="66" y="656" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Výměna prasklé zářivky</text>
+  <rect x="66" y="666" width="180" height="6" rx="3" fill="#EEEEEE"/>
+  <circle cx="46" cy="702" r="9" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="66" y="700" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">Uvolněná klika u okna</text>
+  <rect x="66" y="710" width="180" height="6" rx="3" fill="#EEEEEE"/>
+  <line x1="0" y1="764" x2="390" y2="764" stroke="#C8C8C8" stroke-width="1.5"/>
+  <circle cx="30.0" cy="790" r="22" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <rect x="21.0" y="781" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="30.0" y="828" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#222222" text-anchor="middle">Domů</text>
+  <rect x="130.0" y="780" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="140.0" y="828" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">Hlášení</text>
+  <rect x="240.0" y="780" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="250.0" y="828" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">Oznámení</text>
+  <rect x="350.0" y="780" width="20" height="20" rx="4" fill="#EEEEEE" stroke="#888888" stroke-width="1"/>
+  <text x="360.0" y="828" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="middle">Nastavení</text>
+</svg>

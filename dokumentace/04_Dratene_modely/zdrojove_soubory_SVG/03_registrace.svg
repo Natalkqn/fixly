@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <title>03_registrace</title>
+  <rect width="390" height="844" fill="#FFFFFF"/>
+  <text x="24" y="30" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="start">9:41</text>
+  <rect x="330" y="20" width="36" height="14" rx="4" fill="#FFFFFF" stroke="#222222" stroke-width="1"/>
+  <text x="195.0" y="110" font-family="Inter, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#222222" text-anchor="middle">fixly.</text>
+  <rect x="20" y="160" width="350" height="620" rx="24" fill="#EEEEEE" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="195.0" y="212" font-family="Inter, Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#222222" text-anchor="middle">Vytvořit účet</text>
+  <text x="195.0" y="238" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="middle">Zadejte údaje pro registraci:</text>
+  <rect x="44" y="266" width="302" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="58" y="294.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Jméno a příjmení</text>
+  <rect x="44" y="326" width="302" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="58" y="354.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Školní e-mail (…@oavm.cz)</text>
+  <rect x="44" y="386" width="302" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="58" y="414.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Heslo (min. 8 znaků, číslo)</text>
+  <rect x="44" y="446" width="302" height="46" rx="8" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"/>
+  <text x="58" y="474.0" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#888888" text-anchor="start">Potvrzení hesla</text>
+  <rect x="44" y="516" width="302" height="52" rx="10" fill="#222222" stroke="#222222" stroke-width="1.5"/>
+  <text x="195.0" y="547.25" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Zaregistrovat se  →</text>
+  <rect x="70" y="594" width="250" height="6" rx="3" fill="#EEEEEE"/>
+  <rect x="70" y="606" width="175.0" height="6" rx="3" fill="#EEEEEE"/>
+  <text x="195.0" y="646" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#222222" text-anchor="middle">Již máte účet? Přihlaste se</text>
+</svg>
