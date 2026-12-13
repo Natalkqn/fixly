@@ -45,6 +45,6 @@ běží v ukázkovém režimu bez backendu.
 
 - [Technická dokumentace](dokumentace/01_Seminarni_prace/Fixly_dokumentace.docx)
 - [Uživatelská příručka](dokumentace/02_Uzivatelska_prirucka/Fixly_uzivatelska_prirucka.docx)
-- [ER diagram](dokumentace/03_ER_diagram/Fixly_ER_diagram_drawio.png)
+- [ER diagram](dokumentace/03_ER_diagram/fixly.drawio.png)
 - [Drátěné modely](dokumentace/04_Dratene_modely/)
 - Databázové schéma: [backend/schema.sql](backend/schema.sql)
