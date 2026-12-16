@@ -1,18 +1,4 @@
--- =========================================================
--- Fixly - databazove schema (PostgreSQL / Neon)
---
--- Spusteni:  npm run db:migrate
---            (nebo cely soubor vlozit do SQL editoru v Neonu)
---
--- Skript jde spustit kolikrat chcete a NIC NESMAZE:
--- chybejici tabulky vytvori, chybejici sloupce doplni
--- a starsi verzi databaze prevede na aktualni.
--- =========================================================
 
-
--- ---------- Uzivatele ----------
--- role: 'janitor' (skolnik / spravce), 'admin' (administrator),
---       cokoli jineho = bezny uzivatel (vychozi 'user')
 CREATE TABLE IF NOT EXISTS uzivatele (
   id            SERIAL PRIMARY KEY,
   jmeno         TEXT NOT NULL,
@@ -21,18 +7,14 @@ CREATE TABLE IF NOT EXISTS uzivatele (
   role          TEXT NOT NULL DEFAULT 'user'
 );
 ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS telefon              TEXT;
-ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS foto                 TEXT;      -- profilovka jako data URL (maly JPEG)
-ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS pozice               TEXT;      -- napr. "Spravce IT"
+ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS foto                 TEXT;      
+ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS pozice               TEXT;      
 ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS upozorneni_stav      BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS upozorneni_komentare BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS vytvoreno_at         TIMESTAMPTZ NOT NULL DEFAULT NOW();
--- kdy bylo heslo naposledy obnoveno pres e-mail; prihlaseni (tokeny) vydana driv prestanou platit
 ALTER TABLE uzivatele ADD COLUMN IF NOT EXISTS heslo_obnoveno_at    TIMESTAMPTZ;
 
 
--- ---------- Obnova zapomenuteho hesla ----------
--- Odkaz z e-mailu obsahuje nahodny kod; v databazi je ulozeny jen jeho otisk (SHA-256),
--- takze kdo by videl databazi, odkaz z ni nesestavi. Kod plati 1 hodinu a jen jednou.
 CREATE TABLE IF NOT EXISTS obnova_hesla (
   id            SERIAL PRIMARY KEY,
   uzivatel_id   INTEGER NOT NULL REFERENCES uzivatele(id) ON DELETE CASCADE,
@@ -43,16 +25,13 @@ CREATE TABLE IF NOT EXISTS obnova_hesla (
 );
 
 
--- ---------- Mistnosti a kategorie (spravuje spravce) ----------
--- Mazou se jen "naoko" (aktivni = false), aby starym hlasenim zustal nazev.
 CREATE TABLE IF NOT EXISTS mistnosti (
   id     SERIAL PRIMARY KEY,
   nazev  TEXT NOT NULL
 );
 ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS aktivni BOOLEAN NOT NULL DEFAULT TRUE;
-ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS budova  TEXT;   -- napr. "VOS" (prazdne = zatim nezarazena)
-ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS patro   TEXT;   -- napr. "2. patro"
--- Stejny nazev smi byt v jine budove / na jinem patre (napr. "WC muzi")
+ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS budova  TEXT;
+ALTER TABLE mistnosti ADD COLUMN IF NOT EXISTS patro   TEXT;
 ALTER TABLE mistnosti DROP CONSTRAINT IF EXISTS mistnosti_nazev_key;
 CREATE UNIQUE INDEX IF NOT EXISTS mistnosti_misto_nazev_idx
   ON mistnosti (COALESCE(budova, ''), COALESCE(patro, ''), nazev);
@@ -61,12 +40,9 @@ CREATE TABLE IF NOT EXISTS kategorie (
   id     SERIAL PRIMARY KEY,
   nazev  TEXT NOT NULL
 );
-ALTER TABLE kategorie ADD COLUMN IF NOT EXISTS napoveda TEXT;               -- napr. "projektory, PC, Wi-Fi"
+ALTER TABLE kategorie ADD COLUMN IF NOT EXISTS napoveda TEXT;
 ALTER TABLE kategorie ADD COLUMN IF NOT EXISTS aktivni  BOOLEAN NOT NULL DEFAULT TRUE;
 
-
--- ---------- Hlaseni zavad ----------
--- stav: 'nove', 'v_reseni', 'vyreseno', 'zamitnuto', 'slouceno'
 CREATE TABLE IF NOT EXISTS hlaseni (
   id                SERIAL PRIMARY KEY,
   uzivatel_id       INTEGER NOT NULL REFERENCES uzivatele(id),
@@ -78,24 +54,24 @@ CREATE TABLE IF NOT EXISTS hlaseni (
   vytvoreno_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   aktualizovano_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
--- Misto muze byt i "Jine misto..." napsane rukou a popis je nepovinny
+
 ALTER TABLE hlaseni ALTER COLUMN mistnost_id DROP NOT NULL;
 ALTER TABLE hlaseni ALTER COLUMN popis DROP NOT NULL;
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS mistnost_vlastni  TEXT;                       -- rucne napsane misto
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS priorita          TEXT NOT NULL DEFAULT 'stredni';  -- nizka / stredni / vysoka
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS prirazeno         TEXT;                       -- jmeno spravce nebo "Externi firma"
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS planovano         DATE;                       -- planovany termin opravy
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS foto              TEXT;                       -- prvni fotka zavady jako data URL (JPEG)
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS fotky             TEXT[];                     -- vsechny fotky zavady (nejvys 5)
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS mistnost_vlastni  TEXT;                       
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS priorita          TEXT NOT NULL DEFAULT 'stredni';  
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS prirazeno         TEXT;                       
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS planovano         DATE;                       
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS foto              TEXT;                       
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS fotky             TEXT[];                     
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS vyreseno_at       TIMESTAMPTZ;
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS potvrzeno         BOOLEAN;                    -- nahlasovatel potvrdil opravu
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS potvrzeno         BOOLEAN;                    
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS znovu_otevreno    BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS slouceno_do       INTEGER REFERENCES hlaseni(id);
-ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS stazeno           BOOLEAN NOT NULL DEFAULT FALSE;  -- nahlasovatel hlaseni stahl
+ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS stazeno           BOOLEAN NOT NULL DEFAULT FALSE;  
 ALTER TABLE hlaseni ADD COLUMN IF NOT EXISTS aktualizovano_at  TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
 
--- ---------- Komentare (vidi nahlasovatel i spravce) ----------
+
 CREATE TABLE IF NOT EXISTS komentare (
   id            SERIAL PRIMARY KEY,
   hlaseni_id    INTEGER NOT NULL REFERENCES hlaseni(id) ON DELETE CASCADE,
@@ -105,7 +81,6 @@ CREATE TABLE IF NOT EXISTS komentare (
 );
 
 
--- ---------- Interni poznamky spravcu (nahlasovatel je nevidi) ----------
 CREATE TABLE IF NOT EXISTS poznamky (
   id            SERIAL PRIMARY KEY,
   hlaseni_id    INTEGER NOT NULL REFERENCES hlaseni(id) ON DELETE CASCADE,
@@ -115,7 +90,6 @@ CREATE TABLE IF NOT EXISTS poznamky (
 );
 
 
--- ---------- Historie zmen hlaseni ----------
 CREATE TABLE IF NOT EXISTS historie (
   id            SERIAL PRIMARY KEY,
   hlaseni_id    INTEGER NOT NULL REFERENCES hlaseni(id) ON DELETE CASCADE,
@@ -124,7 +98,6 @@ CREATE TABLE IF NOT EXISTS historie (
 );
 
 
--- ---------- "Mam to taky" - kdo dalsi ma stejny problem ----------
 CREATE TABLE IF NOT EXISTS mam_to_taky (
   hlaseni_id    INTEGER NOT NULL REFERENCES hlaseni(id) ON DELETE CASCADE,
   uzivatel_id   INTEGER NOT NULL REFERENCES uzivatele(id) ON DELETE CASCADE,
@@ -133,9 +106,6 @@ CREATE TABLE IF NOT EXISTS mam_to_taky (
 );
 
 
--- ---------- Oznameni v aplikaci (zvonecek) ----------
--- text = hotovy text oznameni (HTML, hodnoty jsou uz osetrene),
--- odkaz = kam oznameni vede, kdyz nepatri k hlaseni
 CREATE TABLE IF NOT EXISTS oznameni (
   id            SERIAL PRIMARY KEY,
   uzivatel_id   INTEGER NOT NULL REFERENCES uzivatele(id) ON DELETE CASCADE,
@@ -145,13 +115,11 @@ CREATE TABLE IF NOT EXISTS oznameni (
   precteno      BOOLEAN NOT NULL DEFAULT FALSE,
   vytvoreno_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-ALTER TABLE oznameni ALTER COLUMN hlaseni_id DROP NOT NULL;   -- napr. zadost o roli k hlaseni nepatri
-ALTER TABLE oznameni ALTER COLUMN autor_jmeno DROP NOT NULL;  -- napr. "nove hlaseni" nema autora akce
+ALTER TABLE oznameni ALTER COLUMN hlaseni_id DROP NOT NULL;   
+ALTER TABLE oznameni ALTER COLUMN autor_jmeno DROP NOT NULL; 
 ALTER TABLE oznameni ADD COLUMN IF NOT EXISTS text  TEXT;
 ALTER TABLE oznameni ADD COLUMN IF NOT EXISTS odkaz TEXT;
 
-
--- ---------- Oznameni pro celou skolu (banner na hlavni strance) ----------
 CREATE TABLE IF NOT EXISTS oznameni_skola (
   id            SERIAL PRIMARY KEY,
   titulek       TEXT NOT NULL,
@@ -162,8 +130,6 @@ CREATE TABLE IF NOT EXISTS oznameni_skola (
 );
 
 
--- ---------- Zadosti o roli spravce ----------
--- stav: 'pending' (ceka), 'approved' (schvaleno), 'rejected' (zamitnuto)
 CREATE TABLE IF NOT EXISTS zadosti_o_roli (
   id             SERIAL PRIMARY KEY,
   uzivatel_id    INTEGER NOT NULL REFERENCES uzivatele(id) ON DELETE CASCADE,
@@ -175,16 +141,12 @@ CREATE TABLE IF NOT EXISTS zadosti_o_roli (
 );
 
 
--- =========================================================
--- Prevod starsi verze databaze
--- =========================================================
 DO $$
 DECLARE
   r        RECORD;
   vychozi  TEXT;
 BEGIN
-  -- 1) Stare kontroly (CHECK) hodnot role / stavu / priority zrusime,
-  --    pribyly nove hodnoty (napr. stav 'slouceno'). Nove kontroly se pridaji nize.
+
   FOR r IN
     SELECT c.conrelid::regclass AS tabulka, c.conname
     FROM pg_constraint c
@@ -195,7 +157,6 @@ BEGIN
     EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', r.tabulka, r.conname);
   END LOOP;
 
-  -- 2) Sloupce role a stav prevedeme na obycejny text (kdyby byly enum / varchar)
   FOR r IN
     SELECT table_name::text AS tabulka, column_name::text AS sloupec, column_default
     FROM information_schema.columns
@@ -211,14 +172,11 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Novy ucet musi mit nejakou vychozi roli
   IF (SELECT column_default FROM information_schema.columns
       WHERE table_schema = current_schema() AND table_name = 'uzivatele' AND column_name = 'role') IS NULL THEN
     ALTER TABLE uzivatele ALTER COLUMN role SET DEFAULT 'user';
   END IF;
 
-  -- 3) Casy bez casoveho pasma prevedeme na TIMESTAMPTZ
-  --    (jinak by se na pocitaci v CR zobrazovaly o hodinu ci dve posunute)
   FOR r IN
     SELECT table_name::text AS tabulka, column_name::text AS sloupec
     FROM information_schema.columns
@@ -230,7 +188,6 @@ BEGIN
                    r.tabulka, r.sloupec, r.sloupec);
   END LOOP;
 
-  -- 4) Kontroly povolenych hodnot
   ALTER TABLE hlaseni ADD CONSTRAINT hlaseni_stav_check
     CHECK (stav IN ('nove', 'v_reseni', 'vyreseno', 'zamitnuto', 'slouceno'));
   ALTER TABLE hlaseni ADD CONSTRAINT hlaseni_priorita_check
@@ -238,13 +195,9 @@ BEGIN
 END $$;
 
 
--- Starsi hlaseni s jednou fotkou -> pole fotek
 UPDATE hlaseni SET fotky = ARRAY[foto] WHERE foto IS NOT NULL AND fotky IS NULL;
 
 
--- =========================================================
--- Indexy (rychlejsi hledani)
--- =========================================================
 CREATE INDEX IF NOT EXISTS hlaseni_uzivatel_idx   ON hlaseni (uzivatel_id);
 CREATE INDEX IF NOT EXISTS komentare_hlaseni_idx  ON komentare (hlaseni_id);
 CREATE INDEX IF NOT EXISTS poznamky_hlaseni_idx   ON poznamky (hlaseni_id);
@@ -254,13 +207,6 @@ CREATE INDEX IF NOT EXISTS zadosti_uzivatel_idx   ON zadosti_o_roli (uzivatel_id
 CREATE INDEX IF NOT EXISTS obnova_uzivatel_idx    ON obnova_hesla (uzivatel_id);
 
 
--- =========================================================
--- Vychozi mistnosti a kategorie (jen do prazdne databaze)
--- =========================================================
--- Mistnosti vklada blok niz (skola -> budova -> patro).
-
--- Prejmenovani budov OA (jen jednou, u starsi databaze):
--- Hlavni budova -> Vez, Pavilon -> Hlavni budova, 1. patro -> prizemi
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM mistnosti WHERE budova = 'Pavilon') THEN
@@ -273,12 +219,7 @@ BEGIN
   END IF;
 END $$;
 
--- =========================================================
--- Rozdeleni mistnosti: budova -> patro -> mistnost
--- VOS a OA - Skolka, Vez, Hlavni budova (podle obchuzky skoly). Stejne pojmenovana nezarazena mistnost (napr. "204V")
--- se jen zaradi, takze stara hlaseni zustanou u ni.
--- Smazanou mistnost (aktivni = false) znovu neprida.
--- =========================================================
+
 DO $$
 DECLARE
   r     RECORD;
@@ -435,8 +376,7 @@ BEGIN
   END LOOP;
 END $$;
 
--- Nazev mistnosti pro zobrazeni. Kdyz je stejny nazev vickrat (napr. "WC muzi"
--- na 2. i 3. patre), prida se budova a patro: "WC muzi (VOS, 2. patro)".
+
 CREATE OR REPLACE FUNCTION mistnost_popisek(m_id INTEGER) RETURNS TEXT
 LANGUAGE sql STABLE AS $$
   SELECT CASE
