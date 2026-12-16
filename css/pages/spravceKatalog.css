@@ -103,7 +103,7 @@ h1 { font-size: 20px; }
   gap: 8px;
 }
 
-.add-row .field-control { flex: 1; min-width: 0; background: var(--surface); }
+.add-row .field-control { flex: 1; min-width: 0; background-color: var(--surface); }
 
 .btn-add {
   flex-shrink: 0;
@@ -123,7 +123,7 @@ h1 { font-size: 20px; }
 
 .btn-add:hover { background: var(--primary-dark); }
 
-.add-form .field-control { background: var(--surface); }
+.add-form .field-control { background-color: var(--surface); }
 
 /* Rozbalovaci skupiny mistnosti: budova -> patro */
 #roomList { padding: 4px 12px; }
@@ -161,7 +161,7 @@ h1 { font-size: 20px; }
 .group-empty { font-size: 13px; color: var(--muted); padding: 8px 0; }
 
 .floor-add { display: flex; gap: 8px; margin-top: 8px; }
-.floor-add .field-control { flex: 1; min-width: 0; background: var(--surface); }
+.floor-add .field-control { flex: 1; min-width: 0; background-color: var(--surface); }
 
 .add-hint { font-size: 13px; color: var(--muted); margin: 4px 4px 8px; }
 

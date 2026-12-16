@@ -3,7 +3,7 @@
    - ulozi stranky do mezipameti, takze se aplikace otevre i bez signalu
    - zobrazuje upozorneni a po klepnuti na ne otevre aplikaci
    ========================================================= */
-const VERSION = "fixly-v40";
+const VERSION = "fixly-v41";
 
 const PAGES = [
   "uvodniObrazovka", "prihlasovaciObrazovka", "registraceObrazovka",
